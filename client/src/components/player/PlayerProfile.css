@@ -1,0 +1,76 @@
+.player-profile {
+  margin: 24px 0;
+  padding: 24px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.player-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+  background: #dbeafe;
+  color: #2563eb;
+  border-radius: 50%;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.player-profile h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.player-label {
+  display: inline-block;
+  padding: 6px 14px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.player-details {
+  margin: 24px 0 0;
+  text-align: left;
+}
+
+.player-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.player-details div:last-child {
+  border-bottom: none;
+}
+
+.player-details dt {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.player-details dd {
+  margin: 0;
+  color: #243047;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.profile-error {
+  padding: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 8px;
+}

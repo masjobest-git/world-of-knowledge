@@ -1,42 +1,100 @@
-import { useEffect, useState } from 'react'
-import { getHealthStatus } from './services/api'
+import { useState } from 'react'
+
+import { useAuth } from './context/AuthContext'
+import LoginForm from './components/auth/LoginForm'
+import RegisterForm from './components/auth/RegisterForm'
 import './App.css'
+import PlayerProfile from './components/player/PlayerProfile'
 
-function App() {
-  const [health, setHealth] = useState(null)
+export default function App() {
+  const {
+    user,
+    loading,
+    isAuthenticated,
+    isGuest,
+    authError,
+    logout,
+    exitGuestMode,
+  } = useAuth()
+
+  const [activeForm, setActiveForm] = useState('login')
   const [error, setError] = useState('')
+  const [loggingOut, setLoggingOut] = useState(false)
 
-  useEffect(() => {
-    getHealthStatus()
-      .then(setHealth)
-      .catch(error => setError(error.message))
-  }, [])
+  async function handleLogout() {
+    setError('')
+    setLoggingOut(true)
+
+    try {
+      await logout()
+      setActiveForm('login')
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setLoggingOut(false)
+    }
+  }
 
   return (
     <main className="app">
-      <h1>World of Knowledge</h1>
-      <p>Learn. Explore. Discover.</p>
+      <header className="app-header">
+        <h1>World of Knowledge</h1>
+        <p>Learn. Explore. Discover.</p>
+      </header>
 
-      <div className="system-status">
-        <p>Frontend: Connected</p>
+      {loading ? (
+        <p role="status">Loading your adventure...</p>
+      ) : authError ? (
+        <section className="welcome-card">
+          <p className="app-error" role="alert">{authError}</p>
+          <button onClick={() => window.location.reload()}>
+            Try Again
+          </button>
+        </section>
+      ) : isAuthenticated ? (
+        <section className="welcome-card">
+          <h2>Welcome, {user.username}!</h2>
+          <p>Your adventure begins here.</p>
+          <PlayerProfile />
 
-        {health && (
-          <>
-            <p>Backend: Connected</p>
-            <p>Database: {health.database}</p>
-          </>
-        )}
+          {error && (
+            <p className="app-error" role="alert">{error}</p>
+          )}
 
-        {!health && !error && (
-          <p>Connecting to server...</p>
-        )}
+          <button onClick={handleLogout} disabled={loggingOut}>
+            {loggingOut ? 'Logging out...' : 'Log Out'}
+          </button>
+        </section>
+      ) : isGuest ? (
+        <section className="welcome-card">
+          <h2>Welcome, Explorer!</h2>
+          <p>You are exploring the World of Knowledge as a guest.</p>
+          <p>Create an account to save your progress.</p>
 
-        {error && (
-          <p className="error">{error}</p>
-        )}
-      </div>
+          <button
+            onClick={() => {
+              exitGuestMode()
+              setActiveForm('register')
+            }}
+          >
+            Create Account
+          </button>
+
+          <button
+            className="secondary-button"
+            onClick={() => {
+              exitGuestMode()
+              setActiveForm('login')
+            }}
+          >
+            Back to Login
+          </button>
+        </section>
+      ) : activeForm === 'register' ? (
+        <RegisterForm onLogin={() => setActiveForm('login')} />
+      ) : (
+        <LoginForm onRegister={() => setActiveForm('register')} />
+      )}
     </main>
   )
 }
-
-export default App
