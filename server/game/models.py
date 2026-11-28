@@ -1,0 +1,190 @@
+
+from django.conf import settings
+from django.db import models
+
+
+class PlayerProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="player_profile",
+    )
+    avatar = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.user.username
+
+
+class Location(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField()
+    image_url = models.CharField(max_length=255, blank=True)
+    unlock_order = models.PositiveIntegerField(unique=True)
+
+    class Meta:
+        ordering = ["unlock_order"]
+
+    def __str__(self):
+        return self.name
+
+
+class Mission(models.Model):
+    location = models.ForeignKey(
+        Location,
+        on_delete=models.CASCADE,
+        related_name="missions",
+    )
+    title = models.CharField(max_length=150)
+    description = models.TextField()
+    passing_score = models.PositiveIntegerField()
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["location", "position"],
+                name="unique_mission_position",
+            )
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class Question(models.Model):
+    mission = models.ForeignKey(
+        Mission,
+        on_delete=models.CASCADE,
+        related_name="questions",
+    )
+    text = models.TextField()
+    points = models.PositiveIntegerField(default=10)
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["mission", "position"],
+                name="unique_question_position",
+            )
+        ]
+
+    def __str__(self):
+        return self.text
+
+
+class Answer(models.Model):
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE,
+        related_name="answers",
+    )
+    text = models.TextField()
+    is_correct = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["question"],
+                condition=models.Q(is_correct=True),
+                name="unique_correct_answer",
+            )
+        ]
+
+    def __str__(self):
+        return self.text
+
+
+class MissionAttempt(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mission_attempts",
+    )
+    mission = models.ForeignKey(
+        Mission,
+        on_delete=models.PROTECT,
+        related_name="attempts",
+    )
+    score = models.PositiveIntegerField(default=0)
+    passed = models.BooleanField(default=False)
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.mission.title}"
+
+
+class PlayerAnswer(models.Model):
+    attempt = models.ForeignKey(
+        MissionAttempt,
+        on_delete=models.CASCADE,
+        related_name="player_answers",
+    )
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.PROTECT,
+        related_name="player_answers",
+    )
+    answer = models.ForeignKey(
+        Answer,
+        on_delete=models.PROTECT,
+        related_name="player_answers",
+    )
+    points_awarded = models.PositiveIntegerField(default=0)
+    answered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["attempt", "question"],
+                name="unique_attempt_question",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.attempt.user.username} - {self.question.text}"
+
+
+class Reward(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField()
+    image_url = models.CharField(max_length=255, blank=True)
+    required_points = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["required_points"]
+
+    def __str__(self):
+        return self.name
+
+
+class PlayerReward(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="player_rewards",
+    )
+    reward = models.ForeignKey(
+        Reward,
+        on_delete=models.PROTECT,
+        related_name="player_rewards",
+    )
+    earned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "reward"],
+                name="unique_player_reward",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.reward.name}"
