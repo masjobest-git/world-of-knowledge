@@ -7,8 +7,9 @@ from django.db.utils import OperationalError
 from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
+from django.db.models import Count, Prefetch
 
-from .models import PlayerProfile
+from .models import Answer, Location, Mission, PlayerProfile, Question
 from .validators import validate_registration
 
 User = get_user_model()
@@ -173,3 +174,103 @@ def player_profile(request):
         "avatar": profile.avatar,
         "created_at": profile.created_at.isoformat(),
     })
+
+@require_GET
+def get_locations(request):
+    locations = (
+        Location.objects
+        .annotate(mission_count=Count("missions"))
+        .order_by("unlock_order")
+        .values(
+            "id",
+            "name",
+            "description",
+            "image_url",
+            "unlock_order",
+            "mission_count",
+        )
+    )
+
+    return JsonResponse({
+        "locations": list(locations),
+    }, json_dumps_params={"ensure_ascii": False})
+
+@require_GET
+def get_missions(request, location_id):
+    location = Location.objects.filter(id=location_id).first()
+
+    if location is None:
+        return JsonResponse({
+            "error": "Lokacija nije pronađena.",
+        }, status=404)
+
+    missions = (
+        Mission.objects
+        .filter(location=location)
+        .order_by("position")
+        .values(
+            "id",
+            "title",
+            "description",
+            "passing_score",
+            "position",
+        )
+    )
+
+    return JsonResponse({
+        "location": {
+            "id": location.id,
+            "name": location.name,
+        },
+        "missions": list(missions),
+    }, json_dumps_params={"ensure_ascii": False})
+
+@require_GET
+def get_questions(request, mission_id):
+    mission = Mission.objects.filter(id=mission_id).first()
+
+    if mission is None:
+        return JsonResponse({
+            "error": "Misija nije pronađena.",
+        }, status=404)
+
+    questions = (
+        Question.objects
+        .filter(mission=mission)
+        .order_by("position")
+        .prefetch_related(
+            Prefetch(
+                "answers",
+                queryset=Answer.objects.order_by("id").only(
+                    "id",
+                    "question_id",
+                    "text",
+                ),
+            )
+        )
+    )
+
+    return JsonResponse({
+        "mission": {
+            "id": mission.id,
+            "title": mission.title,
+            "description": mission.description,
+            "passing_score": mission.passing_score,
+        },
+        "questions": [
+            {
+                "id": question.id,
+                "text": question.text,
+                "points": question.points,
+                "position": question.position,
+                "answers": [
+                    {
+                        "id": answer.id,
+                        "text": answer.text,
+                    }
+                    for answer in question.answers.all()
+                ],
+            }
+            for question in questions
+        ],
+    }, json_dumps_params={"ensure_ascii": False})

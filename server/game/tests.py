@@ -4,8 +4,13 @@ import json
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from io import StringIO
 
-from .models import PlayerProfile
+from .management.commands.seed_game import Command
+
+from .models import Answer, Location, Mission, PlayerProfile, Question
 
 User = get_user_model()
 
@@ -371,3 +376,366 @@ class AuthenticationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", client.session)
+
+class EducationalContentTests(TestCase):
+    @classmethod
+
+    def setUpTestData(cls):
+        call_command("seed_game", stdout=StringIO())
+
+    def test_locations_created(self):
+        self.assertEqual(Location.objects.count(), 3)
+
+    def test_missions_created(self):
+        self.assertEqual(Mission.objects.count(), 9)
+
+    def test_questions_created(self):
+        self.assertEqual(Question.objects.count(), 45)
+
+    def test_answers_created(self):
+        self.assertEqual(Answer.objects.count(), 180)
+
+    def test_location_names(self):
+        names = list(
+            Location.objects.order_by("unlock_order")
+            .values_list("name", flat=True)
+        )
+
+        self.assertEqual(names, ["Pijaca", "Biblioteka", "Bašta"])
+
+    def test_each_location_has_three_missions(self):
+        for location in Location.objects.all():
+            self.assertEqual(
+                Mission.objects.filter(location=location).count(),
+                3,
+            )
+
+    def test_each_mission_has_five_questions(self):
+        for mission in Mission.objects.all():
+            self.assertEqual(
+                Question.objects.filter(mission=mission).count(),
+                5,
+            )
+
+    def test_each_question_has_four_answers(self):
+        for question in Question.objects.all():
+            self.assertEqual(
+                Answer.objects.filter(question=question).count(),
+                4,
+            )
+
+    def test_each_question_has_one_correct_answer(self):
+        for question in Question.objects.all():
+            self.assertEqual(
+                Answer.objects.filter(
+                    question=question,
+                    is_correct=True,
+                ).count(),
+                1,
+            )
+
+    def test_question_points(self):
+        self.assertFalse(
+            Question.objects.exclude(points=10).exists()
+        )
+
+    def test_mission_passing_scores(self):
+        for mission in Mission.objects.all():
+            maximum_score = sum(
+                Question.objects.filter(mission=mission)
+                .values_list("points", flat=True)
+            )
+
+            self.assertGreater(mission.passing_score, 0)
+            self.assertLessEqual(
+                mission.passing_score,
+                maximum_score,
+            )
+
+    def test_seed_does_not_duplicate_content(self):
+        call_command("seed_game", stdout=StringIO())
+
+        self.assertEqual(Location.objects.count(), 3)
+        self.assertEqual(Mission.objects.count(), 9)
+        self.assertEqual(Question.objects.count(), 45)
+        self.assertEqual(Answer.objects.count(), 180)
+
+    def test_seed_preserves_admin_changes(self):
+        location = Location.objects.get(unlock_order=1)
+
+        location.description = "Updated description"
+        location.save()
+
+        call_command("seed_game", stdout=StringIO())
+
+        location.refresh_from_db()
+
+        self.assertEqual(
+            location.description,
+            "Updated description",
+        )
+
+    def test_invalid_correct_answer_rejected(self):
+        content = [
+            {
+                "missions": [
+                    {
+                        "passing_score": 10,
+                        "questions": [
+                            {
+                                "answers": ["A", "B", "C", "D"],
+                                "correct_answer": 4,
+                            }
+                        ],
+                    }
+                ]
+            }
+        ]
+
+        with self.assertRaises(CommandError):
+            Command().validate_content(content)
+
+    def test_duplicate_answers_rejected(self):
+        content = [
+            {
+                "missions": [
+                    {
+                        "passing_score": 10,
+                        "questions": [
+                            {
+                                "answers": ["A", "A", "B", "C"],
+                                "correct_answer": 0,
+                            }
+                        ],
+                    }
+                ]
+            }
+        ]
+
+        with self.assertRaises(CommandError):
+            Command().validate_content(content)
+
+class EducationalAPITests(TestCase):
+    @classmethod
+    
+    def setUpTestData(cls):
+        call_command("seed_game", stdout=StringIO())
+
+        cls.location = Location.objects.get(unlock_order=1)
+
+        cls.mission = Mission.objects.get(
+            location=cls.location,
+            position=1,
+        )
+
+    def test_locations_api(self):
+        response = self.client.get(reverse("get_locations"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["locations"]), 3)
+
+    def test_locations_order(self):
+        response = self.client.get(reverse("get_locations"))
+
+        names = [
+            location["name"]
+            for location in response.json()["locations"]
+        ]
+
+        self.assertEqual(names, ["Pijaca", "Biblioteka", "Bašta"])
+
+    def test_locations_mission_count(self):
+        response = self.client.get(reverse("get_locations"))
+
+        for location in response.json()["locations"]:
+            self.assertEqual(location["mission_count"], 3)
+
+    def test_locations_available_to_guest(self):
+        response = self.client.get(reverse("get_locations"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_locations_post_not_allowed(self):
+        response = self.client.post(reverse("get_locations"))
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_missions_api(self):
+        response = self.client.get(
+            reverse("get_missions", args=[self.location.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["missions"]), 3)
+
+    def test_missions_order(self):
+        response = self.client.get(
+            reverse("get_missions", args=[self.location.id])
+        )
+
+        positions = [
+            mission["position"]
+            for mission in response.json()["missions"]
+        ]
+
+        self.assertEqual(positions, [1, 2, 3])
+
+    def test_missions_belong_to_location(self):
+        for location in Location.objects.all():
+            response = self.client.get(
+                reverse("get_missions", args=[location.id])
+            )
+
+            self.assertEqual(response.status_code, 200)
+
+            returned_ids = {
+                mission["id"]
+                for mission in response.json()["missions"]
+            }
+
+            expected_ids = set(
+                Mission.objects.filter(location=location)
+                .values_list("id", flat=True)
+            )
+
+            self.assertEqual(returned_ids, expected_ids)
+
+    def test_invalid_location(self):
+        response = self.client.get(
+            reverse("get_missions", args=[999999])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_missions_post_not_allowed(self):
+        response = self.client.post(
+            reverse("get_missions", args=[self.location.id])
+        )
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_questions_api(self):
+        response = self.client.get(
+            reverse("get_questions", args=[self.mission.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["questions"]), 5)
+
+    def test_questions_order(self):
+        response = self.client.get(
+            reverse("get_questions", args=[self.mission.id])
+        )
+
+        positions = [
+            question["position"]
+            for question in response.json()["questions"]
+        ]
+
+        self.assertEqual(positions, [1, 2, 3, 4, 5])
+
+    def test_questions_belong_to_mission(self):
+        for mission in Mission.objects.all():
+            response = self.client.get(
+                reverse("get_questions", args=[mission.id])
+            )
+
+            self.assertEqual(response.status_code, 200)
+
+            returned_ids = {
+                question["id"]
+                for question in response.json()["questions"]
+            }
+
+            expected_ids = set(
+                Question.objects.filter(mission=mission)
+                .values_list("id", flat=True)
+            )
+
+            self.assertEqual(returned_ids, expected_ids)
+
+    def test_each_question_returns_four_answers(self):
+        for mission in Mission.objects.all():
+            response = self.client.get(
+                reverse("get_questions", args=[mission.id])
+            )
+
+            for question in response.json()["questions"]:
+                self.assertEqual(len(question["answers"]), 4)
+
+    def test_answers_belong_to_question(self):
+        response = self.client.get(
+            reverse("get_questions", args=[self.mission.id])
+        )
+
+        for question in response.json()["questions"]:
+            returned_ids = {
+                answer["id"]
+                for answer in question["answers"]
+            }
+
+            expected_ids = set(
+                Answer.objects.filter(question_id=question["id"])
+                .values_list("id", flat=True)
+            )
+
+            self.assertEqual(returned_ids, expected_ids)
+
+    def test_correct_answers_are_not_exposed(self):
+        for mission in Mission.objects.all():
+            response = self.client.get(
+                reverse("get_questions", args=[mission.id])
+            )
+
+            self.assertEqual(response.status_code, 200)
+
+            for question in response.json()["questions"]:
+                self.assertNotIn("correct_answer", question)
+                self.assertNotIn("is_correct", question)
+
+                for answer in question["answers"]:
+                    self.assertEqual(
+                        set(answer.keys()),
+                        {"id", "text"},
+                    )
+
+    def test_invalid_mission(self):
+        response = self.client.get(
+            reverse("get_questions", args=[999999])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_questions_post_not_allowed(self):
+        response = self.client.post(
+            reverse("get_questions", args=[self.mission.id])
+        )
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_educational_content_available_to_registered_user(self):
+        user = User.objects.create_user(
+            username="educationalplayer",
+            password="Adventure!2026#",
+        )
+
+        self.client.force_login(user)
+
+        urls = [
+            reverse("get_locations"),
+            reverse("get_missions", args=[self.location.id]),
+            reverse("get_questions", args=[self.mission.id]),
+        ]
+
+        for url in urls:
+            response = self.client.get(url)
+
+            self.assertEqual(response.status_code, 200)
+
+    def test_questions_query_performance(self):
+        url = reverse("get_questions", args=[self.mission.id])
+
+        with self.assertNumQueries(3):
+            response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
