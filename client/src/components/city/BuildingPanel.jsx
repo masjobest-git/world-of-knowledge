@@ -6,12 +6,7 @@ import { getBuildingLevel } from '../../constants/buildings'
 
 import './BuildingPanel.css'
 
-export default function BuildingPanel({
-  building,
-  level,
-  onClose,
-  onStartMission,
-}) {
+export default function BuildingPanel({ building, level, onClose, onEnter }) {
   if (!building) {
     return null
   }
@@ -37,7 +32,6 @@ export default function BuildingPanel({
 
         <div className="building-panel__subject">
           <GameIcon name={building.icon} />
-
           <span>{building.subject}</span>
         </div>
 
@@ -60,9 +54,6 @@ export default function BuildingPanel({
               className={`building-panel__progress-level ${
                 item.level <= level ? 'is-completed' : ''
               }`}
-              aria-label={`Nivo ${item.level}${
-                item.level <= level ? ', dostignut' : ''
-              }`}
             >
               <GameIcon
                 name={item.level <= level ? 'star' : 'lock'}
@@ -74,21 +65,20 @@ export default function BuildingPanel({
           ))}
         </div>
 
-        <div className="building-panel__mission">
-          <h3>Uči i napreduj</h3>
+        <GameButton
+          variant="success"
+          disabled={!onEnter}
+          onClick={() => onEnter?.(building.id)}
+        >
+          Uđi u{' '}
+          {building.name === 'Pijaca'
+            ? 'Pijacu'
+            : building.name === 'Bašta'
+              ? 'Baštu'
+              : 'Biblioteku'}
+        </GameButton>
 
-          <p>{building.description}</p>
-
-          <GameButton
-            variant="success"
-            onClick={() => onStartMission(building.locationName)}
-          >
-            <GameIcon name="book" size="small" />
-            Započni misiju
-          </GameButton>
-        </div>
-
-        {nextLevel ? (
+        {nextLevel && (
           <div className="building-panel__upgrade">
             <h3>Sljedeća nadogradnja</h3>
 
@@ -96,18 +86,10 @@ export default function BuildingPanel({
 
             <strong>{nextLevel.name}</strong>
 
-            <p>{nextLevel.description}</p>
-
             <span className="building-panel__locked">
               <GameIcon name="lock" size="small" />
               Još nije dostupno
             </span>
-          </div>
-        ) : (
-          <div className="building-panel__maximum">
-            <GameIcon name="trophy" size="large" />
-
-            <p>Dostignut je najveći nivo!</p>
           </div>
         )}
       </GamePanel>

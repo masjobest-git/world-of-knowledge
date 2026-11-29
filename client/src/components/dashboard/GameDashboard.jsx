@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import GameLayout from '../layout/GameLayout'
 import GameNavigation from '../layout/GameNavigation'
 import GamePanel from '../ui/GamePanel'
+import GameIcon from '../ui/GameIcon'
 import PlayerBar from './PlayerBar'
 import AdventurePanel from './AdventurePanel'
-import GameWorld from '../world/GameWorld'
 import CityMap from '../city/CityMap'
 import BuildingPanel from '../city/BuildingPanel'
+import MarketScene from '../scenes/MarketScene'
+
+import lynx from '../../assets/characters/lynx.webp'
 
 import { BUILDINGS, INITIAL_BUILDING_LEVELS } from '../../constants/buildings'
 
@@ -22,12 +25,19 @@ export default function GameDashboard({
   loggingOut,
   error,
 }) {
-  const [activePage, setActivePage] = useState('world')
   const [selectedBuilding, setSelectedBuilding] = useState(null)
-  const [missionLocation, setMissionLocation] = useState(null)
-  const [missionViewKey, setMissionViewKey] = useState(0)
+  const [isMoving, setIsMoving] = useState(false)
+  const [activeScene, setActiveScene] = useState('city')
+  const [marketVisited, setMarketVisited] = useState(false)
+
+  const cityMapRef = useRef(null)
 
   const building = BUILDINGS.find((item) => item.id === selectedBuilding)
+
+  function returnToCity() {
+    setActiveScene('city')
+    setSelectedBuilding(null)
+  }
 
   function handleNavigate(page) {
     if (page === 'home') {
@@ -35,35 +45,30 @@ export default function GameDashboard({
       return
     }
 
-    setActivePage(page)
-    setSelectedBuilding(null)
-    setMissionLocation(null)
-
-    if (page === 'missions') {
-      setMissionViewKey((previous) => previous + 1)
+    if (page === 'world') {
+      returnToCity()
     }
   }
 
   function handleSelectBuilding(buildingId) {
     setSelectedBuilding(buildingId)
+
+    if (buildingId === 'market') {
+      setMarketVisited(true)
+      setActiveScene('market')
+      setSelectedBuilding(null)
+    }
   }
 
-  function handleStartMission(locationName) {
-    setMissionLocation(locationName)
-    setMissionViewKey((previous) => previous + 1)
-    setActivePage('missions')
-    setSelectedBuilding(null)
-  }
-
-  function handleExploreMissions() {
-    handleStartMission(null)
+  function handleExplore() {
+    cityMapRef.current?.moveToBuilding('market')
   }
 
   return (
     <GameLayout className="dashboard-layout">
       <GameNavigation
-        activePage={activePage}
-        availablePages={['home', 'world', 'missions']}
+        activePage="world"
+        availablePages={['home', 'world']}
         onNavigate={handleNavigate}
       />
 
@@ -86,35 +91,59 @@ export default function GameDashboard({
 
       <div className="dashboard-main">
         <div className="dashboard-world">
-          {activePage === 'world' ? (
+          <div hidden={activeScene !== 'city'}>
             <CityMap
+              ref={cityMapRef}
               buildingLevels={INITIAL_BUILDING_LEVELS}
               selectedBuilding={selectedBuilding}
               onSelectBuilding={handleSelectBuilding}
+              onMovementChange={setIsMoving}
             />
-          ) : (
-            <GamePanel
-              title="Edukativne avanture"
-              className="dashboard-missions"
-            >
-              <GameWorld
-                key={missionViewKey}
-                initialLocationName={missionLocation}
-              />
-            </GamePanel>
+          </div>
+
+          {marketVisited && (
+            <div hidden={activeScene !== 'market'}>
+              <MarketScene onBack={returnToCity} />
+            </div>
           )}
         </div>
 
-        {activePage === 'world' && building ? (
+        {activeScene === 'market' ? (
+          <aside className="adventure-panel">
+            <GamePanel title="Tvoja avantura">
+              <div className="adventure-guide">
+                <img src={lynx} alt="Balkanski ris" />
+
+                <div className="adventure-guide__message">
+                  <h3>Dobro došli na Pijacu!</h3>
+
+                  <p>Pronađi trgovca i pomozi mu da pripremi porudžbinu.</p>
+                </div>
+              </div>
+
+              <div className="adventure-building">
+                <GameIcon name="hammer" size="large" />
+
+                <div>
+                  <h3>Znanje gradi grad</h3>
+                  <p>Rješavanjem zadataka otkrivaš nove mogućnosti.</p>
+                </div>
+              </div>
+            </GamePanel>
+          </aside>
+        ) : building && !isMoving ? (
           <BuildingPanel
             key={building.id}
             building={building}
             level={INITIAL_BUILDING_LEVELS[building.id]}
             onClose={() => setSelectedBuilding(null)}
-            onStartMission={handleStartMission}
           />
         ) : (
-          <AdventurePanel isGuest={isGuest} onExplore={handleExploreMissions} />
+          <AdventurePanel
+            isGuest={isGuest}
+            isMoving={isMoving}
+            onExplore={handleExplore}
+          />
         )}
       </div>
 

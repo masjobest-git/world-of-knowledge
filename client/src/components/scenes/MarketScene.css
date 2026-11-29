@@ -1,0 +1,244 @@
+.market-scene {
+  overflow: hidden;
+  padding: 18px;
+  border: 4px solid #f6d894;
+  border-radius: 24px;
+  background: var(--gradient-parchment);
+  box-shadow: var(--shadow-button);
+}
+
+.market-scene__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  color: var(--color-wood-dark);
+}
+
+.market-scene__header h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.market-scene__score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 2px solid #d4a05a;
+  border-radius: 999px;
+  background: var(--gradient-gold);
+  font-weight: 800;
+}
+
+.market-scene__progress {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 24px;
+}
+
+.market-scene__progress span {
+  flex: 1;
+  height: 12px;
+  border: 1px solid #b58b4c;
+  border-radius: 999px;
+  background: #e5d2ae;
+}
+
+.market-scene__progress .is-current {
+  background: var(--gradient-gold);
+}
+
+.market-scene__progress .is-completed {
+  background: var(--gradient-success);
+}
+
+.market-scene__world {
+  position: relative;
+  min-height: 340px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  border: 3px solid #b58b4c;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(103, 151, 54, 0.3)),
+    url('../../assets/scenes/home-landscape.webp') center / cover;
+}
+
+.market-scene__path {
+  position: absolute;
+  z-index: 1;
+  right: 5%;
+  bottom: 10%;
+  left: 5%;
+  height: 25%;
+  border: 5px solid #bb995e;
+  border-radius: 40%;
+  background: #e7d1a8;
+}
+
+.market-stall {
+  position: absolute;
+  z-index: 3;
+  top: 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 27%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-wood-dark);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.market-stall--fruit {
+  left: 20%;
+}
+
+.market-stall--vegetables {
+  left: 50%;
+}
+
+.market-stall--orders {
+  left: 80%;
+}
+
+.market-stall img {
+  display: block;
+  width: 100%;
+  max-height: 210px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.2));
+}
+
+.market-stall strong,
+.market-stall > span:last-child {
+  padding: 4px 12px;
+  border: 2px solid #c79552;
+  border-radius: 10px;
+  background: var(--gradient-parchment);
+}
+
+.market-stall__status {
+  position: absolute;
+  top: -12px;
+  right: 10%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #fff4d9;
+  border-radius: 50%;
+  background: #bfb6a2;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.market-stall.is-available .market-stall__status {
+  background: #ffd044;
+  box-shadow: 0 0 16px #ffd044;
+}
+
+.market-stall__npc {
+  margin-top: -20px;
+  font-size: clamp(30px, 4vw, 60px);
+}
+
+.market-stall:disabled {
+  cursor: default;
+}
+
+.market-stall:not(:disabled):hover img {
+  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.2))
+    drop-shadow(0 0 10px #ffd044);
+}
+
+.market-stall:focus-visible {
+  outline: 3px solid #ffd044;
+  border-radius: 12px;
+}
+
+.market-scene__world .player-character,
+.market-scene__world .companion {
+  transition:
+    top 1s linear,
+    left 1s linear;
+}
+
+.market-scene__world .player-character {
+  width: 9%;
+}
+
+.market-scene__world .companion {
+  width: 6%;
+  left: calc(var(--companion-x) - 7%);
+}
+
+.market-scene__instruction {
+  color: var(--color-wood-dark);
+  font-weight: 800;
+  text-align: center;
+}
+
+.market-dialogue {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.market-dialogue__npc {
+  flex-shrink: 0;
+  font-size: clamp(42px, 7vw, 100px);
+}
+
+.market-dialogue__message {
+  flex: 1;
+  padding: 18px;
+  border: 2px solid #d4a05a;
+  border-radius: 18px;
+  background: #fff8e5;
+}
+
+.market-dialogue__message h2 {
+  margin: 0 0 8px;
+  color: var(--color-wood-dark);
+  font-size: 22px;
+}
+
+.market-dialogue__message p {
+  margin: 0;
+  color: var(--color-wood-dark);
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.market-scene__completed {
+  padding: 30px 15px;
+  text-align: center;
+  color: var(--color-wood-dark);
+}
+
+@media (max-width: 640px) {
+  .market-scene {
+    padding: 12px;
+  }
+
+  .market-stall strong,
+  .market-stall > span:last-child {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-scene__world .player-character,
+  .market-scene__world .companion {
+    transition: none;
+  }
+}

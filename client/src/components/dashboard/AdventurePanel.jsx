@@ -6,7 +6,7 @@ import lynx from '../../assets/characters/lynx.webp'
 
 import './AdventurePanel.css'
 
-export default function AdventurePanel({ onExplore, isGuest }) {
+export default function AdventurePanel({ onExplore, isGuest, isMoving }) {
   return (
     <aside className="adventure-panel">
       <GamePanel title="Tvoja avantura">
@@ -17,8 +17,8 @@ export default function AdventurePanel({ onExplore, isGuest }) {
             <h3>Hajde da istražujemo!</h3>
 
             <p>
-              Svijet je pun novih znanja i stanovnika kojima je potrebna tvoja
-              pomoć.
+              Stanovnicima našeg svijeta potrebna je tvoja pomoć. Zajedno ćemo
+              učiti i graditi grad!
             </p>
           </div>
         </div>
@@ -31,15 +31,16 @@ export default function AdventurePanel({ onExplore, isGuest }) {
               Tvoja sljedeća avantura
             </span>
 
-            <h3>Istraži edukativne misije</h3>
+            <h3>Posjeti Pijacu</h3>
 
-            <p>Posjeti Pijacu, Biblioteku ili Baštu.</p>
+            <p>Pomozi trgovkinji da pripremi porudžbinu.</p>
           </div>
         </div>
 
-        <GameButton variant="success" onClick={onExplore}>
+        <GameButton variant="success" onClick={onExplore} disabled={isMoving}>
           <GameIcon name="map" size="small" />
-          Istraži misije
+
+          {isMoving ? 'Putujemo...' : 'Kreni na Pijacu'}
         </GameButton>
 
         <div className="adventure-building">
@@ -48,7 +49,9 @@ export default function AdventurePanel({ onExplore, isGuest }) {
           <div>
             <h3>Izgradi svoj grad</h3>
 
-            <p>Učenjem ćeš otključavati nove mogućnosti za razvoj svijeta.</p>
+            <p>
+              Rješavaj zadatke, osvajaj nagrade i otključavaj nove građevine.
+            </p>
           </div>
         </div>
 

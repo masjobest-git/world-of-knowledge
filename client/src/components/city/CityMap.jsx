@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useImperativeHandle, useState } from 'react'
 
 import BuildingPlot from './BuildingPlot'
 import PlayerCharacter from '../characters/PlayerCharacter'
@@ -15,9 +15,11 @@ import terrain from '../../assets/world/terrain/city-terrain.webp'
 import './CityMap.css'
 
 export default function CityMap({
+  ref,
   buildingLevels = INITIAL_BUILDING_LEVELS,
   selectedBuilding,
   onSelectBuilding,
+  onMovementChange,
 }) {
   const [destinationName, setDestinationName] = useState('')
 
@@ -38,12 +40,24 @@ export default function CityMap({
     }
 
     setDestinationName(building.name)
+    onSelectBuilding(null)
+    onMovementChange?.(true)
 
-    moveTo(entrance, () => {
+    const started = moveTo(entrance, () => {
       setDestinationName('')
+      onMovementChange?.(false)
       onSelectBuilding(buildingId)
     })
+
+    if (!started) {
+      setDestinationName('')
+      onMovementChange?.(false)
+    }
   }
+
+  useImperativeHandle(ref, () => ({
+    moveToBuilding: handleSelectBuilding,
+  }))
 
   return (
     <section className="city-map" aria-label="Interaktivna mapa grada">

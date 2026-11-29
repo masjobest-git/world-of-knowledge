@@ -1,0 +1,336 @@
+import { useEffect, useState } from 'react'
+
+import GamePanel from '../ui/GamePanel'
+import GameButton from '../ui/GameButton'
+import GameIcon from '../ui/GameIcon'
+
+import PlayerCharacter from '../characters/PlayerCharacter'
+import Companion from '../characters/Companion'
+import CountingActivity from '../activities/CountingActivity'
+
+import { MARKET_STALLS, MARKET_QUESTS } from '../../constants/marketQuests.js'
+
+import { BUILDINGS, getBuildingLevel } from '../../constants/buildings'
+
+import {
+  getCurrentQuest,
+  completeQuest,
+  getStallProgress,
+  isStallUnlocked,
+} from '../../utils/questProgress.js'
+
+import './MarketScene.css'
+
+const market = BUILDINGS.find((building) => building.id === 'market')
+
+const stallImage = getBuildingLevel(market, 1).image
+
+const INITIAL_POSITION = { x: 50, y: 95 }
+
+const NPC_SYMBOLS = {
+  fruit: '👩🏻‍🌾',
+  vegetables: '👨🏻‍🌾',
+  orders: '👩🏻‍🌾',
+}
+
+export default function MarketScene({ onBack }) {
+  const [completedIds, setCompletedIds] = useState([])
+  const [activeStall, setActiveStall] = useState(null)
+  const [phase, setPhase] = useState('explore')
+  const [position, setPosition] = useState(INITIAL_POSITION)
+  const [direction, setDirection] = useState('right')
+
+  const quest = getCurrentQuest(MARKET_QUESTS, completedIds)
+
+  const stall = MARKET_STALLS.find((item) => item.id === activeStall)
+
+  const currentStall = MARKET_STALLS.find((item) => item.id === quest?.stall)
+
+  const displayedStallId = quest?.stall ?? MARKET_STALLS.at(-1)?.id
+
+  const displayedQuests = MARKET_QUESTS.filter(
+    (item) => item.stall === displayedStallId,
+  )
+
+  const stallProgress = getStallProgress(
+    MARKET_QUESTS,
+    displayedStallId,
+    completedIds,
+  )
+
+  useEffect(() => {
+    if (phase !== 'walking') {
+      return
+    }
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    const timer = window.setTimeout(
+      () => setPhase('activity'),
+      reducedMotion ? 0 : 1000,
+    )
+
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
+  function visitStall(stallId) {
+    if (!quest || quest.stall !== stallId || phase !== 'explore') {
+      return
+    }
+
+    const unlocked = isStallUnlocked(MARKET_QUESTS, stallId, completedIds)
+
+    if (!unlocked) {
+      return
+    }
+
+    const destination = MARKET_STALLS.find((item) => item.id === stallId)
+
+    if (!destination) {
+      return
+    }
+
+    setDirection(destination.position.x >= position.x ? 'right' : 'left')
+
+    setActiveStall(stallId)
+    setPosition(destination.position)
+    setPhase('walking')
+  }
+
+  function finishQuest() {
+    if (!quest || phase !== 'activity') {
+      return
+    }
+
+    const updated = completeQuest(MARKET_QUESTS, quest.id, completedIds)
+
+    if (updated === completedIds) {
+      return
+    }
+
+    const progress = getStallProgress(MARKET_QUESTS, quest.stall, updated)
+
+    const nextQuest = getCurrentQuest(MARKET_QUESTS, updated)
+
+    setCompletedIds(updated)
+
+    if (progress.isCompleted) {
+      setPhase('stall-completed')
+      return
+    }
+
+    if (!nextQuest) {
+      setPhase('completed')
+      return
+    }
+
+    setPhase('activity')
+  }
+
+  function continueAdventure() {
+    if (!quest) {
+      setPhase('completed')
+      return
+    }
+
+    setActiveStall(null)
+    setPhase('explore')
+  }
+
+  return (
+    <section className="market-scene">
+      <header className="market-scene__header">
+        <GameButton
+          variant="secondary"
+          disabled={phase === 'walking'}
+          onClick={onBack}
+        >
+          ← Grad
+        </GameButton>
+
+        <h1>Pijaca</h1>
+
+        <span className="market-scene__score">
+          <GameIcon name="check" size="small" />
+          {completedIds.length}/{MARKET_QUESTS.length}
+        </span>
+      </header>
+
+      {phase !== 'stall-completed' && phase !== 'completed' && (
+        <>
+          <p className="market-scene__instruction">
+            {currentStall?.name} — {stallProgress.completed}/
+            {stallProgress.total}
+          </p>
+
+          <div
+            className="market-scene__progress"
+            aria-label={`Napredak: ${stallProgress.completed} od ${stallProgress.total}`}
+          >
+            {displayedQuests.map((item) => (
+              <span
+                key={item.id}
+                className={
+                  completedIds.includes(item.id)
+                    ? 'is-completed'
+                    : quest?.id === item.id
+                      ? 'is-current'
+                      : ''
+                }
+              />
+            ))}
+          </div>
+        </>
+      )}
+
+      {(phase === 'explore' || phase === 'walking') && (
+        <>
+          <div className="market-scene__world">
+            <div className="market-scene__path" />
+
+            {MARKET_STALLS.map((item) => {
+              const progress = getStallProgress(
+                MARKET_QUESTS,
+                item.id,
+                completedIds,
+              )
+
+              const unlocked = isStallUnlocked(
+                MARKET_QUESTS,
+                item.id,
+                completedIds,
+              )
+
+              const available =
+                unlocked && !progress.isCompleted && quest?.stall === item.id
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`market-stall market-stall--${item.id} ${
+                    available ? 'is-available' : ''
+                  }`}
+                  disabled={!available || phase === 'walking'}
+                  onClick={() => visitStall(item.id)}
+                  aria-label={`${item.name}, ${progress.completed} od ${progress.total} zadataka`}
+                >
+                  <span className="market-stall__status">
+                    {progress.isCompleted ? (
+                      <GameIcon name="check" />
+                    ) : available ? (
+                      '!'
+                    ) : (
+                      <GameIcon name="lock" />
+                    )}
+                  </span>
+
+                  <img src={stallImage} alt="" draggable="false" />
+
+                  <span className="market-stall__npc">
+                    {NPC_SYMBOLS[item.id]}
+                  </span>
+
+                  <strong>{item.name}</strong>
+
+                  <span>
+                    {item.npc} · {progress.completed}/{progress.total}
+                  </span>
+                </button>
+              )
+            })}
+
+            <Companion
+              position={position}
+              direction={direction}
+              isMoving={phase === 'walking'}
+            />
+
+            <PlayerCharacter
+              position={position}
+              direction={direction}
+              isMoving={phase === 'walking'}
+            />
+          </div>
+
+          <p className="market-scene__instruction" role="status">
+            {phase === 'walking'
+              ? `Idemo do tezge: ${stall?.name}...`
+              : `Posjeti trgovca koji će te naučiti: ${currentStall?.name.toLowerCase()}.`}
+          </p>
+        </>
+      )}
+
+      {phase === 'activity' && quest && (
+        <GamePanel
+          title={`${stall?.name} — Zadatak ${quest.position}/${stallProgress.total}`}
+        >
+          <div className="market-dialogue">
+            <span className="market-dialogue__npc">
+              {NPC_SYMBOLS[stall?.id]}
+            </span>
+
+            <div className="market-dialogue__message">
+              <h2>{stall?.npc}</h2>
+              <p>{quest.dialogue}</p>
+            </div>
+          </div>
+
+          <CountingActivity
+            key={quest.id}
+            activity={quest.activity}
+            onComplete={finishQuest}
+          />
+        </GamePanel>
+      )}
+
+      {phase === 'stall-completed' && stall && (
+        <GamePanel title="Čestitamo!">
+          <div className="market-scene__completed">
+            <GameIcon name="trophy" size="xlarge" />
+
+            <h2>Savladao si oblast: {stall.name}!</h2>
+
+            <p>
+              Uspješno si riješio svih{' '}
+              {getStallProgress(MARKET_QUESTS, stall.id, completedIds).total}{' '}
+              zadataka.
+            </p>
+
+            {currentStall && (
+              <p>
+                Otključana je nova oblast: <strong>{currentStall.name}</strong>.
+              </p>
+            )}
+
+            <GameButton variant="success" onClick={continueAdventure}>
+              {currentStall
+                ? `Nastavi na: ${currentStall.name}`
+                : 'Završi avanturu'}
+            </GameButton>
+          </div>
+        </GamePanel>
+      )}
+
+      {phase === 'completed' && (
+        <GamePanel title="Bravo, mali istraživaču!">
+          <div className="market-scene__completed">
+            <GameIcon name="trophy" size="xlarge" />
+
+            <h2>Pomogao si svim trgovcima!</h2>
+
+            <p>Uspješno si riješio svih {MARKET_QUESTS.length} zadataka.</p>
+
+            <p>Savladao si brojanje, sabiranje i oduzimanje.</p>
+
+            <GameButton variant="success" onClick={onBack}>
+              Vrati se u grad
+            </GameButton>
+          </div>
+        </GamePanel>
+      )}
+    </section>
+  )
+}

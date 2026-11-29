@@ -1,11 +1,11 @@
 .companion {
   position: absolute;
   z-index: 7;
-  top: calc(var(--companion-y) + 0.8%);
-  left: calc(var(--companion-x) - 2.8%);
-  width: 4.2%;
-  min-width: 26px;
-  max-width: 65px;
+  top: calc(var(--companion-y) + 1.2%);
+  left: calc(var(--companion-x) - 4.5%);
+  width: 3.2%;
+  min-width: 20px;
+  max-width: 48px;
   transform: translate(-50%, -100%);
   pointer-events: none;
   user-select: none;
