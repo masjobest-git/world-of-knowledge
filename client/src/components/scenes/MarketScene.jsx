@@ -46,7 +46,11 @@ export default function MarketScene({ onBack }) {
 
   const currentStall = MARKET_STALLS.find((item) => item.id === quest?.stall)
 
-  const displayedStallId = quest?.stall ?? MARKET_STALLS.at(-1)?.id
+  const isInsideStall = phase === 'activity' || phase === 'stall-completed'
+
+  const displayedStallId = isInsideStall
+    ? activeStall
+    : (quest?.stall ?? MARKET_STALLS.at(-1)?.id)
 
   const displayedQuests = MARKET_QUESTS.filter(
     (item) => item.stall === displayedStallId,
@@ -57,6 +61,8 @@ export default function MarketScene({ onBack }) {
     displayedStallId,
     completedIds,
   )
+
+  const sceneTitle = isInsideStall ? (stall?.name ?? 'Pijaca') : 'Pijaca'
 
   useEffect(() => {
     if (phase !== 'walking') {
@@ -74,6 +80,29 @@ export default function MarketScene({ onBack }) {
 
     return () => window.clearTimeout(timer)
   }, [phase])
+
+  function returnToMarket() {
+    setActiveStall(null)
+    setPhase('explore')
+  }
+
+  function handleBack() {
+    if (phase === 'walking') {
+      return
+    }
+
+    if (phase === 'completed') {
+      returnToMarket()
+      return
+    }
+
+    if (isInsideStall) {
+      returnToMarket()
+      return
+    }
+
+    onBack()
+  }
 
   function visitStall(stallId) {
     if (!quest || quest.stall !== stallId || phase !== 'explore') {
@@ -112,17 +141,10 @@ export default function MarketScene({ onBack }) {
 
     const progress = getStallProgress(MARKET_QUESTS, quest.stall, updated)
 
-    const nextQuest = getCurrentQuest(MARKET_QUESTS, updated)
-
     setCompletedIds(updated)
 
     if (progress.isCompleted) {
       setPhase('stall-completed')
-      return
-    }
-
-    if (!nextQuest) {
-      setPhase('completed')
       return
     }
 
@@ -135,8 +157,7 @@ export default function MarketScene({ onBack }) {
       return
     }
 
-    setActiveStall(null)
-    setPhase('explore')
+    returnToMarket()
   }
 
   return (
@@ -145,44 +166,40 @@ export default function MarketScene({ onBack }) {
         <GameButton
           variant="secondary"
           disabled={phase === 'walking'}
-          onClick={onBack}
+          onClick={handleBack}
         >
-          ← Grad
+          {isInsideStall || phase === 'completed' ? '← Pijaca' : '← Grad'}
         </GameButton>
 
-        <h1>Pijaca</h1>
+        <h1>{sceneTitle}</h1>
 
         <span className="market-scene__score">
           <GameIcon name="check" size="small" />
-          {completedIds.length}/{MARKET_QUESTS.length}
+
+          {isInsideStall
+            ? `${stallProgress.completed}/${stallProgress.total}`
+            : `${completedIds.length}/${MARKET_QUESTS.length}`}
         </span>
       </header>
 
-      {phase !== 'stall-completed' && phase !== 'completed' && (
-        <>
-          <p className="market-scene__instruction">
-            {currentStall?.name} — {stallProgress.completed}/
-            {stallProgress.total}
-          </p>
-
-          <div
-            className="market-scene__progress"
-            aria-label={`Napredak: ${stallProgress.completed} od ${stallProgress.total}`}
-          >
-            {displayedQuests.map((item) => (
-              <span
-                key={item.id}
-                className={
-                  completedIds.includes(item.id)
-                    ? 'is-completed'
-                    : quest?.id === item.id
-                      ? 'is-current'
-                      : ''
-                }
-              />
-            ))}
-          </div>
-        </>
+      {isInsideStall && (
+        <div
+          className="market-scene__progress"
+          aria-label={`Napredak: ${stallProgress.completed} od ${stallProgress.total}`}
+        >
+          {displayedQuests.map((item) => (
+            <span
+              key={item.id}
+              className={
+                completedIds.includes(item.id)
+                  ? 'is-completed'
+                  : quest?.id === item.id
+                    ? 'is-current'
+                    : ''
+              }
+            />
+          ))}
+        </div>
       )}
 
       {(phase === 'explore' || phase === 'walking') && (
@@ -258,15 +275,15 @@ export default function MarketScene({ onBack }) {
           <p className="market-scene__instruction" role="status">
             {phase === 'walking'
               ? `Idemo do tezge: ${stall?.name}...`
-              : `Posjeti trgovca koji će te naučiti: ${currentStall?.name.toLowerCase()}.`}
+              : currentStall
+                ? `Sljedeća oblast: ${currentStall.name}. Posjeti označenu tezgu.`
+                : 'Bravo! Završio si sve dostupne oblasti na Pijaci.'}
           </p>
         </>
       )}
 
       {phase === 'activity' && quest && (
-        <GamePanel
-          title={`${stall?.name} — Zadatak ${quest.position}/${stallProgress.total}`}
-        >
+        <GamePanel title={`Zadatak ${quest.position}/${stallProgress.total}`}>
           <div className="market-dialogue">
             <span className="market-dialogue__npc">
               {NPC_SYMBOLS[stall?.id]}
@@ -293,11 +310,7 @@ export default function MarketScene({ onBack }) {
 
             <h2>Savladao si oblast: {stall.name}!</h2>
 
-            <p>
-              Uspješno si riješio svih{' '}
-              {getStallProgress(MARKET_QUESTS, stall.id, completedIds).total}{' '}
-              zadataka.
-            </p>
+            <p>Uspješno si riješio svih {stallProgress.total} zadataka.</p>
 
             {currentStall && (
               <p>
@@ -323,10 +336,10 @@ export default function MarketScene({ onBack }) {
 
             <p>Uspješno si riješio svih {MARKET_QUESTS.length} zadataka.</p>
 
-            <p>Savladao si brojanje, sabiranje i oduzimanje.</p>
+            <p>Savladao si sve dostupne matematičke oblasti.</p>
 
-            <GameButton variant="success" onClick={onBack}>
-              Vrati se u grad
+            <GameButton variant="success" onClick={returnToMarket}>
+              Vrati se na Pijacu
             </GameButton>
           </div>
         </GamePanel>
