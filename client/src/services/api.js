@@ -75,3 +75,15 @@ export function getCurrentUser() {
 export function getPlayerProfile() {
   return request('/player/profile/')
 }
+
+export function getLocations() {
+  return request('/locations/')
+}
+
+export function getMissions(locationId) {
+  return request(`/locations/${locationId}/missions/`)
+}
+
+export function getQuestions(missionId) {
+  return request(`/missions/${missionId}/questions/`)
+}

@@ -1,10 +1,12 @@
+
 import { useState } from 'react'
 
 import { useAuth } from './context/AuthContext'
 import LoginForm from './components/auth/LoginForm'
 import RegisterForm from './components/auth/RegisterForm'
-import './App.css'
 import PlayerProfile from './components/player/PlayerProfile'
+import GameWorld from './components/world/GameWorld'
+import './App.css'
 
 export default function App() {
   const {
@@ -47,6 +49,7 @@ export default function App() {
       ) : authError ? (
         <section className="welcome-card">
           <p className="app-error" role="alert">{authError}</p>
+
           <button onClick={() => window.location.reload()}>
             Try Again
           </button>
@@ -55,6 +58,7 @@ export default function App() {
         <section className="welcome-card">
           <h2>Welcome, {user.username}!</h2>
           <p>Your adventure begins here.</p>
+
           <PlayerProfile />
 
           {error && (
@@ -94,6 +98,10 @@ export default function App() {
         <RegisterForm onLogin={() => setActiveForm('login')} />
       ) : (
         <LoginForm onRegister={() => setActiveForm('register')} />
+      )}
+
+      {!loading && !authError && (isAuthenticated || isGuest) && (
+        <GameWorld />
       )}
     </main>
   )
