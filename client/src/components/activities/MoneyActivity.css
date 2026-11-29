@@ -1,0 +1,149 @@
+.money-activity {
+  width: 100%;
+  color: var(--color-wood-dark);
+}
+
+.money-activity__receipt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px;
+  border: 3px solid #c79552;
+  border-radius: 20px;
+  background: #fff8e5;
+}
+
+.money-activity__receipt-icon {
+  font-size: 64px;
+}
+
+.money-activity__receipt h3 {
+  margin: 0 0 10px;
+}
+
+.money-activity__receipt p {
+  margin: 6px 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.money-activity__workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.money-activity__wallet,
+.money-activity__payment {
+  padding: 20px;
+  border: 3px solid #c79552;
+  border-radius: 20px;
+  background: var(--gradient-parchment);
+  text-align: center;
+}
+
+.money-activity__wallet h3,
+.money-activity__payment h3 {
+  margin: 0 0 20px;
+}
+
+.money-activity__denominations,
+.money-activity__selected {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+}
+
+.money-token {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 6px;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.money-token--coin {
+  width: 60px;
+  height: 60px;
+  border: 5px solid #ce9d24;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3b1, #e8c34c);
+  color: #815414;
+  box-shadow: 0 4px 0 #a9781c;
+}
+
+.money-token--note {
+  width: 100px;
+  height: 52px;
+  border: 4px double #47794b;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #d5edb9, #85b77d);
+  color: #28542e;
+  box-shadow: 0 4px 0 #5b8459;
+}
+
+.money-token:not(:disabled):hover {
+  transform: translateY(-4px);
+}
+
+.money-token:disabled {
+  cursor: default;
+}
+
+.money-token:focus-visible {
+  outline: 3px solid #159ed5;
+  outline-offset: 3px;
+}
+
+.money-activity__payment strong {
+  display: block;
+  margin-top: 20px;
+  font-size: 22px;
+}
+
+.money-activity__feedback {
+  min-height: 44px;
+  padding: 12px;
+  color: #a23725;
+  font-weight: 800;
+  text-align: center;
+}
+
+.money-activity__feedback.is-correct {
+  color: #397821;
+}
+
+.money-activity__help {
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff5cc;
+  text-align: center;
+}
+
+.money-activity__actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .money-activity__workspace,
+  .money-activity__actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .money-token {
+    transition: none;
+  }
+}

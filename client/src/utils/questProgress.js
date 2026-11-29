@@ -38,17 +38,77 @@ export function isStallUnlocked(quests, stallId, completedIds = []) {
     .every((quest) => completedIds.includes(quest.id))
 }
 
-export function isActivityCorrect(activity, count) {
-  if (!activity || !Number.isInteger(count) || count < 0) {
+export function isGroupingCorrect(activity, answer) {
+  if (
+    !Array.isArray(answer?.groups) ||
+    answer.groups.length !== activity.groups ||
+    !answer.groups.every((count) => Number.isInteger(count) && count >= 0)
+  ) {
+    return false
+  }
+
+  const total = answer.groups.reduce((sum, count) => sum + count, 0)
+
+  if (activity.type === 'multiply') {
+    return (
+      answer.groups.every((count) => count === activity.itemsPerGroup) &&
+      answer.result === activity.totalItems
+    )
+  }
+
+  if (activity.type === 'divide') {
+    return (
+      activity.groups > 0 &&
+      total === activity.totalItems &&
+      answer.groups.every(
+        (count) => count === activity.totalItems / activity.groups,
+      ) &&
+      answer.result === activity.totalItems / activity.groups
+    )
+  }
+
+  return false
+}
+
+export function isMoneyCorrect(activity, amount) {
+  if (!Number.isInteger(amount) || amount < 0) {
+    return false
+  }
+
+  if (activity.type === 'payment') {
+    return amount === activity.price
+  }
+
+  if (activity.type === 'change') {
+    return amount === activity.paid - activity.price
+  }
+
+  return false
+}
+
+export function isActivityCorrect(activity, answer) {
+  if (!activity) {
+    return false
+  }
+
+  if (activity.type === 'multiply' || activity.type === 'divide') {
+    return isGroupingCorrect(activity, answer)
+  }
+
+  if (activity.type === 'payment' || activity.type === 'change') {
+    return isMoneyCorrect(activity, answer)
+  }
+
+  if (!Number.isInteger(answer) || answer < 0) {
     return false
   }
 
   if (activity.type === 'add-items') {
-    return count === activity.initialCount + activity.requiredCount
+    return answer === activity.initialCount + activity.requiredCount
   }
 
   if (activity.type === 'remove-items') {
-    return count === activity.initialCount - activity.requiredCount
+    return answer === activity.initialCount - activity.requiredCount
   }
 
   return false

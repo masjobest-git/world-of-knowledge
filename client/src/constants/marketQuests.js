@@ -3,19 +3,37 @@ export const MARKET_STALLS = [
     id: 'fruit',
     name: 'Brojanje',
     npc: 'Milica',
-    position: { x: 20, y: 76 },
+    position: { x: 9, y: 76 },
   },
   {
     id: 'vegetables',
     name: 'Sabiranje',
     npc: 'Petar',
-    position: { x: 50, y: 76 },
+    position: { x: 25.4, y: 76 },
   },
   {
     id: 'orders',
     name: 'Oduzimanje',
     npc: 'Ana',
-    position: { x: 80, y: 76 },
+    position: { x: 41.8, y: 76 },
+  },
+  {
+    id: 'bakery',
+    name: 'Množenje',
+    npc: 'Nikola',
+    position: { x: 58.2, y: 76 },
+  },
+  {
+    id: 'distribution',
+    name: 'Dijeljenje',
+    npc: 'Jovana',
+    position: { x: 74.6, y: 76 },
+  },
+  {
+    id: 'shop',
+    name: 'Kupovina i novac',
+    npc: 'Stefan',
+    position: { x: 91, y: 76 },
   },
 ]
 
@@ -56,6 +74,45 @@ const subtractionTasks = [
   [9, 4],
   [10, 5],
   [12, 6],
+]
+
+const multiplicationTasks = [
+  [2, 2],
+  [2, 3],
+  [3, 2],
+  [3, 3],
+  [2, 4],
+  [4, 2],
+  [3, 4],
+  [4, 3],
+  [4, 4],
+  [5, 4],
+]
+
+const divisionTasks = [
+  [4, 2],
+  [6, 2],
+  [6, 3],
+  [8, 2],
+  [9, 3],
+  [10, 2],
+  [12, 3],
+  [12, 4],
+  [15, 3],
+  [20, 4],
+]
+
+const moneyTasks = [
+  [100, 0],
+  [200, 0],
+  [300, 0],
+  [500, 0],
+  [700, 0],
+  [300, 500],
+  [400, 1000],
+  [600, 1000],
+  [800, 1000],
+  [1200, 2000],
 ]
 
 function createCountingQuests() {
@@ -112,8 +169,68 @@ function createSubtractionQuests() {
   }))
 }
 
+function createMultiplicationQuests() {
+  return multiplicationTasks.map(([groups, itemsPerGroup], index) => ({
+    id: `multiplication-${index + 1}`,
+    stall: 'bakery',
+    topic: 'multiplication',
+    position: index + 1,
+    title: `Množenje ${index + 1}`,
+    dialogue: `Pripremi ${groups} korpi. U svaku stavi po ${itemsPerGroup} proizvoda. Koliko ih ima ukupno?`,
+    activity: {
+      type: 'multiply',
+      item: 'bread',
+      groups,
+      itemsPerGroup,
+      totalItems: groups * itemsPerGroup,
+      availableItems: groups * itemsPerGroup + 2,
+    },
+  }))
+}
+
+function createDivisionQuests() {
+  return divisionTasks.map(([totalItems, groups], index) => ({
+    id: `division-${index + 1}`,
+    stall: 'distribution',
+    topic: 'division',
+    position: index + 1,
+    title: `Dijeljenje ${index + 1}`,
+    dialogue: `Podijeli ${totalItems} jabuka ravnomjerno između ${groups} kupaca. Koliko će dobiti svaki kupac?`,
+    activity: {
+      type: 'divide',
+      item: 'apple',
+      groups,
+      totalItems,
+      availableItems: totalItems,
+    },
+  }))
+}
+
+function createMoneyQuests() {
+  return moneyTasks.map(([price, paid], index) => ({
+    id: `money-${index + 1}`,
+    stall: 'shop',
+    topic: 'money',
+    position: index + 1,
+    title: `Kupovina i novac ${index + 1}`,
+    dialogue:
+      paid === 0
+        ? `Porudžbina košta ${price / 100} €. Izaberi novac za tačno plaćanje.`
+        : `Porudžbina košta ${price / 100} €. Kupac je dao ${paid / 100} €. Vrati mu tačan kusur.`,
+    activity: {
+      type: paid === 0 ? 'payment' : 'change',
+      price,
+      paid,
+      denominations: [100, 200, 500, 1000, 2000],
+    },
+  }))
+}
+
 export const MARKET_QUESTS = [
   ...createCountingQuests(),
   ...createAdditionQuests(),
   ...createSubtractionQuests(),
+  ...createMultiplicationQuests(),
+  ...createDivisionQuests(),
+  ...createMoneyQuests(),
 ]
