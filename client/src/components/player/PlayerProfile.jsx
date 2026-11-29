@@ -38,21 +38,22 @@ export default function PlayerProfile() {
   }
 
   if (error) {
-    return <p className="profile-error" role="alert">{error}</p>
+    return (
+      <p className="profile-error" role="alert">
+        {error}
+      </p>
+    )
   }
 
   if (!profile) {
     return null
   }
 
-  const memberSince = new Date(profile.created_at).toLocaleDateString(
-    'en-GB',
-    {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    },
-  )
+  const memberSince = new Date(profile.created_at).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
 
   return (
     <section className="player-profile">

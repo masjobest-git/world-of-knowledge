@@ -1,11 +1,12 @@
-
 import { useState } from 'react'
 
 import { useAuth } from './context/AuthContext'
 import LoginForm from './components/auth/LoginForm'
 import RegisterForm from './components/auth/RegisterForm'
-import PlayerProfile from './components/player/PlayerProfile'
-import GameWorld from './components/world/GameWorld'
+import AuthLayout from './components/auth/AuthLayout'
+import HomePage from './components/home/HomePage'
+import GameDashboard from './components/dashboard/GameDashboard'
+
 import './App.css'
 
 export default function App() {
@@ -16,12 +17,14 @@ export default function App() {
     isGuest,
     authError,
     logout,
+    continueAsGuest,
     exitGuestMode,
   } = useAuth()
 
   const [activeForm, setActiveForm] = useState('login')
   const [error, setError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
+  const [showHome, setShowHome] = useState(true)
 
   async function handleLogout() {
     setError('')
@@ -30,6 +33,7 @@ export default function App() {
     try {
       await logout()
       setActiveForm('login')
+      setShowHome(true)
     } catch (error) {
       setError(error.message)
     } finally {
@@ -37,72 +41,80 @@ export default function App() {
     }
   }
 
-  return (
-    <main className="app">
-      <header className="app-header">
-        <h1>World of Knowledge</h1>
-        <p>Learn. Explore. Discover.</p>
-      </header>
+  function handlePlay() {
+    setShowHome(false)
+  }
 
-      {loading ? (
-        <p role="status">Loading your adventure...</p>
-      ) : authError ? (
+  function handleGuestPlay() {
+    continueAsGuest()
+    setShowHome(false)
+  }
+
+  function handleHome() {
+    setShowHome(true)
+  }
+
+  function handleRegister() {
+    exitGuestMode()
+    setActiveForm('register')
+  }
+
+  if (loading) {
+    return (
+      <main className="app">
+        <p role="status">Pripremamo tvoju avanturu...</p>
+      </main>
+    )
+  }
+
+  if (authError) {
+    return (
+      <main className="app">
         <section className="welcome-card">
-          <p className="app-error" role="alert">{authError}</p>
+          <p className="app-error" role="alert">
+            {authError}
+          </p>
 
           <button onClick={() => window.location.reload()}>
-            Try Again
+            Pokušaj ponovo
           </button>
         </section>
-      ) : isAuthenticated ? (
-        <section className="welcome-card">
-          <h2>Welcome, {user.username}!</h2>
-          <p>Your adventure begins here.</p>
+      </main>
+    )
+  }
 
-          <PlayerProfile />
+  if (showHome) {
+    return (
+      <HomePage
+        onPlay={handlePlay}
+        onGuest={handleGuestPlay}
+        isAuthenticated={isAuthenticated}
+        isGuest={isGuest}
+      />
+    )
+  }
 
-          {error && (
-            <p className="app-error" role="alert">{error}</p>
-          )}
+  if (!isAuthenticated && !isGuest) {
+    return (
+      <AuthLayout onBack={handleHome}>
+        {activeForm === 'register' ? (
+          <RegisterForm onLogin={() => setActiveForm('login')} />
+        ) : (
+          <LoginForm onRegister={() => setActiveForm('register')} />
+        )}
+      </AuthLayout>
+    )
+  }
 
-          <button onClick={handleLogout} disabled={loggingOut}>
-            {loggingOut ? 'Logging out...' : 'Log Out'}
-          </button>
-        </section>
-      ) : isGuest ? (
-        <section className="welcome-card">
-          <h2>Welcome, Explorer!</h2>
-          <p>You are exploring the World of Knowledge as a guest.</p>
-          <p>Create an account to save your progress.</p>
-
-          <button
-            onClick={() => {
-              exitGuestMode()
-              setActiveForm('register')
-            }}
-          >
-            Create Account
-          </button>
-
-          <button
-            className="secondary-button"
-            onClick={() => {
-              exitGuestMode()
-              setActiveForm('login')
-            }}
-          >
-            Back to Login
-          </button>
-        </section>
-      ) : activeForm === 'register' ? (
-        <RegisterForm onLogin={() => setActiveForm('login')} />
-      ) : (
-        <LoginForm onRegister={() => setActiveForm('register')} />
-      )}
-
-      {!loading && !authError && (isAuthenticated || isGuest) && (
-        <GameWorld />
-      )}
-    </main>
+  return (
+    <GameDashboard
+      user={user}
+      isGuest={isGuest}
+      onHome={handleHome}
+      onLogout={handleLogout}
+      onRegister={handleRegister}
+      loggingOut={loggingOut}
+      error={error}
+    />
   )
 }

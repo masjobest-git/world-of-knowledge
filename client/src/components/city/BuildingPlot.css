@@ -1,0 +1,140 @@
+.building-plot {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 20%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.building-plot--market {
+  top: 45%;
+  left: 32%;
+  width: 21%;
+}
+
+.building-plot--library {
+  top: 47%;
+  left: 74%;
+  width: 20%;
+}
+
+.building-plot--garden {
+  top: 77%;
+  left: 69%;
+  width: 24%;
+  z-index: 4;
+}
+
+.building-plot__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 3px 3px rgba(42, 49, 18, 0.2));
+  transition:
+    transform 220ms ease,
+    filter 220ms ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+.building-plot__information {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+
+.building-plot__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 2px solid #ffd78b;
+  border-radius: 12px;
+  background: var(--gradient-parchment);
+  color: #69401f;
+  font-size: clamp(11px, 1.1vw, 16px);
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow:
+    0 3px 0 #a67438,
+    0 5px 10px rgba(0, 0, 0, 0.18);
+}
+
+.building-plot__level {
+  position: relative;
+  margin-top: -1px;
+  padding: 3px 12px;
+  border: 1px solid #c28b2d;
+  border-radius: 0 0 9px 9px;
+  background: var(--gradient-gold);
+  color: #69401f;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.building-plot:hover .building-plot__image {
+  transform: scale(1.03);
+  filter: drop-shadow(0 4px 4px rgba(42, 49, 18, 0.25))
+    drop-shadow(0 0 6px rgba(255, 218, 65, 0.6));
+}
+
+.building-plot.is-selected .building-plot__image {
+  filter: drop-shadow(0 3px 3px rgba(42, 49, 18, 0.2))
+    drop-shadow(0 0 8px rgba(255, 218, 65, 0.85));
+}
+
+.building-plot.is-selected .building-plot__label {
+  border-color: #fff2ad;
+  background: var(--gradient-success);
+  color: #ffffff;
+}
+
+.building-plot:focus-visible {
+  outline: 3px solid #fff5b5;
+  outline-offset: 5px;
+  border-radius: 16px;
+}
+
+@media (max-width: 768px) {
+  .building-plot__label {
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .building-plot__label .game-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .building-plot__level {
+    padding: 2px 8px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-plot__image {
+    transition: none;
+  }
+
+  .building-plot:hover .building-plot__image {
+    transform: none;
+  }
+}

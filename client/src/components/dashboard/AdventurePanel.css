@@ -1,0 +1,120 @@
+.adventure-panel {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+}
+
+.adventure-panel .game-panel {
+  padding: 24px 20px;
+}
+
+.adventure-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.adventure-guide img {
+  width: 126px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 5px rgba(86, 47, 16, 0.2));
+}
+
+.adventure-guide__message {
+  position: relative;
+  width: 100%;
+  padding: 16px;
+  border: 2px solid #d3ad73;
+  border-radius: 16px;
+  background: #fffdf2;
+  text-align: center;
+}
+
+.adventure-guide__message::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-top: 2px solid #d3ad73;
+  border-left: 2px solid #d3ad73;
+  background: #fffdf2;
+  transform: rotate(45deg);
+}
+
+.adventure-guide__message h3 {
+  position: relative;
+  margin: 0 0 8px;
+  color: #774820;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.adventure-guide__message p {
+  margin: 0;
+  color: #85613d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.adventure-mission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 14px;
+  border: 2px solid #d6ae70;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.adventure-mission__label {
+  color: #a17b47;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.adventure-mission h3,
+.adventure-building h3 {
+  margin: 5px 0;
+  color: #69401f;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.adventure-mission p,
+.adventure-building p {
+  margin: 0;
+  color: #85613d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.adventure-panel .game-button {
+  width: 100%;
+  font-size: 16px;
+}
+
+.adventure-building {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #d6b680;
+}
+
+.adventure-guest-note {
+  margin: 18px 0 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(219, 178, 112, 0.2);
+  color: #795c3d;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}

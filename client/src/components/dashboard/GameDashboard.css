@@ -1,0 +1,84 @@
+.dashboard-layout {
+  position: relative;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #a4e1f5, transparent 60%),
+    linear-gradient(180deg, #159ed5, #71c6db 55%, #528e47);
+}
+
+.dashboard-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  flex: 1;
+  gap: 28px;
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 32px 24px 24px;
+}
+
+.dashboard-world {
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard-missions {
+  min-height: 640px;
+}
+
+.dashboard-missions .world-section {
+  margin: 10px auto;
+}
+
+.dashboard-footer {
+  padding: 16px 24px 24px;
+  color: #fff7dc;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-error {
+  width: min(600px, calc(100% - 40px));
+  margin: 12px auto;
+  padding: 14px;
+  border: 1px solid #d89378;
+  border-radius: 12px;
+  background: #fff0e4;
+  color: #a23725;
+  text-align: center;
+}
+
+@media (min-width: 1600px) {
+  .dashboard-main {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dashboard-main {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 20px;
+    padding: 32px 18px 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 20px 14px;
+  }
+
+  .dashboard-missions {
+    min-height: 0;
+  }
+
+  .dashboard-main .adventure-panel,
+  .dashboard-main .building-panel {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}

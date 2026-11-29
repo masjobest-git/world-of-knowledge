@@ -1,4 +1,3 @@
-
 function getCsrfToken() {
   const cookie = document.cookie
     .split('; ')
@@ -21,7 +20,7 @@ async function request(endpoint, options = {}) {
 
   if (!response.ok) {
     const error = new Error(
-      data?.error || `Request failed (${response.status}).`
+      data?.error || `Request failed (${response.status}).`,
     )
 
     error.status = response.status

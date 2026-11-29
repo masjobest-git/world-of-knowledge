@@ -1,0 +1,46 @@
+.game-panel {
+  position: relative;
+  padding: 24px;
+  border: 3px solid #fff1d2;
+  border-radius: 22px;
+  outline: 2px solid #b78346;
+  box-shadow:
+    inset 0 0 0 2px #ddb477,
+    inset 0 0 20px rgba(176, 107, 36, 0.15),
+    0 6px 0 #8d592d,
+    0 12px 28px rgba(43, 27, 15, 0.25);
+}
+
+.game-panel--parchment {
+  background: linear-gradient(145deg, #fffdf0, #fff0cf 50%, #f7d89f);
+  color: var(--color-wood-dark);
+}
+
+.game-panel--wood {
+  background: linear-gradient(180deg, #c68d4b, #995e2e);
+  color: var(--color-text-light);
+}
+
+.game-panel__title {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: -42px auto 18px;
+  padding: 10px 28px;
+  border: 2px solid #f6d38b;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ff8955, #d74624);
+  box-shadow:
+    0 3px 0 #903c22,
+    0 5px 12px rgba(0, 0, 0, 0.18);
+  color: #fffaf0;
+  text-align: center;
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 900;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.25);
+}
+
+.game-panel__content {
+  position: relative;
+  z-index: 1;
+}
