@@ -104,7 +104,7 @@
   background: linear-gradient(#b2e77a, #529b28);
 }
 
-.market-location.is-available:hover .market-location__label {
+.market-location:not(:disabled):hover .market-location__label {
   transform: scale(1.06);
 }
 

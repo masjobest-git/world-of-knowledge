@@ -22,7 +22,8 @@ import {
   getCurrentQuest,
   completeQuest,
   getStallProgress,
-  isStallUnlocked,
+  getStallEntryQuest,
+  getNextReplayQuest,
 } from '../../utils/questProgress.js'
 
 import './MarketScene.css'
@@ -40,21 +41,27 @@ export default function MarketScene({ onBack }) {
   const [completedIds, setCompletedIds] = useState([])
   const [activeStall, setActiveStall] = useState(null)
   const [phase, setPhase] = useState('explore')
+  const [replayQuestId, setReplayQuestId] = useState(null)
 
   const { position, companionPosition, direction, isMoving, moveTo } =
     useMovement(MARKET_NODES, MARKET_CONNECTIONS, INITIAL_MARKET_NODE)
 
-  const quest = getCurrentQuest(MARKET_QUESTS, completedIds)
+  const nextQuest = getCurrentQuest(MARKET_QUESTS, completedIds)
+  const quest = replayQuestId
+    ? MARKET_QUESTS.find((item) => item.id === replayQuestId)
+    : nextQuest
 
   const stall = MARKET_STALLS.find((item) => item.id === activeStall)
 
-  const currentStall = MARKET_STALLS.find((item) => item.id === quest?.stall)
+  const currentStall = MARKET_STALLS.find(
+    (item) => item.id === nextQuest?.stall,
+  )
 
   const isInsideStall = phase === 'activity' || phase === 'stall-completed'
 
   const displayedStallId = isInsideStall
     ? activeStall
-    : (quest?.stall ?? MARKET_STALLS.at(-1)?.id)
+    : (nextQuest?.stall ?? MARKET_STALLS.at(-1)?.id)
 
   const displayedQuests = MARKET_QUESTS.filter(
     (item) => item.stall === displayedStallId,
@@ -69,6 +76,7 @@ export default function MarketScene({ onBack }) {
   const sceneTitle = isInsideStall ? (stall?.name ?? 'Pijaca') : 'Pijaca'
 
   function returnToMarket() {
+    setReplayQuestId(null)
     setActiveStall(null)
     setPhase('explore')
   }
@@ -87,11 +95,13 @@ export default function MarketScene({ onBack }) {
   }
 
   function visitStall(stallId) {
-    if (!quest || quest.stall !== stallId || phase !== 'explore' || isMoving) {
+    if (phase !== 'explore' || isMoving) {
       return
     }
 
-    if (!isStallUnlocked(MARKET_QUESTS, stallId, completedIds)) {
+    const entryQuest = getStallEntryQuest(MARKET_QUESTS, stallId, completedIds)
+
+    if (!entryQuest) {
       return
     }
 
@@ -105,6 +115,9 @@ export default function MarketScene({ onBack }) {
     setPhase('walking')
 
     const started = moveTo(destination, () => {
+      setReplayQuestId(
+        completedIds.includes(entryQuest.id) ? entryQuest.id : null,
+      )
       setPhase('activity')
     })
 
@@ -115,7 +128,22 @@ export default function MarketScene({ onBack }) {
   }
 
   function finishQuest() {
-    if (!quest || phase !== 'activity') {
+    if (!quest || quest.stall !== activeStall || phase !== 'activity') {
+      return
+    }
+
+    if (replayQuestId) {
+      const nextReplay = getNextReplayQuest(
+        MARKET_QUESTS,
+        replayQuestId,
+        completedIds,
+      )
+
+      if (nextReplay) {
+        setReplayQuestId(nextReplay.id)
+      } else {
+        returnToMarket()
+      }
       return
     }
 
@@ -138,7 +166,7 @@ export default function MarketScene({ onBack }) {
   }
 
   function continueAdventure() {
-    if (!quest) {
+    if (!nextQuest) {
       setPhase('completed')
       return
     }
@@ -191,7 +219,7 @@ export default function MarketScene({ onBack }) {
       {(phase === 'explore' || phase === 'walking') && (
         <>
           <MarketWorld
-            quest={quest}
+            quest={nextQuest}
             completedIds={completedIds}
             position={position}
             companionPosition={companionPosition}
@@ -204,14 +232,15 @@ export default function MarketScene({ onBack }) {
             {isMoving
               ? `Idemo do tezge: ${stall?.name}...`
               : currentStall
-                ? `Sljedeća oblast: ${currentStall.name}. Posjeti označenu tezgu.`
-                : 'Bravo! Završio si sve oblasti na Pijaci.'}
+                ? `Sljedeća oblast: ${currentStall.name}. Možeš posjetiti i završene tezge.`
+                : 'Bravo! Završio si sve oblasti na Pijaci. Odaberi tezgu za vježbanje.'}
           </p>
         </>
       )}
 
       {phase === 'activity' && quest && stall && (
         <ActivityScene
+          key={quest.id}
           quest={quest}
           npcName={stall.npc}
           npcSymbol={NPC_SYMBOLS[stall.id]}

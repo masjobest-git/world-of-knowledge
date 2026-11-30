@@ -60,7 +60,7 @@ export default function MarketWorld({
                 '--stall-x': `${location.x}%`,
                 '--stall-y': `${location.y}%`,
               }}
-              disabled={!available || isMoving}
+              disabled={!unlocked || isMoving}
               onClick={() => onSelectStall(stall.id)}
               aria-label={`${index + 1}. ${stall.name}, ${progress.completed} od ${progress.total} zadataka`}
             >

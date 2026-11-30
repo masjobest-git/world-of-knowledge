@@ -38,6 +38,38 @@ export function isStallUnlocked(quests, stallId, completedIds = []) {
     .every((quest) => completedIds.includes(quest.id))
 }
 
+export function getStallEntryQuest(quests, stallId, completedIds = []) {
+  if (!isStallUnlocked(quests, stallId, completedIds)) {
+    return null
+  }
+
+  const stallQuests = quests.filter((quest) => quest.stall === stallId)
+
+  return (
+    stallQuests.find((quest) => !completedIds.includes(quest.id)) ??
+    stallQuests[0] ??
+    null
+  )
+}
+
+export function getNextReplayQuest(quests, questId, completedIds = []) {
+  const index = quests.findIndex((quest) => quest.id === questId)
+  const current = quests[index]
+  const next = quests[index + 1]
+
+  if (
+    !current ||
+    !completedIds.includes(current.id) ||
+    !next ||
+    next.stall !== current.stall ||
+    !completedIds.includes(next.id)
+  ) {
+    return null
+  }
+
+  return next
+}
+
 export function isGroupingCorrect(activity, answer) {
   if (
     !Array.isArray(answer?.groups) ||
