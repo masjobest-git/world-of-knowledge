@@ -1,3 +1,6 @@
+import illustratedApple from '../../assets/items/food/apple.webp'
+import illustratedBasket from '../../assets/items/containers/basket.webp'
+
 import './ActivityItem.css'
 
 const ITEM_NAMES = {
@@ -9,6 +12,17 @@ const ITEM_NAMES = {
 }
 
 export default function ActivityItem({ item, className = '' }) {
+  if (item === 'apple' || item === 'basket') {
+    return (
+      <img
+        className={`activity-item ${className}`}
+        src={item === 'apple' ? illustratedApple : illustratedBasket}
+        alt={item === 'apple' ? 'Jabuka' : 'Korpa'}
+        draggable={false}
+      />
+    )
+  }
+
   return (
     <svg
       className={`activity-item ${className}`}
@@ -16,45 +30,6 @@ export default function ActivityItem({ item, className = '' }) {
       role="img"
       aria-label={ITEM_NAMES[item] ?? 'Predmet'}
     >
-      {item === 'apple' && (
-        <>
-          <ellipse cx="50" cy="90" rx="28" ry="5" fill="#00000018" />
-          <path
-            d="M50 29C23 9 7 40 17 64C23 83 38 93 50 84C63 93 79 82 85 62C95 32 71 15 50 29Z"
-            fill="#e84132"
-            stroke="#a52624"
-            strokeWidth="3"
-          />
-          <path
-            d="M50 29C47 18 51 10 55 6"
-            fill="none"
-            stroke="#79502c"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M54 20C63 3 79 8 84 10C81 24 66 28 54 20Z"
-            fill="#65a83d"
-            stroke="#427c29"
-            strokeWidth="2"
-          />
-          <path
-            d="M30 34C23 39 23 49 26 55"
-            fill="none"
-            stroke="#ffb3a0"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <path
-            d="M61 79Q83 64 81 47"
-            fill="none"
-            stroke="#bd3029"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
       {item === 'pear' && (
         <>
           <ellipse cx="50" cy="91" rx="28" ry="5" fill="#00000018" />
@@ -167,54 +142,6 @@ export default function ActivityItem({ item, className = '' }) {
             fill="none"
             stroke="#ad6728"
             strokeWidth="4"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {item === 'basket' && (
-        <>
-          <ellipse cx="50" cy="92" rx="42" ry="5" fill="#00000018" />
-          <path
-            d="M24 40Q24 0 50 6Q76 0 76 40"
-            fill="none"
-            stroke="#865123"
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-          <path
-            d="M24 40Q24 0 50 6Q76 0 76 40"
-            fill="none"
-            stroke="#d8a357"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M7 43L18 78Q50 96 82 78L93 43Z"
-            fill="#c88a42"
-            stroke="#865123"
-            strokeWidth="3"
-          />
-          <ellipse
-            cx="50"
-            cy="43"
-            rx="43"
-            ry="13"
-            fill="#80512e"
-            stroke="#d9a35f"
-            strokeWidth="5"
-          />
-          <path
-            d="M12 56Q50 74 88 56M16 67Q50 85 84 67M20 78Q50 92 80 78"
-            fill="none"
-            stroke="#91602e"
-            strokeWidth="4"
-          />
-          <path
-            d="M25 55L30 83M40 59L42 88M57 59L56 88M74 55L69 83"
-            fill="none"
-            stroke="#e8b66f"
-            strokeWidth="5"
             strokeLinecap="round"
           />
         </>

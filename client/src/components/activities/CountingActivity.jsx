@@ -3,69 +3,47 @@ import { useState } from 'react'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 import ActivityItem from './ActivityItem'
+import ActivityBasket from './ActivityBasket'
 
 import { isActivityCorrect } from '../../utils/questProgress.js'
 
 import './CountingActivity.css'
 
-const ITEMS = {
-  apple: 'jabuku',
-  carrot: 'šargarepu',
-  pear: 'krušku',
-}
-
 export default function CountingActivity({ activity, onComplete }) {
-  const [count, setCount] = useState(activity.initialCount)
+  const [count, setCount] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [showHelp, setShowHelp] = useState(false)
   const [completed, setCompleted] = useState(false)
 
-  const itemName = ITEMS[activity.item]
-  const isAdding = activity.type === 'add-items'
-
-  const minimum = isAdding ? activity.initialCount : 0
-
-  const maximum = isAdding
-    ? activity.initialCount + activity.availableCount
-    : activity.initialCount
-
-  const available = maximum - count
+  const available = activity.availableCount - count
 
   function addItem() {
-    if (completed || count >= maximum) {
-      return
-    }
-
-    setCount((previous) => Math.min(previous + 1, maximum))
+    if (completed || available <= 0) return
+    setCount((previous) => Math.min(previous + 1, activity.availableCount))
     setFeedback('')
   }
 
   function removeItem() {
-    if (completed || count <= minimum) {
-      return
-    }
-
-    setCount((previous) => Math.max(previous - 1, minimum))
+    if (completed || count <= 0) return
+    setCount((previous) => Math.max(previous - 1, 0))
     setFeedback('')
   }
 
   function checkAnswer() {
-    if (completed) {
+    if (completed) return
+
+    if (!isActivityCorrect(activity, count)) {
+      setFeedback('Pokušaj ponovo. Pažljivo prebroj predmete.')
       return
     }
 
-    if (isActivityCorrect(activity, count)) {
-      setCompleted(true)
-      setShowHelp(false)
-      setFeedback('Bravo! Uspješno si riješio zadatak!')
-      return
-    }
-
-    setFeedback('Pokušaj ponovo. Pažljivo prebroj predmete.')
+    setCompleted(true)
+    setShowHelp(false)
+    setFeedback('Bravo! Uspješno si riješio zadatak!')
   }
 
   function resetActivity() {
-    setCount(activity.initialCount)
+    setCount(0)
     setFeedback('')
     setShowHelp(false)
     setCompleted(false)
@@ -75,31 +53,24 @@ export default function CountingActivity({ activity, onComplete }) {
     <section className="counting-activity">
       <div className="counting-activity__workspace">
         <div className="counting-activity__basket">
-          <h3>Tvoja korpa</h3>
-
-          <div className="counting-activity__basket-items">
+          <ActivityBasket>
             {Array.from({ length: count }, (_, index) => (
               <button
                 key={index}
                 type="button"
                 className="counting-activity__item"
-                aria-label={`Ukloni ${itemName}`}
-                disabled={completed || index < minimum}
+                aria-label="Ukloni jabuku"
+                disabled={completed}
                 onClick={removeItem}
               >
                 <ActivityItem item={activity.item} />
               </button>
             ))}
-          </div>
-
-          <div className="counting-activity__basket-base">
-            <ActivityItem item="basket" className="activity-item--basket" />
-          </div>
+          </ActivityBasket>
         </div>
 
         <div className="counting-activity__supplies">
-          <h3>{isAdding ? 'Dodaj u korpu' : 'Pripremi za kupca'}</h3>
-
+          <h3>Dodaj u korpu</h3>
           <div className="counting-activity__items">
             {Array.from({ length: available }, (_, index) => (
               <button
@@ -107,11 +78,7 @@ export default function CountingActivity({ activity, onComplete }) {
                 type="button"
                 className="counting-activity__item"
                 disabled={completed}
-                aria-label={
-                  isAdding
-                    ? `Dodaj ${itemName} u korpu`
-                    : `Vrati ${itemName} u korpu`
-                }
+                aria-label="Dodaj jabuku u korpu"
                 onClick={addItem}
               >
                 <ActivityItem item={activity.item} />
@@ -122,9 +89,7 @@ export default function CountingActivity({ activity, onComplete }) {
       </div>
 
       <div
-        className={`counting-activity__feedback ${
-          completed ? 'is-correct' : ''
-        }`}
+        className={`counting-activity__feedback ${completed ? 'is-correct' : ''}`}
         role="status"
       >
         {feedback}
@@ -132,9 +97,7 @@ export default function CountingActivity({ activity, onComplete }) {
 
       {showHelp && !completed && (
         <p className="counting-activity__help">
-          {isAdding
-            ? `Dodirni ${activity.requiredCount} predmeta sa tezge.`
-            : `Izvadi ${activity.requiredCount} predmeta iz korpe.`}
+          {`Dodirni ${activity.requiredCount} predmeta sa tezge.`}
         </p>
       )}
 
@@ -146,16 +109,13 @@ export default function CountingActivity({ activity, onComplete }) {
         >
           Pomoć
         </GameButton>
-
         <GameButton
           variant="success"
           onClick={completed ? onComplete : checkAnswer}
         >
           <GameIcon name="check" />
-
           {completed ? 'Nastavi' : 'Provjeri'}
         </GameButton>
-
         <GameButton
           variant="secondary"
           disabled={completed}

@@ -1,17 +1,24 @@
 import CountingActivity from './CountingActivity'
-import GroupingActivity from './GroupingActivity'
 import MoneyActivity from './MoneyActivity'
+import ArithmeticPractice from './ArithmeticPractice'
 
 const ACTIVITY_COMPONENTS = {
   'add-items': CountingActivity,
-  'remove-items': CountingActivity,
-  multiply: GroupingActivity,
-  divide: GroupingActivity,
   payment: MoneyActivity,
   change: MoneyActivity,
 }
 
-export default function ActivityRenderer({ activity, onComplete }) {
+export default function ActivityRenderer({ activity, equation, onComplete }) {
+  if (equation) {
+    return (
+      <ArithmeticPractice
+        activity={activity}
+        equation={equation}
+        onComplete={onComplete}
+      />
+    )
+  }
+
   const Activity = ACTIVITY_COMPONENTS[activity?.type]
 
   if (!Activity) {

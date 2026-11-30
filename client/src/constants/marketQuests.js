@@ -122,7 +122,7 @@ function createCountingQuests() {
     topic: 'counting',
     position: index + 1,
     title: `Brojanje ${index + 1}`,
-    dialogue: `Stavi tačno ${requiredCount} predmeta u praznu korpu.`,
+    dialogue: `Stavi tačno ${requiredCount} ${requiredCount === 1 ? 'jabuku' : requiredCount <= 4 ? 'jabuke' : 'jabuka'} u praznu korpu.`,
     activity: {
       type: 'add-items',
       item: 'apple',
@@ -140,7 +140,7 @@ function createAdditionQuests() {
     topic: 'addition',
     position: index + 1,
     title: `Sabiranje ${index + 1}`,
-    dialogue: `U korpi imaš ${initialCount} predmeta. Dodaj još ${requiredCount}.`,
+    dialogue: `U korpi: ${initialCount} ${initialCount === 1 ? 'šargarepa' : initialCount <= 4 ? 'šargarepe' : 'šargarepa'}. Dodaj još ${requiredCount} ${requiredCount === 1 ? 'šargarepu' : requiredCount <= 4 ? 'šargarepe' : 'šargarepa'}. Koliko ih ima ukupno?`,
     activity: {
       type: 'add-items',
       item: 'carrot',
@@ -158,7 +158,7 @@ function createSubtractionQuests() {
     topic: 'subtraction',
     position: index + 1,
     title: `Oduzimanje ${index + 1}`,
-    dialogue: `U korpi imaš ${initialCount} predmeta. Izdvoji ${requiredCount} za kupca.`,
+    dialogue: `U korpi: ${initialCount} ${initialCount <= 4 ? 'kruške' : 'krušaka'}. Izdvoji ${requiredCount} ${requiredCount === 1 ? 'krušku' : requiredCount <= 4 ? 'kruške' : 'krušaka'} za kupca. Koliko ih ostaje?`,
     activity: {
       type: 'remove-items',
       item: 'pear',

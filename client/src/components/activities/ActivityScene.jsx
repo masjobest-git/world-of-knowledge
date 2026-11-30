@@ -1,6 +1,31 @@
+import { useEffect, useState } from 'react'
+
 import ActivityRenderer from './ActivityRenderer'
+import { getArithmeticEquation } from '../../utils/arithmetic.js'
+import GameIcon from '../ui/GameIcon'
+import stallBackground from '../../assets/scenes/activities/market/market-stall.webp'
 
 import './ActivityScene.css'
+
+const portraits = import.meta.glob('../../assets/characters/npc/*.webp', {
+  eager: true,
+  import: 'default',
+})
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 17H15L27 7V41L15 31H6Z" fill="currentColor" />
+      <path
+        d="M33 14Q43 24 33 34M38 7Q54 24 38 41"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
 
 export default function ActivityScene({
   quest,
@@ -11,45 +36,104 @@ export default function ActivityScene({
   totalQuestions,
   onComplete,
 }) {
+  const [audioMessage, setAudioMessage] = useState('')
+  const name = npcName.toLowerCase()
+  const assetName = name === 'boris' ? 'bodin' : name
+  const character =
+    npcImage || portraits[`../../assets/characters/npc/${assetName}.webp`]
+  const counting = ['add-items', 'remove-items'].includes(quest.activity.type)
+  const isIllustrated =
+    ['nikola', 'milica'].includes(assetName) || Boolean(npcImage)
+  const arithmetic = getArithmeticEquation(quest.activity)
+
+  useEffect(() => () => window.speechSynthesis?.cancel(), [quest.id])
+
+  function repeatInstruction() {
+    const synthesis = window.speechSynthesis
+    if (!synthesis || !window.SpeechSynthesisUtterance) {
+      setAudioMessage('Zvučna uputstva nijesu dostupna.')
+      return
+    }
+    const voice = synthesis
+      .getVoices()
+      .find((item) => /^(sr|hr|bs|cnr)([-_]|$)/i.test(item.lang))
+    if (!voice) {
+      setAudioMessage('Odgovarajući glas nije dostupan na ovom uređaju.')
+      return
+    }
+    setAudioMessage('')
+    synthesis.cancel()
+    const speech = new SpeechSynthesisUtterance(quest.dialogue)
+    speech.voice = voice
+    speech.lang = voice.lang
+    speech.rate = 0.85
+    synthesis.speak(speech)
+  }
+
   return (
-    <section className="activity-scene">
+    <section
+      className={`activity-scene ${arithmetic ? 'activity-scene--arithmetic' : counting ? 'activity-scene--counting' : 'activity-scene--other'}`}
+    >
+      <img
+        className="activity-scene__background"
+        src={backgroundImage || stallBackground}
+        alt=""
+        draggable="false"
+      />
       <div className="activity-scene__environment">
-        {backgroundImage && (
-          <img
-            className="activity-scene__background"
-            src={backgroundImage}
-            alt=""
-            draggable="false"
-          />
-        )}
-
-        <div className="activity-scene__awning" />
-
-        <div className="activity-scene__task-number">
-          Zadatak {quest.position}/{totalQuestions}
-        </div>
-
+        <header className="activity-scene__header">
+          <div className="activity-scene__task-number">
+            Pijaca – Misija {quest.position}/{totalQuestions}
+          </div>
+          <div
+            className="activity-scene__progress"
+            aria-label={`Zadatak ${quest.position} od ${totalQuestions}`}
+          >
+            {Array.from({ length: totalQuestions }, (_, index) => (
+              <span
+                key={index}
+                className={`activity-scene__progress-step ${index + 1 < quest.position ? 'is-completed' : index + 1 === quest.position ? 'is-current' : ''}`}
+              >
+                {index + 1 < quest.position && (
+                  <GameIcon name="check" size="small" />
+                )}
+              </span>
+            ))}
+          </div>
+        </header>
         <div className="activity-scene__conversation">
-          <div className="activity-scene__npc">
-            {npcImage ? (
-              <img src={npcImage} alt={npcName} draggable="false" />
+          <div
+            className={`activity-scene__npc ${isIllustrated ? 'is-illustrated' : 'is-portrait'}`}
+          >
+            {character ? (
+              <img src={character} alt={npcName} draggable="false" />
             ) : (
               <span aria-hidden="true">{npcSymbol}</span>
             )}
-
             <strong>{npcName}</strong>
           </div>
-
           <div className="activity-scene__speech">
-            <h2>{npcName}</h2>
+            <button
+              type="button"
+              className="activity-scene__speaker"
+              aria-label="Ponovi uputstvo"
+              onClick={repeatInstruction}
+            >
+              <SpeakerIcon />
+            </button>
             <p>{quest.dialogue}</p>
           </div>
+          {audioMessage && (
+            <p className="activity-scene__audio-message" role="status">
+              {audioMessage}
+            </p>
+          )}
         </div>
-
         <div className="activity-scene__table">
           <ActivityRenderer
             key={quest.id}
             activity={quest.activity}
+            equation={arithmetic}
             onComplete={onComplete}
           />
         </div>

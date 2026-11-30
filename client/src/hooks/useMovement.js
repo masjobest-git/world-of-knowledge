@@ -15,7 +15,6 @@ export default function useMovement(
   connections = CITY_CONNECTIONS,
   initialNode = INITIAL_PLAYER_NODE,
 ) {
-  const [playerNode, setPlayerNode] = useState(initialNode)
   const [position, setPosition] = useState(nodes[initialNode])
   const [companionPosition, setCompanionPosition] = useState(nodes[initialNode])
 
@@ -78,7 +77,6 @@ export default function useMovement(
 
       nodeRef.current = destination
 
-      setPlayerNode(destination)
       setPosition(finalPosition)
       setCompanionPosition(finalPosition)
       setIsMoving(false)
@@ -155,7 +153,6 @@ export default function useMovement(
   }
 
   return {
-    playerNode,
     position,
     companionPosition,
     isMoving,
