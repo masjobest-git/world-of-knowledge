@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 0;
+  padding: 12px 0 18px;
   color: var(--color-wood-dark);
 }
 
@@ -30,6 +30,7 @@
   border-radius: 999px;
   background: var(--gradient-gold);
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .market-scene__progress {
@@ -54,131 +55,8 @@
   background: var(--gradient-success);
 }
 
-.market-scene__world {
-  position: relative;
-  min-height: 340px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  isolation: isolate;
-  border: 3px solid #b58b4c;
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(103, 151, 54, 0.3)),
-    url('../../assets/scenes/home-landscape.webp') center / cover;
-}
-
-.market-scene__path {
-  position: absolute;
-  z-index: 1;
-  right: 5%;
-  bottom: 10%;
-  left: 5%;
-  height: 25%;
-  border: 5px solid #bb995e;
-  border-radius: 40%;
-  background: #e7d1a8;
-}
-
-.market-stall {
-  position: absolute;
-  z-index: 3;
-  top: 16%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 27%;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--color-wood-dark);
-  transform: translateX(-50%);
-  cursor: pointer;
-}
-
-.market-stall--fruit {
-  left: 20%;
-}
-
-.market-stall--vegetables {
-  left: 50%;
-}
-
-.market-stall--orders {
-  left: 80%;
-}
-
-.market-stall img {
-  display: block;
-  width: 100%;
-  max-height: 210px;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.2));
-}
-
-.market-stall strong,
-.market-stall > span:last-child {
-  padding: 4px 12px;
-  border: 2px solid #c79552;
-  border-radius: 10px;
-  background: var(--gradient-parchment);
-}
-
-.market-stall__status {
-  position: absolute;
-  top: -12px;
-  right: 10%;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 3px solid #fff4d9;
-  border-radius: 50%;
-  background: #bfb6a2;
-  font-size: 25px;
-  font-weight: 900;
-}
-
-.market-stall.is-available .market-stall__status {
-  background: #ffd044;
-  box-shadow: 0 0 16px #ffd044;
-}
-
-.market-stall__npc {
-  margin-top: -20px;
-  font-size: clamp(30px, 4vw, 60px);
-}
-
-.market-stall:disabled {
-  cursor: default;
-}
-
-.market-stall:not(:disabled):hover img {
-  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.2))
-    drop-shadow(0 0 10px #ffd044);
-}
-
-.market-stall:focus-visible {
-  outline: 3px solid #ffd044;
-  border-radius: 12px;
-}
-
-.market-scene__world .player-character,
-.market-scene__world .companion {
-  transition:
-    top 1s linear,
-    left 1s linear;
-}
-
-.market-scene__world .player-character {
-  width: 9%;
-}
-
-.market-scene__world .companion {
-  width: 6%;
-  left: calc(var(--companion-x) - 7%);
-}
-
 .market-scene__instruction {
+  margin: 18px 0 0;
   color: var(--color-wood-dark);
   font-weight: 800;
   text-align: center;
@@ -229,16 +107,27 @@
     padding: 12px;
   }
 
-  .market-stall strong,
-  .market-stall > span:last-child {
-    padding: 4px 6px;
-    font-size: 12px;
+  .market-scene__header {
+    gap: 6px;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .market-scene__world .player-character,
-  .market-scene__world .companion {
-    transition: none;
+  .market-scene__header h1 {
+    font-size: 22px;
+  }
+
+  .market-scene__score {
+    padding: 6px 10px;
+  }
+
+  .market-scene__progress {
+    gap: 4px;
+  }
+
+  .market-dialogue {
+    gap: 10px;
+  }
+
+  .market-dialogue__message {
+    padding: 12px;
   }
 }

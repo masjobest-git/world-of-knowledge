@@ -1,27 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { CITY_NODES, INITIAL_PLAYER_NODE } from '../constants/cityPaths.js'
+import {
+  CITY_NODES,
+  CITY_CONNECTIONS,
+  INITIAL_PLAYER_NODE,
+} from '../constants/cityPaths.js'
 
 import { findPath } from '../utils/findPath.js'
 
 const MOVEMENT_SPEED = 18
 
-export default function useMovement() {
-  const [playerNode, setPlayerNode] = useState(INITIAL_PLAYER_NODE)
-  const [position, setPosition] = useState(CITY_NODES[INITIAL_PLAYER_NODE])
-  const [companionPosition, setCompanionPosition] = useState(
-    CITY_NODES[INITIAL_PLAYER_NODE],
-  )
+export default function useMovement(
+  nodes = CITY_NODES,
+  connections = CITY_CONNECTIONS,
+  initialNode = INITIAL_PLAYER_NODE,
+) {
+  const [playerNode, setPlayerNode] = useState(initialNode)
+  const [position, setPosition] = useState(nodes[initialNode])
+  const [companionPosition, setCompanionPosition] = useState(nodes[initialNode])
+
   const [isMoving, setIsMoving] = useState(false)
   const [direction, setDirection] = useState('right')
 
   const animationRef = useRef(null)
   const movingRef = useRef(false)
-  const nodeRef = useRef(INITIAL_PLAYER_NODE)
+  const nodeRef = useRef(initialNode)
 
   useEffect(() => {
     return () => {
-      cancelAnimationFrame(animationRef.current)
+      if (animationRef.current !== null) {
+        cancelAnimationFrame(animationRef.current)
+      }
+
       movingRef.current = false
     }
   }, [])
@@ -31,9 +41,9 @@ export default function useMovement() {
       return false
     }
 
-    const path = findPath(nodeRef.current, destination)
+    const path = findPath(nodeRef.current, destination, nodes, connections)
 
-    if (!path.length) {
+    if (path.length === 0) {
       return false
     }
 
@@ -45,76 +55,98 @@ export default function useMovement() {
     movingRef.current = true
     setIsMoving(true)
 
-    let segmentIndex = 0
-    let segmentStart = null
+    const route = path.map((node) => nodes[node])
 
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
+    const distances = [0]
 
-    function finishMovement() {
+    for (let index = 1; index < route.length; index++) {
+      const previous = route[index - 1]
+      const current = route[index]
+
+      distances.push(
+        distances[index - 1] +
+          Math.hypot(current.x - previous.x, current.y - previous.y),
+      )
+    }
+
+    const totalDistance = distances.at(-1)
+
+    const duration = Math.max(250, (totalDistance / MOVEMENT_SPEED) * 1000)
+
+    function finish() {
+      const finalPosition = nodes[destination]
+
       nodeRef.current = destination
-      movingRef.current = false
 
       setPlayerNode(destination)
-      setPosition(CITY_NODES[destination])
-      setCompanionPosition(CITY_NODES[destination])
+      setPosition(finalPosition)
+      setCompanionPosition(finalPosition)
       setIsMoving(false)
 
+      movingRef.current = false
       animationRef.current = null
 
       onArrival?.()
     }
 
-    if (reducedMotion) {
-      finishMovement()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish()
       return true
     }
 
+    function getPositionAt(distance) {
+      const safeDistance = Math.max(0, Math.min(distance, totalDistance))
+
+      for (let index = 1; index < route.length; index++) {
+        if (safeDistance <= distances[index]) {
+          const start = route[index - 1]
+          const end = route[index]
+
+          const length = distances[index] - distances[index - 1]
+
+          const progress =
+            length === 0 ? 1 : (safeDistance - distances[index - 1]) / length
+
+          return {
+            position: {
+              x: start.x + (end.x - start.x) * progress,
+              y: start.y + (end.y - start.y) * progress,
+            },
+            direction: end.x >= start.x ? 'right' : 'left',
+          }
+        }
+      }
+
+      return {
+        position: route.at(-1),
+        direction,
+      }
+    }
+
+    let startTime = null
+
     function animate(timestamp) {
-      const from = CITY_NODES[path[segmentIndex]]
-      const to = CITY_NODES[path[segmentIndex + 1]]
-
-      if (segmentStart === null) {
-        segmentStart = timestamp
-
-        if (to.x !== from.x) {
-          setDirection(to.x > from.x ? 'right' : 'left')
-        }
+      if (startTime === null) {
+        startTime = timestamp
       }
 
-      const distance = Math.hypot(to.x - from.x, to.y - from.y)
+      const progress = Math.min((timestamp - startTime) / duration, 1)
 
-      const duration = Math.max(250, (distance / MOVEMENT_SPEED) * 1000)
+      const distance = totalDistance * progress
 
-      const progress = Math.min((timestamp - segmentStart) / duration, 1)
+      const player = getPositionAt(distance)
 
-      const companionProgress = Math.max(0, progress - 0.18)
+      const companion = getPositionAt(distance - 2.5 * (1 - progress))
 
-      setPosition({
-        x: from.x + (to.x - from.x) * progress,
-        y: from.y + (to.y - from.y) * progress,
-      })
+      setPosition(player.position)
+      setDirection(player.direction)
+      setCompanionPosition(companion.position)
 
-      setCompanionPosition({
-        x: from.x + (to.x - from.x) * companionProgress,
-        y: from.y + (to.y - from.y) * companionProgress,
-      })
-
-      if (progress === 1) {
-        segmentIndex += 1
-        segmentStart = null
-
-        nodeRef.current = path[segmentIndex]
-        setPlayerNode(path[segmentIndex])
-
-        if (segmentIndex === path.length - 1) {
-          finishMovement()
-          return
-        }
+      if (progress < 1) {
+        animationRef.current = requestAnimationFrame(animate)
+      } else {
+        finish()
       }
-
-      animationRef.current = requestAnimationFrame(animate)
     }
 
     animationRef.current = requestAnimationFrame(animate)

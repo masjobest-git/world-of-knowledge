@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import GamePanel from '../ui/GamePanel'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
-import PlayerCharacter from '../characters/PlayerCharacter'
-import Companion from '../characters/Companion'
+import MarketWorld from './MarketWorld'
 import ActivityRenderer from '../activities/ActivityRenderer'
+
+import useMovement from '../../hooks/useMovement'
 
 import { MARKET_STALLS, MARKET_QUESTS } from '../../constants/marketQuests.js'
 
-import { BUILDINGS, getBuildingLevel } from '../../constants/buildings'
+import {
+  MARKET_NODES,
+  MARKET_CONNECTIONS,
+  MARKET_ENTRANCES,
+  INITIAL_MARKET_NODE,
+} from '../../constants/marketPaths.js'
 
 import {
   getCurrentQuest,
@@ -20,19 +26,12 @@ import {
 } from '../../utils/questProgress.js'
 
 import './MarketScene.css'
-import './MarketStalls.css'
-
-const market = BUILDINGS.find((building) => building.id === 'market')
-
-const stallImage = getBuildingLevel(market, 1).image
-
-const INITIAL_POSITION = { x: 50, y: 76 }
 
 const NPC_SYMBOLS = {
-  fruit: '👩🏻‍🌾',
-  vegetables: '👨🏻‍🌾',
-  orders: '👩🏻‍🌾',
-  bakery: '👨🏻‍🍳',
+  fruit: '👨🏻‍🍳',
+  vegetables: '👩🏻‍🌾',
+  orders: '👨🏻‍🌾',
+  bakery: '👨🏻‍🌾',
   distribution: '👩🏻‍🌾',
   shop: '👨🏻‍🌾',
 }
@@ -41,8 +40,9 @@ export default function MarketScene({ onBack }) {
   const [completedIds, setCompletedIds] = useState([])
   const [activeStall, setActiveStall] = useState(null)
   const [phase, setPhase] = useState('explore')
-  const [position, setPosition] = useState(INITIAL_POSITION)
-  const [direction, setDirection] = useState('right')
+
+  const { position, companionPosition, direction, isMoving, moveTo } =
+    useMovement(MARKET_NODES, MARKET_CONNECTIONS, INITIAL_MARKET_NODE)
 
   const quest = getCurrentQuest(MARKET_QUESTS, completedIds)
 
@@ -68,30 +68,13 @@ export default function MarketScene({ onBack }) {
 
   const sceneTitle = isInsideStall ? (stall?.name ?? 'Pijaca') : 'Pijaca'
 
-  useEffect(() => {
-    if (phase !== 'walking') {
-      return
-    }
-
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-
-    const timer = window.setTimeout(
-      () => setPhase('activity'),
-      reducedMotion ? 0 : 1000,
-    )
-
-    return () => window.clearTimeout(timer)
-  }, [phase])
-
   function returnToMarket() {
     setActiveStall(null)
     setPhase('explore')
   }
 
   function handleBack() {
-    if (phase === 'walking') {
+    if (isMoving) {
       return
     }
 
@@ -104,7 +87,7 @@ export default function MarketScene({ onBack }) {
   }
 
   function visitStall(stallId) {
-    if (!quest || quest.stall !== stallId || phase !== 'explore') {
+    if (!quest || quest.stall !== stallId || phase !== 'explore' || isMoving) {
       return
     }
 
@@ -112,17 +95,23 @@ export default function MarketScene({ onBack }) {
       return
     }
 
-    const destination = MARKET_STALLS.find((item) => item.id === stallId)
+    const destination = MARKET_ENTRANCES[stallId]
 
     if (!destination) {
       return
     }
 
-    setDirection(destination.position.x >= position.x ? 'right' : 'left')
-
     setActiveStall(stallId)
-    setPosition(destination.position)
     setPhase('walking')
+
+    const started = moveTo(destination, () => {
+      setPhase('activity')
+    })
+
+    if (!started) {
+      setActiveStall(null)
+      setPhase('explore')
+    }
   }
 
   function finishQuest() {
@@ -162,7 +151,7 @@ export default function MarketScene({ onBack }) {
       <header className="market-scene__header">
         <GameButton
           variant="secondary"
-          disabled={phase === 'walking'}
+          disabled={isMoving}
           onClick={handleBack}
         >
           {isInsideStall || phase === 'completed' ? '← Pijaca' : '← Grad'}
@@ -201,78 +190,18 @@ export default function MarketScene({ onBack }) {
 
       {(phase === 'explore' || phase === 'walking') && (
         <>
-          <div className="market-scene__viewport">
-            <div className="market-scene__world market-scene__world--six">
-              <div className="market-scene__path" />
-
-              {MARKET_STALLS.map((item) => {
-                const progress = getStallProgress(
-                  MARKET_QUESTS,
-                  item.id,
-                  completedIds,
-                )
-
-                const unlocked = isStallUnlocked(
-                  MARKET_QUESTS,
-                  item.id,
-                  completedIds,
-                )
-
-                const available =
-                  unlocked && !progress.isCompleted && quest?.stall === item.id
-
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`market-stall market-stall--${item.id} ${
-                      available ? 'is-available' : ''
-                    }`}
-                    disabled={!available || phase === 'walking'}
-                    onClick={() => visitStall(item.id)}
-                    aria-label={`${item.name}, ${progress.completed} od ${progress.total} zadataka`}
-                  >
-                    <span className="market-stall__status">
-                      {progress.isCompleted ? (
-                        <GameIcon name="check" />
-                      ) : available ? (
-                        '!'
-                      ) : (
-                        <GameIcon name="lock" />
-                      )}
-                    </span>
-
-                    <img src={stallImage} alt="" draggable="false" />
-
-                    <span className="market-stall__npc">
-                      {NPC_SYMBOLS[item.id]}
-                    </span>
-
-                    <strong>{item.name}</strong>
-
-                    <span>
-                      {item.npc} · {progress.completed}/{progress.total}
-                    </span>
-                  </button>
-                )
-              })}
-
-              <Companion
-                position={position}
-                direction={direction}
-                isMoving={phase === 'walking'}
-              />
-
-              <PlayerCharacter
-                position={position}
-                direction={direction}
-                isMoving={phase === 'walking'}
-              />
-            </div>
-          </div>
+          <MarketWorld
+            quest={quest}
+            completedIds={completedIds}
+            position={position}
+            companionPosition={companionPosition}
+            direction={direction}
+            isMoving={isMoving}
+            onSelectStall={visitStall}
+          />
 
           <p className="market-scene__instruction" role="status">
-            {phase === 'walking'
+            {isMoving
               ? `Idemo do tezge: ${stall?.name}...`
               : currentStall
                 ? `Sljedeća oblast: ${currentStall.name}. Posjeti označenu tezgu.`
@@ -290,6 +219,7 @@ export default function MarketScene({ onBack }) {
 
             <div className="market-dialogue__message">
               <h2>{stall?.npc}</h2>
+
               <p>{quest.dialogue}</p>
             </div>
           </div>

@@ -2,38 +2,38 @@ export const MARKET_STALLS = [
   {
     id: 'fruit',
     name: 'Brojanje',
-    npc: 'Milica',
-    position: { x: 9, y: 76 },
+    npc: 'Nikola',
+    position: { x: 29, y: 70 },
   },
   {
     id: 'vegetables',
     name: 'Sabiranje',
-    npc: 'Petar',
-    position: { x: 25.4, y: 76 },
+    npc: 'Milica',
+    position: { x: 18, y: 44 },
   },
   {
     id: 'orders',
     name: 'Oduzimanje',
-    npc: 'Ana',
-    position: { x: 41.8, y: 76 },
+    npc: 'Petar',
+    position: { x: 34, y: 41 },
   },
   {
     id: 'bakery',
     name: 'Množenje',
-    npc: 'Nikola',
-    position: { x: 58.2, y: 76 },
+    npc: 'Bodin',
+    position: { x: 65, y: 42 },
   },
   {
     id: 'distribution',
     name: 'Dijeljenje',
     npc: 'Jovana',
-    position: { x: 74.6, y: 76 },
+    position: { x: 55, y: 70 },
   },
   {
     id: 'shop',
     name: 'Kupovina i novac',
     npc: 'Stefan',
-    position: { x: 91, y: 76 },
+    position: { x: 83, y: 73 },
   },
 ]
 
