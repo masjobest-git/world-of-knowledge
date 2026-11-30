@@ -1,11 +1,3 @@
-.activity-scene--arithmetic .activity-scene__conversation {
-  min-height: 19cqw;
-}
-
-.activity-scene--arithmetic .activity-scene__npc.is-illustrated img {
-  height: 33cqw;
-}
-
 .arithmetic-practice {
   color: #57331e;
   min-width: 0;
@@ -15,18 +7,18 @@
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 2cqw;
-  align-items: start;
-  min-height: 29cqw;
+  align-items: center;
+  min-height: 0;
 }
 
 .arithmetic-practice__visual {
   min-width: 0;
-  padding-left: 7%;
+  padding-left: 3%;
 }
 
 .arithmetic-practice__visual > .activity-basket {
   width: 100%;
-  max-width: 500px;
+  max-width: min(500px, 36cqw);
   margin: 0 auto;
 }
 
@@ -175,36 +167,69 @@
   color: #397821;
 }
 .arithmetic-practice__groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 .arithmetic-practice__group {
+  flex: 0 0 calc((100% - 6px) / 2);
   min-width: 0;
   border: 2px solid #e0b47c;
   border-radius: 14px;
   background: #fff2d9ed;
-  padding: 5px;
+  padding: 3px;
   text-align: center;
   font-size: clamp(12px, 1.3cqw, 17px);
 }
+.arithmetic-practice__groups:has(> :nth-child(3):last-child)
+  > .arithmetic-practice__group,
+.arithmetic-practice__groups:has(> :nth-child(5))
+  > .arithmetic-practice__group {
+  flex-basis: calc((100% - 12px) / 3);
+}
+.arithmetic-practice__group > strong {
+  display: block;
+  position: relative;
+  z-index: 4;
+  margin-bottom: 7px;
+}
+.arithmetic-practice__groups + .arithmetic-practice__equation {
+  padding-block: 4px;
+  font-size: clamp(24px, 3.1cqw, 40px);
+}
 .arithmetic-practice__group .activity-basket {
-  max-width: 190px;
+  max-width: min(17cqw, 190px);
   margin: 0 auto;
 }
+.arithmetic-practice__groups:has(> :nth-child(4)) .activity-basket {
+  max-width: min(11.5cqw, 155px);
+}
+.arithmetic-practice__group .activity-basket__contents {
+  top: 0;
+  right: 9%;
+  bottom: 39%;
+  left: 9%;
+}
 .arithmetic-practice__group .activity-basket__contents .activity-item {
-  width: 24%;
+  width: 37%;
   height: auto;
+  margin-top: -12%;
+}
+.arithmetic-practice__group
+  .activity-basket__contents:has(> :nth-child(5))
+  .activity-item {
+  width: 31%;
 }
 .arithmetic-practice__group
   .activity-basket__contents:has(> :nth-child(9))
   .activity-item {
-  width: 16%;
+  width: 24%;
 }
 .arithmetic-practice__group
   .activity-basket__contents:has(> :nth-child(13))
   .activity-item {
-  width: 12%;
+  width: 18%;
 }
 .arithmetic-practice__group-controls {
   display: flex;
@@ -212,8 +237,8 @@
   gap: 8px;
 }
 .arithmetic-practice__group-controls button {
-  min-width: 34px;
-  min-height: 34px;
+  min-width: 44px;
+  min-height: 44px;
   border: 2px solid #b98545;
   border-radius: 8px;
   background: #fff6db;
@@ -253,7 +278,91 @@
   .arithmetic-practice__equation {
     font-size: 30px;
   }
-  .activity-scene--arithmetic .activity-scene__conversation {
-    min-height: 38cqw;
+  .arithmetic-practice__visual > .activity-basket {
+    max-width: 350px;
+  }
+  .arithmetic-practice__groups:has(> :nth-child(3):last-child)
+    > .arithmetic-practice__group,
+  .arithmetic-practice__groups:has(> :nth-child(5))
+    > .arithmetic-practice__group {
+    flex-basis: calc((100% - 6px) / 2);
+  }
+  .arithmetic-practice__group .activity-basket,
+  .arithmetic-practice__groups:has(> :nth-child(4)) .activity-basket {
+    max-width: 145px;
+  }
+}
+
+@media (min-width: 769px) and (min-height: 500px) {
+  .arithmetic-practice__workspace {
+    gap: 1cqw;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .arithmetic-practice__visual {
+    padding-left: 0;
+  }
+
+  .arithmetic-practice__visual > .activity-basket {
+    max-width: min(36cqw, 49cqh, 500px);
+  }
+
+  .arithmetic-practice__answer {
+    min-height: 0;
+    padding: clamp(8px, 1.5cqh, 18px);
+    gap: 6px;
+  }
+
+  .arithmetic-practice__supplies {
+    min-height: min(14cqw, 22cqh);
+    gap: 4px;
+  }
+
+  .arithmetic-practice__supplies > :is(button, span) {
+    width: clamp(36px, min(5.4cqw, 8cqh), 74px);
+  }
+
+  .arithmetic-practice__caption {
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .arithmetic-practice__groups {
+    gap: 4px;
+  }
+
+  .arithmetic-practice__group {
+    padding: 2px;
+    flex-basis: calc((100% - 4px) / 2);
+  }
+
+  .arithmetic-practice__groups:has(> :nth-child(3):last-child)
+    > .arithmetic-practice__group,
+  .arithmetic-practice__groups:has(> :nth-child(5))
+    > .arithmetic-practice__group {
+    flex-basis: calc((100% - 8px) / 3);
+  }
+
+  .arithmetic-practice__group .activity-basket {
+    max-width: min(17cqw, 23cqh, 190px);
+  }
+
+  .arithmetic-practice__groups:has(> :nth-child(4)) .activity-basket {
+    max-width: min(13cqw, 14cqh, 155px);
+  }
+
+  .arithmetic-practice__group-controls {
+    gap: 5px;
+  }
+
+  .arithmetic-practice__equation {
+    font-size: clamp(22px, 4.5cqh, 40px);
+    margin-top: 4px;
+    padding: 3px 12px;
+  }
+
+  .arithmetic-practice__equation input {
+    min-width: 52px;
+    padding: 0.05em;
   }
 }

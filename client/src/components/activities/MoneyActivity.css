@@ -7,8 +7,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
-  padding: 20px;
+  flex-shrink: 0;
+  gap: 1.5cqw;
+  padding: 0.7cqw 1.5cqw;
   border: 3px solid #c79552;
   border-radius: 20px;
   background: #fff8e5;
@@ -16,34 +17,34 @@
 }
 
 .money-activity__receipt-icon {
-  width: clamp(65px, 9vw, 100px);
+  width: clamp(48px, 5cqw, 75px);
   height: auto;
   flex-shrink: 0;
   filter: drop-shadow(0 4px 3px #57331e26);
 }
 
 .money-activity__receipt h3 {
-  margin: 0 0 10px;
-  font-size: 22px;
+  margin: 0 0 4px;
+  font-size: clamp(16px, 1.8cqw, 22px);
 }
 
 .money-activity__receipt p {
-  margin: 6px 0;
-  font-size: 18px;
+  margin: 3px 0;
+  font-size: clamp(14px, 1.5cqw, 18px);
   font-weight: 800;
 }
 
 .money-activity__workspace {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 20px;
+  gap: 1.5cqw;
+  margin-top: 0;
 }
 
 .money-activity__wallet,
 .money-activity__payment {
   min-width: 0;
-  padding: 20px;
+  padding: 1cqw;
   border: 3px solid #c79552;
   border-radius: 20px;
   background: var(--gradient-parchment);
@@ -53,8 +54,8 @@
 
 .money-activity__wallet h3,
 .money-activity__payment h3 {
-  margin: 0 0 20px;
-  font-size: 20px;
+  margin: 0 0 8px;
+  font-size: clamp(15px, 1.7cqw, 20px);
 }
 
 .money-activity__denominations,
@@ -64,9 +65,9 @@
   align-content: center;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 180px;
-  padding: 15px 10px;
+  gap: 8px;
+  min-height: 12cqw;
+  padding: 8px;
   border: 2px solid #d6b17b;
   border-radius: 15px;
   background: #fff8e5;
@@ -102,13 +103,13 @@
 }
 
 .money-token--coin {
-  width: clamp(48px, 6vw, 75px);
+  width: clamp(42px, 5cqw, 75px);
   aspect-ratio: 1;
   border-radius: 50%;
 }
 
 .money-token--note {
-  width: clamp(85px, 10vw, 130px);
+  width: clamp(72px, 8cqw, 130px);
   aspect-ratio: 160 / 82;
   border-radius: 6px;
 }
@@ -155,6 +156,10 @@
   cursor: default;
 }
 
+.money-activity__wallet .money-token:disabled {
+  opacity: 0.42;
+}
+
 .money-token:focus-visible {
   outline: 3px solid #159ed5;
   outline-offset: 4px;
@@ -166,8 +171,8 @@
 
 .money-activity__payment strong {
   display: block;
-  margin-top: 20px;
-  padding: 12px;
+  margin-top: 8px;
+  padding: 6px;
   border: 2px solid #c79c54;
   border-radius: 12px;
   background: #fff1ba;
@@ -213,7 +218,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@container (max-width: 620px) {
   .money-activity__workspace,
   .money-activity__actions {
     grid-template-columns: 1fr;
@@ -243,5 +248,33 @@
 
   .money-activity__selected .money-token {
     animation: none;
+  }
+}
+
+@media (min-width: 769px) and (min-height: 500px) {
+  .money-activity__receipt {
+    padding: 4px 12px;
+  }
+
+  .money-activity__receipt-icon {
+    width: clamp(36px, 7cqh, 64px);
+  }
+
+  .money-activity__receipt :is(h3, p) {
+    margin: 2px 0;
+  }
+
+  .money-activity__denominations,
+  .money-activity__selected {
+    min-height: 12cqh;
+    gap: 4px;
+  }
+
+  .money-token--coin {
+    width: clamp(40px, 7cqh, 70px);
+  }
+
+  .money-token--note {
+    width: clamp(70px, 11cqh, 120px);
   }
 }

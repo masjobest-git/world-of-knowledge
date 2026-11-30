@@ -63,3 +63,15 @@ export function canChangePracticeGroup(activity, groups, index, delta, guided) {
   if (delta === -1) return current > 0 && (!guided || current > target)
   return false
 }
+
+export function canAddPracticeMoney(activity, selected, value, guided) {
+  if (!activity.denominations.includes(value) || selected.length >= 20) {
+    return false
+  }
+
+  const target =
+    activity.type === 'change' ? activity.paid - activity.price : activity.price
+  const amount = selected.reduce((sum, item) => sum + item, 0)
+
+  return !guided || amount + value <= target
+}

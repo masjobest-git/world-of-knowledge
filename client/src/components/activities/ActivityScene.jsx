@@ -43,8 +43,9 @@ export default function ActivityScene({
     npcImage || portraits[`../../assets/characters/npc/${assetName}.webp`]
   const counting = ['add-items', 'remove-items'].includes(quest.activity.type)
   const isIllustrated =
-    ['nikola', 'milica', 'petar', 'bodin'].includes(assetName) ||
-    Boolean(npcImage)
+    ['nikola', 'milica', 'petar', 'bodin', 'jovana', 'stefan'].includes(
+      assetName,
+    ) || Boolean(npcImage)
   const arithmetic = getArithmeticEquation(quest.activity)
 
   useEffect(() => () => window.speechSynthesis?.cancel(), [quest.id])

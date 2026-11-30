@@ -195,7 +195,7 @@ function createDivisionQuests() {
     topic: 'division',
     position: index + 1,
     title: `Dijeljenje ${index + 1}`,
-    dialogue: `Podijeli ${totalItems} jabuka ravnomjerno između ${groups} kupaca. Koliko će dobiti svaki kupac?`,
+    dialogue: `Podijeli ${totalItems} ${totalItems === 4 ? 'jabuke' : 'jabuka'} ravnomjerno na ${groups} korpe. Koliko jabuka dobija svaki kupac?`,
     activity: {
       type: 'divide',
       item: 'apple',
@@ -215,8 +215,8 @@ function createMoneyQuests() {
     title: `Kupovina i novac ${index + 1}`,
     dialogue:
       paid === 0
-        ? `Porudžbina košta ${price / 100} €. Izaberi novac za tačno plaćanje.`
-        : `Porudžbina košta ${price / 100} €. Kupac je dao ${paid / 100} €. Vrati mu tačan kusur.`,
+        ? `Porudžbina košta ${price / 100} ${price === 100 ? 'euro' : 'eura'}. Izaberi novac za tačno plaćanje.`
+        : `Porudžbina košta ${price / 100} eura. Kupac je dao ${paid / 100} eura. Vrati mu tačan kusur.`,
     activity: {
       type: paid === 0 ? 'payment' : 'change',
       price,

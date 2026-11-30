@@ -4,6 +4,7 @@ import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
 import { isActivityCorrect } from '../../utils/questProgress.js'
+import { canAddPracticeMoney } from '../../utils/practiceAid.js'
 
 import './MoneyActivity.css'
 
@@ -178,18 +179,20 @@ export default function MoneyActivity({ activity, onComplete }) {
   const isChange = activity.type === 'change'
 
   const amount = selected.reduce((sum, value) => sum + value, 0)
+  const target = isChange ? activity.paid - activity.price : activity.price
 
   function addMoney(value) {
     if (
       completed ||
-      !activity.denominations.includes(value) ||
-      selected.length >= 20
+      !canAddPracticeMoney(activity, selected, value, showHelp)
     ) {
       return
     }
 
     setSelected((previous) =>
-      previous.length < 20 ? [...previous, value] : previous,
+      canAddPracticeMoney(activity, previous, value, showHelp)
+        ? [...previous, value]
+        : previous,
     )
 
     setFeedback('')
@@ -291,7 +294,10 @@ export default function MoneyActivity({ activity, onComplete }) {
               <MoneyToken
                 key={value}
                 value={value}
-                disabled={completed || selected.length >= 20}
+                disabled={
+                  completed ||
+                  !canAddPracticeMoney(activity, selected, value, showHelp)
+                }
                 onClick={() => addMoney(value)}
                 label={`Dodaj ${formatMoney(value)}`}
               />
@@ -313,7 +319,13 @@ export default function MoneyActivity({ activity, onComplete }) {
               />
             ))}
 
-            {selected.length === 0 && <p>Izaberi novac iz novčanika.</p>}
+            {selected.length === 0 && (
+              <p>
+                {isChange
+                  ? 'Izaberi novac iz kase.'
+                  : 'Izaberi novac iz novčanika.'}
+              </p>
+            )}
           </div>
 
           <strong>Ukupno: {formatMoney(amount)}</strong>
@@ -329,9 +341,13 @@ export default function MoneyActivity({ activity, onComplete }) {
 
       {showHelp && !completed && (
         <p className="money-activity__help">
-          {isChange
-            ? 'Od novca koji je kupac dao oduzmi cijenu porudžbine.'
-            : 'Sabiraj vrijednosti novčića i novčanica dok ne dobiješ cijenu porudžbine.'}
+          {amount > target
+            ? 'Ukloni višak novca.'
+            : amount === target
+              ? 'Odlično! Provjeri odgovor.'
+              : isChange
+                ? 'Od novca koji je kupac dao oduzmi cijenu porudžbine.'
+                : 'Sabiraj vrijednosti novčića i novčanica do cijene porudžbine.'}
         </p>
       )}
 
@@ -341,7 +357,7 @@ export default function MoneyActivity({ activity, onComplete }) {
           disabled={completed}
           onClick={() => setShowHelp((previous) => !previous)}
         >
-          Pomoć
+          {showHelp ? 'Sakrij pomoć' : 'Pomoć'}
         </GameButton>
 
         <GameButton
