@@ -2,24 +2,16 @@ import { useState } from 'react'
 
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
+import ActivityItem from './ActivityItem'
 
 import { isActivityCorrect } from '../../utils/questProgress.js'
 
 import './CountingActivity.css'
 
 const ITEMS = {
-  apple: {
-    symbol: '🍎',
-    name: 'jabuku',
-  },
-  carrot: {
-    symbol: '🥕',
-    name: 'šargarepu',
-  },
-  pear: {
-    symbol: '🍐',
-    name: 'krušku',
-  },
+  apple: 'jabuku',
+  carrot: 'šargarepu',
+  pear: 'krušku',
 }
 
 export default function CountingActivity({ activity, onComplete }) {
@@ -28,7 +20,7 @@ export default function CountingActivity({ activity, onComplete }) {
   const [showHelp, setShowHelp] = useState(false)
   const [completed, setCompleted] = useState(false)
 
-  const item = ITEMS[activity.item]
+  const itemName = ITEMS[activity.item]
   const isAdding = activity.type === 'add-items'
 
   const minimum = isAdding ? activity.initialCount : 0
@@ -91,16 +83,18 @@ export default function CountingActivity({ activity, onComplete }) {
                 key={index}
                 type="button"
                 className="counting-activity__item"
-                aria-label={`Ukloni ${item.name}`}
+                aria-label={`Ukloni ${itemName}`}
                 disabled={completed || index < minimum}
                 onClick={removeItem}
               >
-                {item.symbol}
+                <ActivityItem item={activity.item} />
               </button>
             ))}
           </div>
 
-          <div className="counting-activity__basket-base" />
+          <div className="counting-activity__basket-base">
+            <ActivityItem item="basket" className="activity-item--basket" />
+          </div>
         </div>
 
         <div className="counting-activity__supplies">
@@ -115,12 +109,12 @@ export default function CountingActivity({ activity, onComplete }) {
                 disabled={completed}
                 aria-label={
                   isAdding
-                    ? `Dodaj ${item.name} u korpu`
-                    : `Vrati ${item.name} u korpu`
+                    ? `Dodaj ${itemName} u korpu`
+                    : `Vrati ${itemName} u korpu`
                 }
                 onClick={addItem}
               >
-                {item.symbol}
+                <ActivityItem item={activity.item} />
               </button>
             ))}
           </div>

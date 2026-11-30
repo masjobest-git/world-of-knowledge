@@ -139,3 +139,36 @@
     transition: none;
   }
 }
+
+.counting-activity__basket-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  min-height: 140px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.counting-activity__basket-base .activity-item {
+  width: clamp(120px, 18vw, 220px);
+  max-width: 100%;
+}
+
+.counting-activity__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.counting-activity__item .activity-item {
+  width: clamp(30px, 4vw, 52px);
+}
+
+.counting-activity__item:disabled {
+  cursor: default;
+}

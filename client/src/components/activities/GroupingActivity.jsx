@@ -2,15 +2,11 @@ import { useState } from 'react'
 
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
+import ActivityItem from './ActivityItem'
 
 import { isActivityCorrect } from '../../utils/questProgress.js'
 
 import './GroupingActivity.css'
-
-const ITEMS = {
-  apple: '🍎',
-  bread: '🍞',
-}
 
 export default function GroupingActivity({ activity, onComplete }) {
   const [groups, setGroups] = useState(() => Array(activity.groups).fill(0))
@@ -21,7 +17,6 @@ export default function GroupingActivity({ activity, onComplete }) {
   const [completed, setCompleted] = useState(false)
 
   const isMultiplication = activity.type === 'multiply'
-  const item = ITEMS[activity.item]
 
   const usedItems = groups.reduce((sum, count) => sum + count, 0)
 
@@ -91,7 +86,11 @@ export default function GroupingActivity({ activity, onComplete }) {
 
         <div className="grouping-activity__stock-items">
           {Array.from({ length: remainingItems }, (_, index) => (
-            <span key={index}>{item}</span>
+            <ActivityItem
+              key={index}
+              item={activity.item}
+              className="activity-item--small"
+            />
           ))}
         </div>
 
@@ -101,9 +100,13 @@ export default function GroupingActivity({ activity, onComplete }) {
       <div className="grouping-activity__groups">
         {groups.map((count, index) => (
           <div className="grouping-activity__group" key={index}>
-            <span className="grouping-activity__group-icon">
-              {isMultiplication ? '🧺' : '🧑'}
-            </span>
+            <div className="grouping-activity__group-icon">
+              {isMultiplication ? (
+                <ActivityItem item="basket" />
+              ) : (
+                <span aria-hidden="true">🧑</span>
+              )}
+            </div>
 
             <h3>
               {isMultiplication ? 'Korpa' : 'Kupac'} {index + 1}
@@ -111,7 +114,11 @@ export default function GroupingActivity({ activity, onComplete }) {
 
             <div className="grouping-activity__group-items">
               {Array.from({ length: count }, (_, itemIndex) => (
-                <span key={itemIndex}>{item}</span>
+                <ActivityItem
+                  key={itemIndex}
+                  item={activity.item}
+                  className="activity-item--small"
+                />
               ))}
             </div>
 
