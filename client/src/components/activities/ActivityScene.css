@@ -1,0 +1,204 @@
+.activity-scene {
+  width: 100%;
+  overflow: hidden;
+  border: 3px solid #b98545;
+  border-radius: 22px;
+  background: #f6dfad;
+  box-shadow: 0 5px 12px #57331e26;
+}
+
+.activity-scene__environment {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #a9d6d3 0%, #d6e7ba 40%, #b7a079 100%);
+}
+
+.activity-scene__background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.activity-scene__awning {
+  height: clamp(36px, 5vw, 75px);
+  border-bottom: 5px solid #80512d;
+  background: repeating-linear-gradient(
+    90deg,
+    #bf4937 0,
+    #df7052 8%,
+    #fff1d3 8%,
+    #ead2a5 16%
+  );
+  box-shadow: 0 8px 15px #57331e33;
+}
+
+.activity-scene__task-number {
+  position: relative;
+  width: max-content;
+  max-width: 90%;
+  margin: 16px auto 0;
+  padding: 7px 20px;
+  border: 2px solid #b98545;
+  border-radius: 999px;
+  background: var(--gradient-parchment);
+  color: #57331e;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.activity-scene__conversation {
+  display: grid;
+  grid-template-columns: minmax(100px, 25%) minmax(0, 1fr);
+  align-items: center;
+  gap: 25px;
+  padding: 20px 30px 12px;
+}
+
+.activity-scene__npc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.activity-scene__npc img {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  max-height: 250px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #57331e33);
+}
+
+.activity-scene__npc > span {
+  font-size: clamp(75px, 10vw, 150px);
+  line-height: 1.15;
+  filter: drop-shadow(0 5px 5px #57331e33);
+}
+
+.activity-scene__npc strong {
+  padding: 5px 18px;
+  border: 2px solid #b98545;
+  border-radius: 12px;
+  background: var(--gradient-parchment);
+  color: #57331e;
+  font-size: 16px;
+}
+
+.activity-scene__speech {
+  position: relative;
+  padding: clamp(18px, 3vw, 30px);
+  border: 3px solid #c3985a;
+  border-radius: 25px;
+  background: #fff8e7;
+  box-shadow: 0 6px 12px #57331e26;
+  color: #57331e;
+}
+
+.activity-scene__speech::before {
+  position: absolute;
+  top: 42%;
+  left: -14px;
+  width: 22px;
+  height: 22px;
+  border-bottom: 3px solid #c3985a;
+  border-left: 3px solid #c3985a;
+  background: #fff8e7;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.activity-scene__speech h2 {
+  margin: 0 0 10px;
+  color: #95602c;
+  font-size: 17px;
+}
+
+.activity-scene__speech p {
+  margin: 0;
+  font-size: clamp(20px, 2.3vw, 32px);
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.activity-scene__table {
+  position: relative;
+  padding: 24px;
+  border-top: 9px solid #8e5832;
+  border-bottom: 10px solid #744626;
+  background: repeating-conic-gradient(#c65b43 0% 25%, #fff0d3 0% 50%) 50% /
+    64px 64px;
+  box-shadow: inset 0 5px 10px #57331e33;
+}
+
+.activity-scene .counting-activity__workspace {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.activity-scene .counting-activity__feedback,
+.activity-scene .grouping-activity__feedback,
+.activity-scene .money-activity__feedback {
+  min-height: 48px;
+  margin: 12px 0;
+  border: 2px solid #c3985a;
+  border-radius: 14px;
+  background: #fff8e7;
+}
+
+.activity-scene .counting-activity__feedback:empty,
+.activity-scene .grouping-activity__feedback:empty,
+.activity-scene .money-activity__feedback:empty {
+  min-height: 15px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.activity-scene .counting-activity__actions,
+.activity-scene .grouping-activity__actions,
+.activity-scene .money-activity__actions {
+  padding: 14px;
+  border: 2px solid #b98545;
+  border-radius: 18px;
+  background: var(--gradient-parchment);
+  box-shadow: 0 4px 8px #57331e26;
+}
+
+@media (max-width: 640px) {
+  .activity-scene__conversation {
+    grid-template-columns: 85px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 12px;
+  }
+
+  .activity-scene__npc > span {
+    font-size: 65px;
+  }
+
+  .activity-scene__npc strong {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .activity-scene__speech {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .activity-scene__speech p {
+    font-size: 17px;
+  }
+
+  .activity-scene__table {
+    padding: 12px;
+  }
+}

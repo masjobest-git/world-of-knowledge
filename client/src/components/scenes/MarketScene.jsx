@@ -5,7 +5,7 @@ import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
 import MarketWorld from './MarketWorld'
-import ActivityRenderer from '../activities/ActivityRenderer'
+import ActivityScene from '../activities/ActivityScene'
 
 import useMovement from '../../hooks/useMovement'
 
@@ -210,26 +210,14 @@ export default function MarketScene({ onBack }) {
         </>
       )}
 
-      {phase === 'activity' && quest && (
-        <GamePanel title={`Zadatak ${quest.position}/${stallProgress.total}`}>
-          <div className="market-dialogue">
-            <span className="market-dialogue__npc">
-              {NPC_SYMBOLS[stall?.id]}
-            </span>
-
-            <div className="market-dialogue__message">
-              <h2>{stall?.npc}</h2>
-
-              <p>{quest.dialogue}</p>
-            </div>
-          </div>
-
-          <ActivityRenderer
-            key={quest.id}
-            activity={quest.activity}
-            onComplete={finishQuest}
-          />
-        </GamePanel>
+      {phase === 'activity' && quest && stall && (
+        <ActivityScene
+          quest={quest}
+          npcName={stall.npc}
+          npcSymbol={NPC_SYMBOLS[stall.id]}
+          totalQuestions={stallProgress.total}
+          onComplete={finishQuest}
+        />
       )}
 
       {phase === 'stall-completed' && stall && (

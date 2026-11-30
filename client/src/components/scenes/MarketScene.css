@@ -62,40 +62,6 @@
   text-align: center;
 }
 
-.market-dialogue {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 24px 0;
-}
-
-.market-dialogue__npc {
-  flex-shrink: 0;
-  font-size: clamp(42px, 7vw, 100px);
-}
-
-.market-dialogue__message {
-  flex: 1;
-  padding: 18px;
-  border: 2px solid #d4a05a;
-  border-radius: 18px;
-  background: #fff8e5;
-}
-
-.market-dialogue__message h2 {
-  margin: 0 0 8px;
-  color: var(--color-wood-dark);
-  font-size: 22px;
-}
-
-.market-dialogue__message p {
-  margin: 0;
-  color: var(--color-wood-dark);
-  font-size: clamp(16px, 2vw, 24px);
-  font-weight: 800;
-  line-height: 1.5;
-}
-
 .market-scene__completed {
   padding: 30px 15px;
   text-align: center;
@@ -121,13 +87,5 @@
 
   .market-scene__progress {
     gap: 4px;
-  }
-
-  .market-dialogue {
-    gap: 10px;
-  }
-
-  .market-dialogue__message {
-    padding: 12px;
   }
 }
