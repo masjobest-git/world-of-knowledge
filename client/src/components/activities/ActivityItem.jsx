@@ -1,5 +1,6 @@
 import illustratedApple from '../../assets/items/food/apple.webp'
 import illustratedPear from '../../assets/items/food/pear.webp'
+import illustratedBread from '../../assets/items/food/bread.webp'
 import illustratedBasket from '../../assets/items/containers/basket.webp'
 
 import './ActivityItem.css'
@@ -15,6 +16,7 @@ const ITEM_NAMES = {
 const ITEM_IMAGES = {
   apple: illustratedApple,
   pear: illustratedPear,
+  bread: illustratedBread,
   basket: illustratedBasket,
 }
 
@@ -77,41 +79,6 @@ export default function ActivityItem({ item, className = '' }) {
             fill="none"
             stroke="#ffc174"
             strokeWidth="5"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
-      {item === 'bread' && (
-        <>
-          <ellipse cx="50" cy="87" rx="39" ry="7" fill="#00000018" />
-          <path
-            d="M11 59C7 24 29 12 58 14C82 15 95 30 92 58L88 75Q49 99 14 76Z"
-            fill="#c98031"
-            stroke="#92511e"
-            strokeWidth="3"
-          />
-          <path
-            d="M14 55C10 27 31 15 58 17C81 18 93 31 89 54Q50 78 14 55Z"
-            fill="#edb65b"
-          />
-          <path
-            d="M29 28L40 47M48 24L59 44M67 27L78 46"
-            stroke="#a96d2d"
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-          <path
-            d="M29 25L40 44M48 21L59 41M67 24L78 43"
-            stroke="#ffe0a0"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M21 70Q52 87 81 69"
-            fill="none"
-            stroke="#ad6728"
-            strokeWidth="4"
             strokeLinecap="round"
           />
         </>

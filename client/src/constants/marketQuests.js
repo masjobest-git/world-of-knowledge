@@ -176,7 +176,7 @@ function createMultiplicationQuests() {
     topic: 'multiplication',
     position: index + 1,
     title: `Množenje ${index + 1}`,
-    dialogue: `Pripremi ${groups} korpi. U svaku stavi po ${itemsPerGroup} proizvoda. Koliko ih ima ukupno?`,
+    dialogue: `Pripremi ${groups} ${groups <= 4 ? 'korpe' : 'korpi'}. U svaku stavi po ${itemsPerGroup} hljeba. Koliko hljebova ima ukupno?`,
     activity: {
       type: 'multiply',
       item: 'bread',

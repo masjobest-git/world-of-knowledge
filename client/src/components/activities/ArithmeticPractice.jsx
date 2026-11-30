@@ -154,7 +154,9 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
                       <ActivityItem key={itemIndex} item={activity.item} />
                     ))}
                   </ActivityBasket>
-                  <div className="arithmetic-practice__group-controls">
+                  <div
+                    className={`arithmetic-practice__group-controls${help ? ' is-guided' : ''}`}
+                  >
                     <button
                       type="button"
                       disabled={

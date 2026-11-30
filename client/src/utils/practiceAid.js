@@ -60,6 +60,6 @@ export function canChangePracticeGroup(activity, groups, index, delta, guided) {
   const capacity = activity.availableItems ?? activity.totalItems
 
   if (delta === 1) return used < capacity && (!guided || current < target)
-  if (delta === -1) return current > 0
+  if (delta === -1) return current > 0 && (!guided || current > target)
   return false
 }
