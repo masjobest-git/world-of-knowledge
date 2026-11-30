@@ -1,4 +1,5 @@
 import illustratedApple from '../../assets/items/food/apple.webp'
+import illustratedPear from '../../assets/items/food/pear.webp'
 import illustratedBasket from '../../assets/items/containers/basket.webp'
 
 import './ActivityItem.css'
@@ -11,13 +12,21 @@ const ITEM_NAMES = {
   basket: 'Korpa',
 }
 
+const ITEM_IMAGES = {
+  apple: illustratedApple,
+  pear: illustratedPear,
+  basket: illustratedBasket,
+}
+
 export default function ActivityItem({ item, className = '' }) {
-  if (item === 'apple' || item === 'basket') {
+  const image = Object.hasOwn(ITEM_IMAGES, item) ? ITEM_IMAGES[item] : null
+
+  if (image) {
     return (
       <img
         className={`activity-item ${className}`}
-        src={item === 'apple' ? illustratedApple : illustratedBasket}
-        alt={item === 'apple' ? 'Jabuka' : 'Korpa'}
+        src={image}
+        alt={ITEM_NAMES[item]}
         draggable={false}
       />
     )
@@ -30,45 +39,6 @@ export default function ActivityItem({ item, className = '' }) {
       role="img"
       aria-label={ITEM_NAMES[item] ?? 'Predmet'}
     >
-      {item === 'pear' && (
-        <>
-          <ellipse cx="50" cy="91" rx="28" ry="5" fill="#00000018" />
-          <path
-            d="M48 20C30 20 34 38 21 52C-1 80 29 93 50 92C72 92 98 77 79 53C66 37 70 20 48 20Z"
-            fill="#a9cb49"
-            stroke="#65872a"
-            strokeWidth="3"
-          />
-          <path
-            d="M49 23Q44 10 55 5"
-            fill="none"
-            stroke="#79502c"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M51 16Q73 0 83 17Q66 31 51 16Z"
-            fill="#438e3c"
-            stroke="#326c30"
-            strokeWidth="2"
-          />
-          <path
-            d="M35 42Q19 61 27 72"
-            fill="none"
-            stroke="#e4efaa"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <path
-            d="M56 85Q78 82 81 64"
-            fill="none"
-            stroke="#83a934"
-            strokeWidth="4"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-
       {item === 'carrot' && (
         <>
           <ellipse cx="43" cy="92" rx="27" ry="4" fill="#00000018" />

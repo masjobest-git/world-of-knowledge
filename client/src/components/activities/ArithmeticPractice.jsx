@@ -124,7 +124,11 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
                   <button
                     key={index}
                     type="button"
-                    className={`counting-activity__item${help && active ? ' is-guided' : ''}`}
+                    className={
+                      isSubtraction
+                        ? itemClass(active, 'counting-activity__item')
+                        : `counting-activity__item${help && active ? ' is-guided' : ''}`
+                    }
                     disabled={completed || !active}
                     aria-label={
                       isSubtraction

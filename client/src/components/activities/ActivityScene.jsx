@@ -43,7 +43,7 @@ export default function ActivityScene({
     npcImage || portraits[`../../assets/characters/npc/${assetName}.webp`]
   const counting = ['add-items', 'remove-items'].includes(quest.activity.type)
   const isIllustrated =
-    ['nikola', 'milica'].includes(assetName) || Boolean(npcImage)
+    ['nikola', 'milica', 'petar'].includes(assetName) || Boolean(npcImage)
   const arithmetic = getArithmeticEquation(quest.activity)
 
   useEffect(() => () => window.speechSynthesis?.cancel(), [quest.id])
@@ -66,7 +66,7 @@ export default function ActivityScene({
     const speech = new SpeechSynthesisUtterance(quest.dialogue)
     speech.voice = voice
     speech.lang = voice.lang
-    speech.rate = 0.85
+    speech.rate = 0.9
     synthesis.speak(speech)
   }
 
