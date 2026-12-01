@@ -1,8 +1,9 @@
 
 from django.urls import path
-from . import activity_views, reward_views, views
+from . import activity_views, building_views, reward_views, views
 
 urlpatterns = [
+    path("city/buildings/<slug:building>/upgrade/", building_views.upgrade_building, name="upgrade_building"),
     path("player/rewards/", reward_views.player_rewards, name="player_rewards"),
     path("market/progress/", activity_views.market_progress, name="market_progress"),
     path(

@@ -210,3 +210,26 @@ class ActivityCompletion(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.area}/{self.quest_id}"
+
+
+class BuildingUpgrade(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="building_upgrades",
+    )
+    building = models.SlugField(max_length=40)
+    level = models.PositiveSmallIntegerField()
+    cost = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "building", "level"], name="unique_user_building_upgrade"),
+            models.CheckConstraint(condition=models.Q(building__in=["market", "library", "garden"]), name="valid_upgrade_building"),
+            models.CheckConstraint(condition=models.Q(level__gte=1, level__lte=3), name="valid_upgrade_level"),
+            models.CheckConstraint(condition=models.Q(cost__gt=0), name="positive_upgrade_cost"),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.building}/{self.level}"

@@ -20,6 +20,7 @@ export default function CityMap({
   selectedBuilding,
   onSelectBuilding,
   onMovementChange,
+  interactionDisabled = false,
 }) {
   const [destinationName, setDestinationName] = useState('')
 
@@ -27,7 +28,7 @@ export default function CityMap({
     useMovement()
 
   function handleSelectBuilding(buildingId) {
-    if (isMoving) {
+    if (isMoving || interactionDisabled) {
       return
     }
 

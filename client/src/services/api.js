@@ -1,3 +1,4 @@
+import { BUILDING_POLICY, getUpgradeRule } from '../utils/buildingUpgrades.js'
 import { readRewardSummary } from '../utils/rewards.js'
 
 function getCsrfToken() {
@@ -135,4 +136,19 @@ export async function submitMarketAnswer(questId, answer) {
 
 export async function getPlayerRewards() {
   return readRewardSummary(await request('/player/rewards/'))
+}
+
+export async function upgradeBuilding(building, targetLevel) {
+  if (
+    !BUILDING_POLICY.buildings.includes(building) ||
+    !getUpgradeRule(targetLevel)
+  ) {
+    throw new Error('Invalid building upgrade.')
+  }
+  const summary = readRewardSummary(
+    await post(`/city/buildings/${building}/upgrade/`, { targetLevel }),
+  )
+  if (summary.buildingLevels[building] < targetLevel)
+    throw new Error('Invalid building level.')
+  return summary
 }

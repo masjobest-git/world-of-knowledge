@@ -6,7 +6,11 @@ import GamePanel from '../ui/GamePanel'
 import GameIcon from '../ui/GameIcon'
 import PlayerBar from './PlayerBar'
 import RewardsPanel from './RewardsPanel'
-import { getPlayerRewards } from '../../services/api'
+import { getPlayerRewards, upgradeBuilding } from '../../services/api'
+import {
+  upgradeGuestBuilding,
+  getUpgradeStatus,
+} from '../../utils/buildingUpgrades'
 import { getGuestRewards } from '../../utils/rewards'
 import AdventurePanel from './AdventurePanel'
 import CityMap from '../city/CityMap'
@@ -39,6 +43,9 @@ export default function GameDashboard({
     isGuest ? 'ready' : 'loading',
   )
   const [rewardRevision, setRewardRevision] = useState(0)
+  const [upgrading, setUpgrading] = useState(false)
+  const [upgradeError, setUpgradeError] = useState('')
+  const upgradePending = useRef(false)
   const playerId = user?.id
 
   useEffect(() => {
@@ -69,7 +76,7 @@ export default function GameDashboard({
 
   function handleProgressChange(completedCount) {
     if (isGuest) {
-      setRewards(getGuestRewards(completedCount))
+      setRewards((previous) => getGuestRewards(completedCount, previous))
     } else {
       refreshRewards()
     }
@@ -84,7 +91,36 @@ export default function GameDashboard({
     setSelectedBuilding(null)
   }
 
+  async function handleUpgrade(buildingId, targetLevel) {
+    if (
+      upgradePending.current ||
+      rewardStatus !== 'ready' ||
+      !rewards ||
+      getUpgradeStatus(rewards, buildingId, targetLevel) !== 'ready'
+    )
+      return
+    setUpgradeError('')
+    if (isGuest) {
+      setRewards((previous) =>
+        upgradeGuestBuilding(previous, buildingId, targetLevel),
+      )
+      return
+    }
+    upgradePending.current = true
+    setUpgrading(true)
+    try {
+      setRewards(await upgradeBuilding(buildingId, targetLevel))
+    } catch {
+      setUpgradeError('Nadogradnja nije potvrđena. Provjeravamo stanje grada.')
+      refreshRewards()
+    } finally {
+      upgradePending.current = false
+      setUpgrading(false)
+    }
+  }
+
   function handleNavigate(page) {
+    if (upgradePending.current) return
     if (page === 'home') {
       onHome()
       return
@@ -102,8 +138,13 @@ export default function GameDashboard({
   }
 
   function handleSelectBuilding(buildingId) {
+    if (upgradePending.current) return
+    setUpgradeError('')
     setSelectedBuilding(buildingId)
+  }
 
+  function handleEnterBuilding(buildingId) {
+    if (upgradePending.current) return
     if (buildingId === 'market') {
       setMarketVisited(true)
       setActiveScene('market')
@@ -112,6 +153,7 @@ export default function GameDashboard({
   }
 
   function handleExplore() {
+    if (upgradePending.current) return
     setActiveScene('city')
     cityMapRef.current?.moveToBuilding('market')
   }
@@ -148,17 +190,23 @@ export default function GameDashboard({
           <div hidden={activeScene !== 'city'}>
             <CityMap
               ref={cityMapRef}
-              buildingLevels={INITIAL_BUILDING_LEVELS}
+              buildingLevels={
+                rewards?.buildingLevels ?? INITIAL_BUILDING_LEVELS
+              }
               selectedBuilding={selectedBuilding}
               onSelectBuilding={handleSelectBuilding}
               onMovementChange={setIsMoving}
+              interactionDisabled={upgrading}
             />
           </div>
 
           {marketVisited && (
             <div hidden={activeScene !== 'market'}>
               <MarketScene
-                onBack={returnToCity}
+                onBack={() => {
+                  returnToCity()
+                  setSelectedBuilding('market')
+                }}
                 onProgressChange={handleProgressChange}
               />
             </div>
@@ -201,7 +249,14 @@ export default function GameDashboard({
           <BuildingPanel
             key={building.id}
             building={building}
-            level={INITIAL_BUILDING_LEVELS[building.id]}
+            level={rewards?.buildingLevels[building.id] ?? 0}
+            rewards={rewards}
+            rewardStatus={rewardStatus}
+            upgrading={upgrading}
+            upgradeError={upgradeError}
+            onUpgrade={handleUpgrade}
+            onRetry={refreshRewards}
+            onEnter={building.id === 'market' ? handleEnterBuilding : undefined}
             onClose={() => setSelectedBuilding(null)}
           />
         ) : (

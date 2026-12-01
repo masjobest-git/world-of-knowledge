@@ -3,16 +3,34 @@ import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
 import { getBuildingLevel } from '../../constants/buildings'
+import { getUpgradeRule, getUpgradeStatus } from '../../utils/buildingUpgrades'
 
 import './BuildingPanel.css'
 
-export default function BuildingPanel({ building, level, onClose, onEnter }) {
+export default function BuildingPanel({
+  building,
+  level,
+  onClose,
+  onEnter,
+  rewards,
+  rewardStatus,
+  onUpgrade,
+  upgrading,
+  upgradeError,
+  onRetry,
+}) {
   if (!building) {
     return null
   }
 
   const currentLevel = getBuildingLevel(building, level)
   const nextLevel = getBuildingLevel(building, level + 1)
+  const rule = getUpgradeRule(level + 1)
+  const canUpgrade =
+    rewards &&
+    rule &&
+    rewardStatus === 'ready' &&
+    getUpgradeStatus(rewards, building.id, rule.level) === 'ready'
 
   if (!currentLevel) {
     return null
@@ -25,6 +43,7 @@ export default function BuildingPanel({ building, level, onClose, onEnter }) {
           type="button"
           className="building-panel__close"
           onClick={onClose}
+          disabled={upgrading}
           aria-label="Zatvori detalje građevine"
         >
           ×
@@ -67,7 +86,7 @@ export default function BuildingPanel({ building, level, onClose, onEnter }) {
 
         <GameButton
           variant="success"
-          disabled={!onEnter}
+          disabled={!onEnter || upgrading}
           onClick={() => onEnter?.(building.id)}
         >
           Uđi u{' '}
@@ -78,7 +97,17 @@ export default function BuildingPanel({ building, level, onClose, onEnter }) {
               : 'Biblioteku'}
         </GameButton>
 
-        {nextLevel && (
+        {rewardStatus === 'loading' && (
+          <p role="status">Učitavamo stanje grada...</p>
+        )}
+        {rewardStatus === 'error' && (
+          <div role="alert">
+            <p>Stanje grada nije učitano.</p>
+            <GameButton onClick={onRetry}>Pokušaj ponovo</GameButton>
+          </div>
+        )}
+        {upgradeError && <p role="alert">{upgradeError}</p>}
+        {nextLevel && rule && (
           <div className="building-panel__upgrade">
             <h3>Sljedeća nadogradnja</h3>
 
@@ -86,10 +115,27 @@ export default function BuildingPanel({ building, level, onClose, onEnter }) {
 
             <strong>{nextLevel.name}</strong>
 
-            <span className="building-panel__locked">
-              <GameIcon name="lock" size="small" />
-              Još nije dostupno
-            </span>
+            <p>
+              Riješeni zadaci: {rewards?.areaCounts[building.id] ?? '—'}/
+              {rule.required}
+            </p>
+            <p>Potrebno: {rule.cost} novčića</p>
+            <p>Raspoloživo: {rewards?.coins ?? '—'} novčića</p>
+            <GameButton
+              variant="gold"
+              disabled={!canUpgrade || upgrading}
+              onClick={() => onUpgrade(building.id, rule.level)}
+            >
+              {upgrading
+                ? 'Nadograđujemo...'
+                : `Nadogradi za ${rule.cost} novčića`}
+            </GameButton>
+          </div>
+        )}
+        {!nextLevel && (
+          <div className="building-panel__maximum">
+            <GameIcon name="trophy" size="large" />
+            Najviši nivo je dostignut!
           </div>
         )}
       </GamePanel>

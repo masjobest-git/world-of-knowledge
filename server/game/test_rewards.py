@@ -29,7 +29,9 @@ class RewardAPITests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.json(), {
             "completedCount": 0, "stars": 0, "coins": 0,
-            "level": 1, "achievementIds": [],
+            "level": 1, "achievementIds": [], "coinsSpent": 0,
+            "buildingLevels": {"market": 0, "library": 0, "garden": 0},
+            "areaCounts": {"market": 0, "library": 0, "garden": 0},
         })
         self.assertIn("no-store", response["Cache-Control"])
 
