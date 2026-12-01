@@ -8,7 +8,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from .activity_rules import (
-    MARKET_ACTIVITIES,
+    ACTIVITY_CATALOGS,
+    LIBRARY_ENTRIES,
     can_attempt,
     is_correct_answer,
     ordered_completed_ids,
@@ -16,28 +17,31 @@ from .activity_rules import (
 from .models import ActivityCompletion
 
 
-def completed_market_ids(user):
-    ids = ActivityCompletion.objects.filter(user=user, area="market").values_list(
+def completed_activity_ids(user, area):
+    ids = ActivityCompletion.objects.filter(user=user, area=area).values_list(
         "quest_id", flat=True
     )
-    return ordered_completed_ids(ids)
+    return ordered_completed_ids(ids, ACTIVITY_CATALOGS[area])
 
 
 @require_GET
 @never_cache
-def market_progress(request):
+def activity_progress(request, area="market"):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Authentication required."}, status=401)
-    return JsonResponse({"completedIds": completed_market_ids(request.user)})
+    if area not in ACTIVITY_CATALOGS:
+        return JsonResponse({"error": "Area not found."}, status=404)
+    return JsonResponse({"completedIds": completed_activity_ids(request.user, area)})
 
 
 @require_POST
 @never_cache
-def complete_market_quest(request, quest_id):
+def complete_activity(request, quest_id, area="market"):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Authentication required."}, status=401)
 
-    activity = MARKET_ACTIVITIES.get(quest_id)
+    activities = ACTIVITY_CATALOGS.get(area, {})
+    activity = activities.get(quest_id)
     if activity is None:
         return JsonResponse({"error": "Activity not found."}, status=404)
 
@@ -61,17 +65,20 @@ def complete_market_quest(request, quest_id):
     if type(answer) is not int or not 0 <= answer <= 100000:
         return JsonResponse({"error": "Invalid answer."}, status=400)
 
+    if activity["type"] == "choice" and answer not in range(3):
+        return JsonResponse({"error": "Invalid answer."}, status=400)
+
     with transaction.atomic():
         user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
-        completed_ids = completed_market_ids(user)
-        if not can_attempt(quest_id, completed_ids):
+        completed_ids = completed_activity_ids(user, area)
+        if not can_attempt(quest_id, completed_ids, activities):
             return JsonResponse({"error": "Activity is locked."}, status=409)
 
         correct = is_correct_answer(activity, answer)
         created = False
         if correct:
             _, created = ActivityCompletion.objects.get_or_create(
-                user=user, area="market", quest_id=quest_id
+                user=user, area=area, quest_id=quest_id
             )
             if created:
                 completed_ids.append(quest_id)
@@ -81,3 +88,11 @@ def complete_market_quest(request, quest_id):
             "newlyCompleted": created,
             "completedIds": completed_ids,
         })
+
+
+@require_GET
+def library_activities(request):
+    return JsonResponse({"activities": [
+        {key: entry[key] for key in ("id", "topic", "position", "prompt", "options")}
+        for entry in LIBRARY_ENTRIES
+    ]})

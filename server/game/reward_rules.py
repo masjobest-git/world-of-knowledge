@@ -1,15 +1,12 @@
 import json
 from pathlib import Path
 
-from .activity_rules import MARKET_ACTIVITIES
+from .activity_rules import ACTIVITY_CATALOGS
 from .building_rules import BUILDING_IDS
 
 
 with (Path(__file__).parent / "data" / "reward_policy.json").open(encoding="utf-8") as source:
     REWARD_POLICY = json.load(source)
-
-
-ACTIVITY_CATALOGS = {"market": MARKET_ACTIVITIES}
 
 
 def reward_summary(completions, upgrades=()):

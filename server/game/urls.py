@@ -5,12 +5,15 @@ from . import activity_views, building_views, reward_views, views
 urlpatterns = [
     path("city/buildings/<slug:building>/upgrade/", building_views.upgrade_building, name="upgrade_building"),
     path("player/rewards/", reward_views.player_rewards, name="player_rewards"),
-    path("market/progress/", activity_views.market_progress, name="market_progress"),
+    path("market/progress/", activity_views.activity_progress, name="market_progress"),
     path(
         "market/quests/<slug:quest_id>/complete/",
-        activity_views.complete_market_quest,
+        activity_views.complete_activity,
         name="complete_market_quest",
     ),
+    path("library/activities/", activity_views.library_activities, name="library_activities"),
+    path("library/progress/", activity_views.activity_progress, {"area": "library"}, name="library_progress"),
+    path("library/quests/<slug:quest_id>/complete/", activity_views.complete_activity, {"area": "library"}, name="complete_library_quest"),
     path("health/", views.health_check, name="health_check"),
     path("auth/csrf/", views.csrf_token, name="csrf_token"),
     path("auth/register/", views.register_user, name="register_user"),

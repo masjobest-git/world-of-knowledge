@@ -6,8 +6,17 @@ with (Path(__file__).parent / "data" / "market_activities.json").open(encoding="
     MARKET_ACTIVITIES = {entry["id"]: entry["activity"] for entry in json.load(source)}
 
 
+with (Path(__file__).parent / "data" / "library_activities.json").open(encoding="utf-8") as source:
+    LIBRARY_ENTRIES = json.load(source)
+
+LIBRARY_ACTIVITIES = {entry["id"]: entry["activity"] for entry in LIBRARY_ENTRIES}
+ACTIVITY_CATALOGS = {"market": MARKET_ACTIVITIES, "library": LIBRARY_ACTIVITIES}
+
+
 def expected_result(activity):
     kind = activity["type"]
+    if kind == "choice":
+        return activity["correctIndex"]
     if kind == "add-items":
         return activity["initialCount"] + activity["requiredCount"]
     if kind == "remove-items":
@@ -27,16 +36,16 @@ def is_correct_answer(activity, answer):
     return type(answer) is int and answer >= 0 and answer == expected_result(activity)
 
 
-def ordered_completed_ids(completed_ids):
+def ordered_completed_ids(completed_ids, activities=MARKET_ACTIVITIES):
     completed = set(completed_ids)
-    return [quest_id for quest_id in MARKET_ACTIVITIES if quest_id in completed]
+    return [quest_id for quest_id in activities if quest_id in completed]
 
 
-def can_attempt(quest_id, completed_ids):
-    if quest_id not in MARKET_ACTIVITIES:
+def can_attempt(quest_id, completed_ids, activities=MARKET_ACTIVITIES):
+    if quest_id not in activities:
         return False
     completed = set(completed_ids)
     if quest_id in completed:
         return True
-    next_id = next((key for key in MARKET_ACTIVITIES if key not in completed), None)
+    next_id = next((key for key in activities if key not in completed), None)
     return quest_id == next_id
