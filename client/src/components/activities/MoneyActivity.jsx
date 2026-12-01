@@ -170,7 +170,12 @@ function MoneyToken({ value, disabled, onClick, label }) {
   )
 }
 
-export default function MoneyActivity({ activity, onComplete }) {
+export default function MoneyActivity({
+  activity,
+  onComplete,
+  onValidate,
+  pending,
+}) {
   const [selected, setSelected] = useState([])
   const [feedback, setFeedback] = useState('')
   const [showHelp, setShowHelp] = useState(false)
@@ -210,12 +215,21 @@ export default function MoneyActivity({ activity, onComplete }) {
     setFeedback('')
   }
 
-  function checkAnswer() {
+  async function checkAnswer() {
+    if (pending) return
     if (completed) {
       return
     }
 
-    if (isActivityCorrect(activity, amount)) {
+    const correct = await onValidate(
+      amount,
+      isActivityCorrect(activity, amount),
+    )
+    if (correct === null) {
+      setFeedback('Provjera nije uspjela. Pokušaj ponovo.')
+      return
+    }
+    if (correct) {
       setCompleted(true)
       setShowHelp(false)
 
@@ -295,6 +309,7 @@ export default function MoneyActivity({ activity, onComplete }) {
                 key={value}
                 value={value}
                 disabled={
+                  pending ||
                   completed ||
                   !canAddPracticeMoney(activity, selected, value, showHelp)
                 }
@@ -313,7 +328,7 @@ export default function MoneyActivity({ activity, onComplete }) {
               <MoneyToken
                 key={index}
                 value={value}
-                disabled={completed}
+                disabled={pending || completed}
                 onClick={() => removeMoney(index)}
                 label={`Ukloni ${formatMoney(value)}`}
               />
@@ -354,7 +369,7 @@ export default function MoneyActivity({ activity, onComplete }) {
       <div className="money-activity__actions">
         <GameButton
           variant="secondary"
-          disabled={completed}
+          disabled={pending || completed}
           onClick={() => setShowHelp((previous) => !previous)}
         >
           {showHelp ? 'Sakrij pomoć' : 'Pomoć'}
@@ -362,16 +377,17 @@ export default function MoneyActivity({ activity, onComplete }) {
 
         <GameButton
           variant="success"
+          disabled={pending}
           onClick={completed ? onComplete : checkAnswer}
         >
           <GameIcon name="check" />
 
-          {completed ? 'Nastavi' : 'Provjeri'}
+          {pending ? 'Provjera...' : completed ? 'Nastavi' : 'Provjeri'}
         </GameButton>
 
         <GameButton
           variant="secondary"
-          disabled={completed}
+          disabled={pending || completed}
           onClick={resetActivity}
         >
           Ponovi

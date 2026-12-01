@@ -1,0 +1,83 @@
+import json
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import RequestDataTooBig
+from django.db import transaction
+from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
+
+from .activity_rules import (
+    MARKET_ACTIVITIES,
+    can_attempt,
+    is_correct_answer,
+    ordered_completed_ids,
+)
+from .models import ActivityCompletion
+
+
+def completed_market_ids(user):
+    ids = ActivityCompletion.objects.filter(user=user, area="market").values_list(
+        "quest_id", flat=True
+    )
+    return ordered_completed_ids(ids)
+
+
+@require_GET
+@never_cache
+def market_progress(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+    return JsonResponse({"completedIds": completed_market_ids(request.user)})
+
+
+@require_POST
+@never_cache
+def complete_market_quest(request, quest_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Authentication required."}, status=401)
+
+    activity = MARKET_ACTIVITIES.get(quest_id)
+    if activity is None:
+        return JsonResponse({"error": "Activity not found."}, status=404)
+
+    if request.content_type != "application/json":
+        return JsonResponse({"error": "JSON required."}, status=415)
+
+    try:
+        body = request.body
+        if len(body) > 1024:
+            return JsonResponse({"error": "Request too large."}, status=413)
+        data = json.loads(body)
+    except RequestDataTooBig:
+        return JsonResponse({"error": "Request too large."}, status=413)
+    except (ValueError, RecursionError):
+        return JsonResponse({"error": "Invalid JSON data."}, status=400)
+
+    if not isinstance(data, dict) or set(data) != {"answer"}:
+        return JsonResponse({"error": "Only an answer is accepted."}, status=400)
+
+    answer = data["answer"]
+    if type(answer) is not int or not 0 <= answer <= 100000:
+        return JsonResponse({"error": "Invalid answer."}, status=400)
+
+    with transaction.atomic():
+        user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        completed_ids = completed_market_ids(user)
+        if not can_attempt(quest_id, completed_ids):
+            return JsonResponse({"error": "Activity is locked."}, status=409)
+
+        correct = is_correct_answer(activity, answer)
+        created = False
+        if correct:
+            _, created = ActivityCompletion.objects.get_or_create(
+                user=user, area="market", quest_id=quest_id
+            )
+            if created:
+                completed_ids.append(quest_id)
+
+        return JsonResponse({
+            "correct": correct,
+            "newlyCompleted": created,
+            "completedIds": completed_ids,
+        })

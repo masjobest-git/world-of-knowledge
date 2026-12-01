@@ -9,7 +9,12 @@ import { isActivityCorrect } from '../../utils/questProgress.js'
 
 import './CountingActivity.css'
 
-export default function CountingActivity({ activity, onComplete }) {
+export default function CountingActivity({
+  activity,
+  onComplete,
+  onValidate,
+  pending,
+}) {
   const [count, setCount] = useState(0)
   const [feedback, setFeedback] = useState('')
   const [showHelp, setShowHelp] = useState(false)
@@ -29,10 +34,16 @@ export default function CountingActivity({ activity, onComplete }) {
     setFeedback('')
   }
 
-  function checkAnswer() {
+  async function checkAnswer() {
+    if (pending) return
     if (completed) return
 
-    if (!isActivityCorrect(activity, count)) {
+    const correct = await onValidate(count, isActivityCorrect(activity, count))
+    if (correct === null) {
+      setFeedback('Provjera nije uspjela. Pokušaj ponovo.')
+      return
+    }
+    if (!correct) {
       setFeedback('Pokušaj ponovo. Pažljivo prebroj predmete.')
       return
     }
@@ -60,7 +71,7 @@ export default function CountingActivity({ activity, onComplete }) {
                 type="button"
                 className="counting-activity__item"
                 aria-label="Ukloni jabuku"
-                disabled={completed}
+                disabled={pending || completed}
                 onClick={removeItem}
               >
                 <ActivityItem item={activity.item} />
@@ -77,7 +88,7 @@ export default function CountingActivity({ activity, onComplete }) {
                 key={index}
                 type="button"
                 className="counting-activity__item"
-                disabled={completed}
+                disabled={pending || completed}
                 aria-label="Dodaj jabuku u korpu"
                 onClick={addItem}
               >
@@ -104,21 +115,22 @@ export default function CountingActivity({ activity, onComplete }) {
       <div className="counting-activity__actions">
         <GameButton
           variant="secondary"
-          disabled={completed}
+          disabled={pending || completed}
           onClick={() => setShowHelp((previous) => !previous)}
         >
           Pomoć
         </GameButton>
         <GameButton
           variant="success"
+          disabled={pending}
           onClick={completed ? onComplete : checkAnswer}
         >
           <GameIcon name="check" />
-          {completed ? 'Nastavi' : 'Provjeri'}
+          {pending ? 'Provjera...' : completed ? 'Nastavi' : 'Provjeri'}
         </GameButton>
         <GameButton
           variant="secondary"
-          disabled={completed}
+          disabled={pending || completed}
           onClick={resetActivity}
         >
           Ponovi

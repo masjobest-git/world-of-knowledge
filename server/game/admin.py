@@ -1,6 +1,7 @@
 
 from django.contrib import admin
 from .models import (
+    ActivityCompletion,
     PlayerProfile,
     Location,
     Mission,
@@ -117,3 +118,19 @@ class PlayerRewardAdmin(admin.ModelAdmin):
 admin.site.site_header = "World of Knowledge Administration"
 admin.site.site_title = "World of Knowledge"
 admin.site.index_title = "Game Management"
+
+
+@admin.register(ActivityCompletion)
+class ActivityCompletionAdmin(admin.ModelAdmin):
+    list_display = ("user", "area", "quest_id", "completed_at")
+    list_filter = ("area",)
+    search_fields = ("user__username", "quest_id")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -188,3 +188,25 @@ class PlayerReward(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.reward.name}"
+
+
+class ActivityCompletion(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="activity_completions",
+    )
+    area = models.SlugField(max_length=40)
+    quest_id = models.SlugField(max_length=80)
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "area", "quest_id"],
+                name="unique_user_area_activity",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.area}/{self.quest_id}"

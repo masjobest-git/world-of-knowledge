@@ -11,7 +11,13 @@ import {
 } from '../../utils/practiceAid.js'
 import './ArithmeticPractice.css'
 
-export default function ArithmeticPractice({ activity, equation, onComplete }) {
+export default function ArithmeticPractice({
+  activity,
+  equation,
+  onComplete,
+  onValidate,
+  pending,
+}) {
   const [result, setResult] = useState('')
   const [feedback, setFeedback] = useState('')
   const [completed, setCompleted] = useState(false)
@@ -38,18 +44,27 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
   )
   const groupExcess = groups.some((value) => value > groupTarget)
 
-  function checkAnswer(event) {
+  async function checkAnswer(event) {
     event.preventDefault()
+    if (pending) return
     if (completed) {
       onComplete()
       return
     }
-    if (!isArithmeticResultCorrect(equation, result)) {
-      setFeedback(
-        result.trim() === ''
-          ? 'Upiši rezultat.'
-          : 'Pokušaj ponovo. Korpa ti može pomoći.',
-      )
+    if (result.trim() === '') {
+      setFeedback('Upiši rezultat.')
+      return
+    }
+    const correct = await onValidate(
+      Number(result),
+      isArithmeticResultCorrect(equation, result),
+    )
+    if (correct === null) {
+      setFeedback('Provjera nije uspjela. Pokušaj ponovo.')
+      return
+    }
+    if (!correct) {
+      setFeedback('Pokušaj ponovo. Korpa ti može pomoći.')
       return
     }
     setCompleted(true)
@@ -129,7 +144,7 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
                         ? itemClass(active, 'counting-activity__item')
                         : `counting-activity__item${help && active ? ' is-guided' : ''}`
                     }
-                    disabled={completed || !active}
+                    disabled={pending || completed || !active}
                     aria-label={
                       isSubtraction
                         ? 'Izdvoji proizvod'
@@ -160,6 +175,7 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
                     <button
                       type="button"
                       disabled={
+                        pending ||
                         completed ||
                         !canChangePracticeGroup(
                           activity,
@@ -177,6 +193,7 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
                     <button
                       type="button"
                       disabled={
+                        pending ||
                         completed ||
                         !canChangePracticeGroup(
                           activity,
@@ -207,7 +224,7 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
               inputMode="numeric"
               maxLength={3}
               value={result}
-              disabled={completed}
+              disabled={pending || completed}
               placeholder="?"
               onChange={(event) => {
                 setResult(event.target.value.replace(/[^0-9]/g, ''))
@@ -238,7 +255,7 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
                   key={index}
                   type="button"
                   className={itemClass(active)}
-                  disabled={completed || !active}
+                  disabled={pending || completed || !active}
                   aria-label={
                     isAddition
                       ? 'Dodaj proizvod u korpu'
@@ -266,19 +283,19 @@ export default function ArithmeticPractice({ activity, equation, onComplete }) {
         <GameButton
           type="button"
           variant="secondary"
-          disabled={completed}
+          disabled={pending || completed}
           onClick={() => setHelp((value) => !value)}
         >
           {help ? 'Sakrij pomoć' : 'Pomoć'}
         </GameButton>
-        <GameButton type="submit" variant="success">
+        <GameButton type="submit" variant="success" disabled={pending}>
           <GameIcon name="check" />
-          {completed ? 'Nastavi' : 'Provjeri'}
+          {pending ? 'Provjera...' : completed ? 'Nastavi' : 'Provjeri'}
         </GameButton>
         <GameButton
           type="button"
           variant="secondary"
-          disabled={completed}
+          disabled={pending || completed}
           onClick={reset}
         >
           Ponovi

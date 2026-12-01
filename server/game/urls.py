@@ -1,8 +1,14 @@
 
 from django.urls import path
-from . import views
+from . import activity_views, views
 
 urlpatterns = [
+    path("market/progress/", activity_views.market_progress, name="market_progress"),
+    path(
+        "market/quests/<slug:quest_id>/complete/",
+        activity_views.complete_market_quest,
+        name="complete_market_quest",
+    ),
     path("health/", views.health_check, name="health_check"),
     path("auth/csrf/", views.csrf_token, name="csrf_token"),
     path("auth/register/", views.register_user, name="register_user"),

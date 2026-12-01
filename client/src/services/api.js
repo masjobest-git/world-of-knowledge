@@ -86,3 +86,47 @@ export function getMissions(locationId) {
 export function getQuestions(missionId) {
   return request(`/missions/${missionId}/questions/`)
 }
+
+function readCompletedIds(data) {
+  if (
+    !Array.isArray(data?.completedIds) ||
+    data.completedIds.some((id) => typeof id !== 'string') ||
+    new Set(data.completedIds).size !== data.completedIds.length
+  ) {
+    throw new Error('Invalid activity progress.')
+  }
+  return data.completedIds
+}
+
+export async function getMarketProgress() {
+  return readCompletedIds(await request('/market/progress/'))
+}
+
+export async function submitMarketAnswer(questId, answer) {
+  if (
+    typeof questId !== 'string' ||
+    !Number.isSafeInteger(answer) ||
+    answer < 0 ||
+    answer > 100000
+  ) {
+    throw new Error('Invalid activity answer.')
+  }
+  const data = await post(
+    `/market/quests/${encodeURIComponent(questId)}/complete/`,
+    { answer },
+  )
+  const completedIds = readCompletedIds(data)
+  if (
+    typeof data.correct !== 'boolean' ||
+    typeof data.newlyCompleted !== 'boolean' ||
+    (data.correct && !completedIds.includes(questId)) ||
+    (data.newlyCompleted && !data.correct)
+  ) {
+    throw new Error('Invalid activity result.')
+  }
+  return {
+    correct: data.correct,
+    newlyCompleted: data.newlyCompleted,
+    completedIds,
+  }
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import GamePanel from '../ui/GamePanel'
 import GameButton from '../ui/GameButton'
@@ -8,6 +8,8 @@ import MarketWorld from './MarketWorld'
 import ActivityScene from '../activities/ActivityScene'
 
 import useMovement from '../../hooks/useMovement'
+import { useAuth } from '../../context/AuthContext'
+import { getMarketProgress, submitMarketAnswer } from '../../services/api'
 
 import { MARKET_STALLS, MARKET_QUESTS } from '../../constants/marketQuests.js'
 
@@ -38,17 +40,55 @@ const NPC_SYMBOLS = {
 }
 
 export default function MarketScene({ onBack }) {
+  const { user } = useAuth()
+
+  return (
+    <MarketSession
+      key={user ? `player-${user.id}` : 'guest'}
+      registered={Boolean(user)}
+      onBack={onBack}
+    />
+  )
+}
+
+function MarketSession({ registered, onBack }) {
   const [completedIds, setCompletedIds] = useState([])
   const [activeStall, setActiveStall] = useState(null)
   const [phase, setPhase] = useState('explore')
-  const [replayQuestId, setReplayQuestId] = useState(null)
+  const [activeQuest, setActiveQuest] = useState(null)
+  const [progressStatus, setProgressStatus] = useState(
+    registered ? 'loading' : 'ready',
+  )
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [pending, setPending] = useState(false)
+  const requestPending = useRef(false)
+
+  useEffect(() => {
+    if (!registered) return
+    let active = true
+
+    getMarketProgress()
+      .then((ids) => {
+        if (active) {
+          setCompletedIds(ids)
+          setProgressStatus('ready')
+        }
+      })
+      .catch(() => {
+        if (active) setProgressStatus('error')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [registered, loadAttempt])
 
   const { position, companionPosition, direction, isMoving, moveTo } =
     useMovement(MARKET_NODES, MARKET_CONNECTIONS, INITIAL_MARKET_NODE)
 
   const nextQuest = getCurrentQuest(MARKET_QUESTS, completedIds)
-  const quest = replayQuestId
-    ? MARKET_QUESTS.find((item) => item.id === replayQuestId)
+  const quest = activeQuest
+    ? MARKET_QUESTS.find((item) => item.id === activeQuest.id)
     : nextQuest
 
   const stall = MARKET_STALLS.find((item) => item.id === activeStall)
@@ -76,13 +116,13 @@ export default function MarketScene({ onBack }) {
   const sceneTitle = isInsideStall ? (stall?.name ?? 'Pijaca') : 'Pijaca'
 
   function returnToMarket() {
-    setReplayQuestId(null)
+    setActiveQuest(null)
     setActiveStall(null)
     setPhase('explore')
   }
 
   function handleBack() {
-    if (isMoving) {
+    if (isMoving || requestPending.current) {
       return
     }
 
@@ -115,9 +155,10 @@ export default function MarketScene({ onBack }) {
     setPhase('walking')
 
     const started = moveTo(destination, () => {
-      setReplayQuestId(
-        completedIds.includes(entryQuest.id) ? entryQuest.id : null,
-      )
+      setActiveQuest({
+        id: entryQuest.id,
+        replay: completedIds.includes(entryQuest.id),
+      })
       setPhase('activity')
     })
 
@@ -127,42 +168,67 @@ export default function MarketScene({ onBack }) {
     }
   }
 
-  function finishQuest() {
-    if (!quest || quest.stall !== activeStall || phase !== 'activity') {
-      return
+  async function validateAnswer(answer, localCorrect) {
+    if (
+      !quest ||
+      quest.stall !== activeStall ||
+      phase !== 'activity' ||
+      requestPending.current
+    )
+      return null
+
+    if (!registered) {
+      if (localCorrect)
+        setCompletedIds((previous) =>
+          completeQuest(MARKET_QUESTS, quest.id, previous),
+        )
+      return localCorrect
     }
 
-    if (replayQuestId) {
+    requestPending.current = true
+    setPending(true)
+    try {
+      const response = await submitMarketAnswer(quest.id, answer)
+      setCompletedIds(response.completedIds)
+      return response.correct
+    } catch {
+      return null
+    } finally {
+      requestPending.current = false
+      setPending(false)
+    }
+  }
+
+  function finishQuest() {
+    if (
+      !quest ||
+      quest.stall !== activeStall ||
+      phase !== 'activity' ||
+      requestPending.current ||
+      !completedIds.includes(quest.id)
+    )
+      return
+
+    if (activeQuest?.replay) {
       const nextReplay = getNextReplayQuest(
         MARKET_QUESTS,
-        replayQuestId,
+        quest.id,
         completedIds,
       )
-
       if (nextReplay) {
-        setReplayQuestId(nextReplay.id)
+        setActiveQuest({ id: nextReplay.id, replay: true })
       } else {
         returnToMarket()
       }
       return
     }
 
-    const updated = completeQuest(MARKET_QUESTS, quest.id, completedIds)
-
-    if (updated === completedIds) {
-      return
-    }
-
-    const progress = getStallProgress(MARKET_QUESTS, quest.stall, updated)
-
-    setCompletedIds(updated)
-
-    if (progress.isCompleted) {
+    if (!nextQuest || nextQuest.stall !== quest.stall) {
       setPhase('stall-completed')
       return
     }
 
-    setPhase('activity')
+    setActiveQuest({ id: nextQuest.id, replay: false })
   }
 
   function continueAdventure() {
@@ -174,12 +240,39 @@ export default function MarketScene({ onBack }) {
     returnToMarket()
   }
 
+  if (progressStatus !== 'ready') {
+    return (
+      <section className="market-scene">
+        <GamePanel title="Pijaca">
+          <p role={progressStatus === 'error' ? 'alert' : 'status'}>
+            {progressStatus === 'error'
+              ? 'Napredak nije učitan. Pokušaj ponovo.'
+              : 'Učitavamo tvoj napredak...'}
+          </p>
+          {progressStatus === 'error' && (
+            <GameButton
+              onClick={() => {
+                setProgressStatus('loading')
+                setLoadAttempt((previous) => previous + 1)
+              }}
+            >
+              Pokušaj ponovo
+            </GameButton>
+          )}
+          <GameButton variant="secondary" onClick={onBack}>
+            ← Grad
+          </GameButton>
+        </GamePanel>
+      </section>
+    )
+  }
+
   return (
     <section className="market-scene">
       <header className="market-scene__header">
         <GameButton
           variant="secondary"
-          disabled={isMoving}
+          disabled={isMoving || pending}
           onClick={handleBack}
         >
           {isInsideStall || phase === 'completed' ? '← Pijaca' : '← Grad'}
@@ -246,6 +339,8 @@ export default function MarketScene({ onBack }) {
           npcSymbol={NPC_SYMBOLS[stall.id]}
           totalQuestions={stallProgress.total}
           onComplete={finishQuest}
+          onValidate={validateAnswer}
+          pending={pending}
         />
       )}
 

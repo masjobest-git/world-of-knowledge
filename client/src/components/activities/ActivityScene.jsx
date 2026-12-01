@@ -35,6 +35,8 @@ export default function ActivityScene({
   backgroundImage,
   totalQuestions,
   onComplete,
+  onValidate,
+  pending,
 }) {
   const [audioMessage, setAudioMessage] = useState('')
   const name = npcName.toLowerCase()
@@ -137,6 +139,8 @@ export default function ActivityScene({
             activity={quest.activity}
             equation={arithmetic}
             onComplete={onComplete}
+            onValidate={onValidate}
+            pending={pending}
           />
         </div>
       </div>

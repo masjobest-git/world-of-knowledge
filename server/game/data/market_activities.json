@@ -1,0 +1,662 @@
+[
+  {
+    "id": "counting-1",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 1,
+      "availableCount": 3
+    }
+  },
+  {
+    "id": "counting-2",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 2,
+      "availableCount": 4
+    }
+  },
+  {
+    "id": "counting-3",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 3,
+      "availableCount": 5
+    }
+  },
+  {
+    "id": "counting-4",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 4,
+      "availableCount": 6
+    }
+  },
+  {
+    "id": "counting-5",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 5,
+      "availableCount": 7
+    }
+  },
+  {
+    "id": "counting-6",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 6,
+      "availableCount": 8
+    }
+  },
+  {
+    "id": "counting-7",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 7,
+      "availableCount": 9
+    }
+  },
+  {
+    "id": "counting-8",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 8,
+      "availableCount": 10
+    }
+  },
+  {
+    "id": "counting-9",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 9,
+      "availableCount": 11
+    }
+  },
+  {
+    "id": "counting-10",
+    "activity": {
+      "type": "add-items",
+      "item": "apple",
+      "initialCount": 0,
+      "requiredCount": 10,
+      "availableCount": 12
+    }
+  },
+  {
+    "id": "addition-1",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 1,
+      "requiredCount": 1,
+      "availableCount": 3
+    }
+  },
+  {
+    "id": "addition-2",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 2,
+      "requiredCount": 1,
+      "availableCount": 3
+    }
+  },
+  {
+    "id": "addition-3",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 2,
+      "requiredCount": 2,
+      "availableCount": 4
+    }
+  },
+  {
+    "id": "addition-4",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 2,
+      "requiredCount": 3,
+      "availableCount": 5
+    }
+  },
+  {
+    "id": "addition-5",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 3,
+      "requiredCount": 3,
+      "availableCount": 5
+    }
+  },
+  {
+    "id": "addition-6",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 3,
+      "requiredCount": 4,
+      "availableCount": 6
+    }
+  },
+  {
+    "id": "addition-7",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 4,
+      "requiredCount": 4,
+      "availableCount": 6
+    }
+  },
+  {
+    "id": "addition-8",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 5,
+      "requiredCount": 4,
+      "availableCount": 6
+    }
+  },
+  {
+    "id": "addition-9",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 5,
+      "requiredCount": 5,
+      "availableCount": 7
+    }
+  },
+  {
+    "id": "addition-10",
+    "activity": {
+      "type": "add-items",
+      "item": "carrot",
+      "initialCount": 6,
+      "requiredCount": 5,
+      "availableCount": 7
+    }
+  },
+  {
+    "id": "subtraction-1",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 2,
+      "requiredCount": 1,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-2",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 3,
+      "requiredCount": 1,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-3",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 4,
+      "requiredCount": 2,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-4",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 5,
+      "requiredCount": 2,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-5",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 6,
+      "requiredCount": 3,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-6",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 7,
+      "requiredCount": 3,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-7",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 8,
+      "requiredCount": 4,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-8",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 9,
+      "requiredCount": 4,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-9",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 10,
+      "requiredCount": 5,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "subtraction-10",
+    "activity": {
+      "type": "remove-items",
+      "item": "pear",
+      "initialCount": 12,
+      "requiredCount": 6,
+      "availableCount": 0
+    }
+  },
+  {
+    "id": "multiplication-1",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 2,
+      "itemsPerGroup": 2,
+      "totalItems": 4,
+      "availableItems": 6
+    }
+  },
+  {
+    "id": "multiplication-2",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 2,
+      "itemsPerGroup": 3,
+      "totalItems": 6,
+      "availableItems": 8
+    }
+  },
+  {
+    "id": "multiplication-3",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 3,
+      "itemsPerGroup": 2,
+      "totalItems": 6,
+      "availableItems": 8
+    }
+  },
+  {
+    "id": "multiplication-4",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 3,
+      "itemsPerGroup": 3,
+      "totalItems": 9,
+      "availableItems": 11
+    }
+  },
+  {
+    "id": "multiplication-5",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 2,
+      "itemsPerGroup": 4,
+      "totalItems": 8,
+      "availableItems": 10
+    }
+  },
+  {
+    "id": "multiplication-6",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 4,
+      "itemsPerGroup": 2,
+      "totalItems": 8,
+      "availableItems": 10
+    }
+  },
+  {
+    "id": "multiplication-7",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 3,
+      "itemsPerGroup": 4,
+      "totalItems": 12,
+      "availableItems": 14
+    }
+  },
+  {
+    "id": "multiplication-8",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 4,
+      "itemsPerGroup": 3,
+      "totalItems": 12,
+      "availableItems": 14
+    }
+  },
+  {
+    "id": "multiplication-9",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 4,
+      "itemsPerGroup": 4,
+      "totalItems": 16,
+      "availableItems": 18
+    }
+  },
+  {
+    "id": "multiplication-10",
+    "activity": {
+      "type": "multiply",
+      "item": "bread",
+      "groups": 5,
+      "itemsPerGroup": 4,
+      "totalItems": 20,
+      "availableItems": 22
+    }
+  },
+  {
+    "id": "division-1",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 2,
+      "totalItems": 4,
+      "availableItems": 4
+    }
+  },
+  {
+    "id": "division-2",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 2,
+      "totalItems": 6,
+      "availableItems": 6
+    }
+  },
+  {
+    "id": "division-3",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 3,
+      "totalItems": 6,
+      "availableItems": 6
+    }
+  },
+  {
+    "id": "division-4",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 2,
+      "totalItems": 8,
+      "availableItems": 8
+    }
+  },
+  {
+    "id": "division-5",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 3,
+      "totalItems": 9,
+      "availableItems": 9
+    }
+  },
+  {
+    "id": "division-6",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 2,
+      "totalItems": 10,
+      "availableItems": 10
+    }
+  },
+  {
+    "id": "division-7",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 3,
+      "totalItems": 12,
+      "availableItems": 12
+    }
+  },
+  {
+    "id": "division-8",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 4,
+      "totalItems": 12,
+      "availableItems": 12
+    }
+  },
+  {
+    "id": "division-9",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 3,
+      "totalItems": 15,
+      "availableItems": 15
+    }
+  },
+  {
+    "id": "division-10",
+    "activity": {
+      "type": "divide",
+      "item": "apple",
+      "groups": 4,
+      "totalItems": 20,
+      "availableItems": 20
+    }
+  },
+  {
+    "id": "money-1",
+    "activity": {
+      "type": "payment",
+      "price": 100,
+      "paid": 0,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-2",
+    "activity": {
+      "type": "payment",
+      "price": 200,
+      "paid": 0,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-3",
+    "activity": {
+      "type": "payment",
+      "price": 300,
+      "paid": 0,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-4",
+    "activity": {
+      "type": "payment",
+      "price": 500,
+      "paid": 0,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-5",
+    "activity": {
+      "type": "payment",
+      "price": 700,
+      "paid": 0,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-6",
+    "activity": {
+      "type": "change",
+      "price": 300,
+      "paid": 500,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-7",
+    "activity": {
+      "type": "change",
+      "price": 400,
+      "paid": 1000,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-8",
+    "activity": {
+      "type": "change",
+      "price": 600,
+      "paid": 1000,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-9",
+    "activity": {
+      "type": "change",
+      "price": 800,
+      "paid": 1000,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  },
+  {
+    "id": "money-10",
+    "activity": {
+      "type": "change",
+      "price": 1200,
+      "paid": 2000,
+      "denominations": [
+        100,
+        200,
+        500,
+        1000,
+        2000
+      ]
+    }
+  }
+]

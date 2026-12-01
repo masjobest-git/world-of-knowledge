@@ -8,13 +8,21 @@ const ACTIVITY_COMPONENTS = {
   change: MoneyActivity,
 }
 
-export default function ActivityRenderer({ activity, equation, onComplete }) {
+export default function ActivityRenderer({
+  activity,
+  equation,
+  onComplete,
+  onValidate,
+  pending,
+}) {
   if (equation) {
     return (
       <ArithmeticPractice
         activity={activity}
         equation={equation}
         onComplete={onComplete}
+        onValidate={onValidate}
+        pending={pending}
       />
     )
   }
@@ -25,5 +33,12 @@ export default function ActivityRenderer({ activity, equation, onComplete }) {
     return <p role="alert">Ova aktivnost trenutno nije dostupna.</p>
   }
 
-  return <Activity activity={activity} onComplete={onComplete} />
+  return (
+    <Activity
+      activity={activity}
+      onComplete={onComplete}
+      onValidate={onValidate}
+      pending={pending}
+    />
+  )
 }
