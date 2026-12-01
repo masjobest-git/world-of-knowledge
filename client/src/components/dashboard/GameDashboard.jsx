@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import GameLayout from '../layout/GameLayout'
 import GameNavigation from '../layout/GameNavigation'
 import GamePanel from '../ui/GamePanel'
 import GameIcon from '../ui/GameIcon'
 import PlayerBar from './PlayerBar'
+import RewardsPanel from './RewardsPanel'
+import { getPlayerRewards } from '../../services/api'
+import { getGuestRewards } from '../../utils/rewards'
 import AdventurePanel from './AdventurePanel'
 import CityMap from '../city/CityMap'
 import BuildingPanel from '../city/BuildingPanel'
@@ -29,6 +32,48 @@ export default function GameDashboard({
   const [isMoving, setIsMoving] = useState(false)
   const [activeScene, setActiveScene] = useState('city')
   const [marketVisited, setMarketVisited] = useState(false)
+  const [rewards, setRewards] = useState(() =>
+    isGuest ? getGuestRewards(0) : null,
+  )
+  const [rewardStatus, setRewardStatus] = useState(
+    isGuest ? 'ready' : 'loading',
+  )
+  const [rewardRevision, setRewardRevision] = useState(0)
+  const playerId = user?.id
+
+  useEffect(() => {
+    if (isGuest || !playerId) return
+    let active = true
+
+    getPlayerRewards()
+      .then((summary) => {
+        if (active) {
+          setRewards(summary)
+          setRewardStatus('ready')
+        }
+      })
+      .catch(() => {
+        if (active) setRewardStatus('error')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isGuest, playerId, rewardRevision])
+
+  function refreshRewards() {
+    if (isGuest) return
+    setRewardStatus('loading')
+    setRewardRevision((previous) => previous + 1)
+  }
+
+  function handleProgressChange(completedCount) {
+    if (isGuest) {
+      setRewards(getGuestRewards(completedCount))
+    } else {
+      refreshRewards()
+    }
+  }
 
   const cityMapRef = useRef(null)
 
@@ -48,6 +93,12 @@ export default function GameDashboard({
     if (page === 'world') {
       returnToCity()
     }
+
+    if (page === 'achievements' && !isMoving) {
+      setSelectedBuilding(null)
+      setActiveScene('achievements')
+      refreshRewards()
+    }
   }
 
   function handleSelectBuilding(buildingId) {
@@ -61,14 +112,17 @@ export default function GameDashboard({
   }
 
   function handleExplore() {
+    setActiveScene('city')
     cityMapRef.current?.moveToBuilding('market')
   }
 
   return (
     <GameLayout className="dashboard-layout">
       <GameNavigation
-        activePage="world"
-        availablePages={['home', 'world']}
+        activePage={activeScene === 'achievements' ? 'achievements' : 'world'}
+        availablePages={
+          isMoving ? ['home', 'world'] : ['home', 'world', 'achievements']
+        }
         onNavigate={handleNavigate}
       />
 
@@ -78,9 +132,9 @@ export default function GameDashboard({
         onLogout={onLogout}
         onRegister={onRegister}
         loggingOut={loggingOut}
-        stars={0}
-        coins={0}
-        level={1}
+        stars={rewards?.stars ?? '—'}
+        coins={rewards?.coins ?? '—'}
+        level={rewards?.level ?? '—'}
       />
 
       {error && (
@@ -103,8 +157,20 @@ export default function GameDashboard({
 
           {marketVisited && (
             <div hidden={activeScene !== 'market'}>
-              <MarketScene onBack={returnToCity} />
+              <MarketScene
+                onBack={returnToCity}
+                onProgressChange={handleProgressChange}
+              />
             </div>
+          )}
+
+          {activeScene === 'achievements' && (
+            <RewardsPanel
+              rewards={rewards}
+              status={rewardStatus}
+              isGuest={isGuest}
+              onRetry={refreshRewards}
+            />
           )}
         </div>
 

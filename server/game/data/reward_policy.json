@@ -1,0 +1,11 @@
+{
+  "starsPerActivity": 1,
+  "coinsPerActivity": 5,
+  "activitiesPerLevel": 10,
+  "milestones": [
+    {"id": "first-step", "required": 1},
+    {"id": "young-explorer", "required": 10},
+    {"id": "knowledge-builder", "required": 30},
+    {"id": "knowledge-master", "required": 60}
+  ]
+}

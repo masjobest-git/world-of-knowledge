@@ -39,7 +39,7 @@ const NPC_SYMBOLS = {
   shop: '👨🏻‍🌾',
 }
 
-export default function MarketScene({ onBack }) {
+export default function MarketScene({ onBack, onProgressChange }) {
   const { user } = useAuth()
 
   return (
@@ -47,11 +47,12 @@ export default function MarketScene({ onBack }) {
       key={user ? `player-${user.id}` : 'guest'}
       registered={Boolean(user)}
       onBack={onBack}
+      onProgressChange={onProgressChange}
     />
   )
 }
 
-function MarketSession({ registered, onBack }) {
+function MarketSession({ registered, onBack, onProgressChange }) {
   const [completedIds, setCompletedIds] = useState([])
   const [activeStall, setActiveStall] = useState(null)
   const [phase, setPhase] = useState('explore')
@@ -178,10 +179,11 @@ function MarketSession({ registered, onBack }) {
       return null
 
     if (!registered) {
-      if (localCorrect)
-        setCompletedIds((previous) =>
-          completeQuest(MARKET_QUESTS, quest.id, previous),
-        )
+      if (localCorrect) {
+        const updated = completeQuest(MARKET_QUESTS, quest.id, completedIds)
+        setCompletedIds(updated)
+        onProgressChange(updated.length)
+      }
       return localCorrect
     }
 
@@ -190,6 +192,7 @@ function MarketSession({ registered, onBack }) {
     try {
       const response = await submitMarketAnswer(quest.id, answer)
       setCompletedIds(response.completedIds)
+      if (response.correct) onProgressChange(response.completedIds.length)
       return response.correct
     } catch {
       return null

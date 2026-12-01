@@ -1,3 +1,5 @@
+import { readRewardSummary } from '../utils/rewards.js'
+
 function getCsrfToken() {
   const cookie = document.cookie
     .split('; ')
@@ -129,4 +131,8 @@ export async function submitMarketAnswer(questId, answer) {
     newlyCompleted: data.newlyCompleted,
     completedIds,
   }
+}
+
+export async function getPlayerRewards() {
+  return readRewardSummary(await request('/player/rewards/'))
 }
