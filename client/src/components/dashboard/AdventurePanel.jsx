@@ -2,16 +2,18 @@ import GamePanel from '../ui/GamePanel'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
-import lynx from '../../assets/characters/lynx.webp'
+import { useAvatarSelection } from '../avatars/AvatarContext'
 
 import './AdventurePanel.css'
 
 export default function AdventurePanel({ onExplore, isGuest, isMoving }) {
+  const { companionImage: lynx, companionLabel } = useAvatarSelection()
+
   return (
     <aside className="adventure-panel">
       <GamePanel title="Tvoja avantura">
         <div className="adventure-guide">
-          <img src={lynx} alt="Ris, tvoj vodič kroz svijet" />
+          <img src={lynx} alt={companionLabel} />
 
           <div className="adventure-guide__message">
             <h3>Hajde da istražujemo!</h3>

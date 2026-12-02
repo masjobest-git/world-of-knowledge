@@ -27,3 +27,8 @@ urlpatterns = [
     path("locations/<int:location_id>/missions/", views.get_missions, name="get_missions"),
     path("missions/<int:mission_id>/questions/", views.get_questions, name="get_questions"),
 ]
+
+from .avatar_views import avatar_selection
+from django.urls import path as avatar_path
+
+urlpatterns += [avatar_path("player/avatar-selection/", avatar_selection, name="avatar_selection")]

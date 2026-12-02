@@ -1,8 +1,10 @@
-import lynx from '../../assets/characters/lynx.webp'
+import { useAvatarSelection } from '../avatars/AvatarContext'
 
 import './Companion.css'
 
 export default function Companion({ position, direction, isMoving }) {
+  const { companionImage: lynx, companionLabel } = useAvatarSelection()
+
   return (
     <div
       className={`companion ${isMoving ? 'is-moving' : ''}`}
@@ -21,7 +23,7 @@ export default function Companion({ position, direction, isMoving }) {
           direction === 'left' ? 'is-facing-left' : ''
         }`}
         src={lynx}
-        alt="Balkanski ris"
+        alt={companionLabel}
         draggable="false"
       />
     </div>

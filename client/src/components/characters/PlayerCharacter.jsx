@@ -1,8 +1,10 @@
-import explorerGirl from '../../assets/characters/explorer-girl.webp'
+import { useAvatarSelection } from '../avatars/AvatarContext'
 
 import './PlayerCharacter.css'
 
 export default function PlayerCharacter({ position, direction, isMoving }) {
+  const { avatarImage: explorerGirl } = useAvatarSelection()
+
   return (
     <div
       className={`player-character ${isMoving ? 'is-moving' : ''}`}

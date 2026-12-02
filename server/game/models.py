@@ -233,3 +233,5 @@ class BuildingUpgrade(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.building}/{self.level}"
+
+from .avatar_models import AvatarSelection as AvatarSelection

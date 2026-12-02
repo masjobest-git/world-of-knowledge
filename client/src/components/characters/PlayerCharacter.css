@@ -70,3 +70,9 @@
     animation: none;
   }
 }
+
+.player-character__image[src*='explorer-boy'] {
+  aspect-ratio: 480 / 410;
+  object-fit: contain;
+  object-position: center bottom;
+}

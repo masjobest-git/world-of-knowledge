@@ -1,3 +1,4 @@
+import AvatarProvider from '../avatars/AvatarProvider'
 import { useEffect, useRef, useState } from 'react'
 
 import GameLayout from '../layout/GameLayout'
@@ -19,13 +20,13 @@ import MarketScene from '../scenes/MarketScene'
 
 import GardenScene from '../scenes/GardenScene'
 
-import lynx from '../../assets/characters/lynx.webp'
+import { useAvatarSelection } from '../avatars/AvatarContext'
 
 import { BUILDINGS, INITIAL_BUILDING_LEVELS } from '../../constants/buildings'
 
 import './GameDashboard.css'
 
-export default function GameDashboard({
+function GameDashboardContent({
   user,
   isGuest,
   onHome,
@@ -34,6 +35,8 @@ export default function GameDashboard({
   loggingOut,
   error,
 }) {
+  const { companionImage: lynx, companionLabel } = useAvatarSelection()
+
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [isMoving, setIsMoving] = useState(false)
   const [activeScene, setActiveScene] = useState('city')
@@ -266,7 +269,7 @@ export default function GameDashboard({
           <aside className="adventure-panel">
             <GamePanel title="Tvoja avantura">
               <div className="adventure-guide">
-                <img src={lynx} alt="Balkanski ris" />
+                <img src={lynx} alt={companionLabel} />
 
                 <div className="adventure-guide__message">
                   <h3>
@@ -328,5 +331,16 @@ export default function GameDashboard({
         Svako novo znanje gradi tvoj svijet.
       </footer>
     </GameLayout>
+  )
+}
+
+export default function GameDashboard(props) {
+  const accountKey = props.isGuest
+    ? 'guest'
+    : `user-${props.user?.id ?? props.user?.username ?? 'unknown'}`
+  return (
+    <AvatarProvider key={accountKey} isGuest={props.isGuest}>
+      <GameDashboardContent {...props} />
+    </AvatarProvider>
   )
 }

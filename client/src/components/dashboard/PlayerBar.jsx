@@ -1,7 +1,7 @@
 import GameIcon from '../ui/GameIcon'
 import GameButton from '../ui/GameButton'
 
-import explorerGirl from '../../assets/characters/explorer-girl.webp'
+import AvatarPortrait from '../avatars/AvatarPortrait'
 
 import './PlayerBar.css'
 
@@ -19,7 +19,7 @@ export default function PlayerBar({
     <section className="player-bar">
       <div className="player-identity">
         <div className="player-avatar">
-          <img src={explorerGirl} alt="Avatar istraživača" />
+          <AvatarPortrait alt="Avatar istraživača" />
         </div>
 
         <div className="player-identity__details">

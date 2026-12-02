@@ -1,0 +1,199 @@
+.wok-avatar-portrait-trigger {
+  cursor: pointer;
+}
+.wok-avatar-portrait-trigger:focus-visible {
+  outline: 3px solid #5a992e;
+  outline-offset: 3px;
+}
+.wok-avatar-picker {
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  overflow: auto;
+  padding: clamp(14px, 2vw, 25px);
+  border: 3px solid #f1cf85;
+  border-radius: 24px;
+  outline: 2px solid #9e6a30;
+  color: #54351f;
+  background: radial-gradient(ellipse at top, #fff9e6, #f6dfad);
+  box-shadow:
+    0 10px 0 #68411e,
+    0 22px 65px #0005;
+  font-family: inherit;
+}
+.wok-avatar-picker::backdrop {
+  background: #163c39b8;
+}
+.wok-avatar-picker__title {
+  padding: 12px;
+  border: 2px solid #c48e48;
+  border-radius: 15px;
+  text-align: center;
+  color: #fff5da;
+  background: linear-gradient(#ad753c, #79502b);
+}
+.wok-avatar-picker__title h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 32px);
+}
+.wok-avatar-picker__title p {
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+.wok-avatar-picker__groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 18px 0;
+}
+.wok-avatar-picker__group {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.wok-avatar-picker__group legend {
+  width: 100%;
+  text-align: center;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.wok-avatar-picker__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.wok-avatar-picker__option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 5px 8px;
+  border: 2px solid #c4a06a;
+  border-radius: 15px;
+  background: linear-gradient(#fffaf0, #f9e8c2);
+  cursor: pointer;
+  text-align: center;
+}
+.wok-avatar-picker__option:has(input:checked) {
+  border-color: #6c9d3b;
+  background: linear-gradient(#f6ffd9, #cceba3);
+  box-shadow: 0 0 0 2px #fff5d7;
+}
+.wok-avatar-picker__option:focus-within {
+  outline: 3px solid #268fb8;
+  outline-offset: 2px;
+}
+.wok-avatar-picker__option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.wok-avatar-picker__option img {
+  width: 100%;
+  height: clamp(95px, 22vh, 190px);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 3px 3px #70431c30);
+}
+.wok-avatar-picker__option strong {
+  font-size: clamp(12px, 1.6vw, 17px);
+}
+.wok-avatar-picker__option span {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #b9a477;
+  background: #fffaed;
+  color: #4a8726;
+  font-weight: 800;
+}
+.wok-avatar-picker__preview {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  min-height: 104px;
+  padding: 8px;
+  border: 1px solid #cfad72;
+  border-radius: 15px;
+  background: #fff7df;
+}
+.wok-avatar-picker__preview-avatar {
+  width: 80px;
+  height: 104px;
+  object-fit: contain;
+}
+.wok-avatar-picker__preview-pet {
+  width: 75px;
+  height: 75px;
+  align-self: flex-end;
+  object-fit: contain;
+}
+.wok-avatar-picker__preview p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+.wok-avatar-picker__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.wok-avatar-picker__actions button {
+  padding: 12px 20px;
+  border: 2px solid #c7a05e;
+  border-radius: 25px;
+  background: linear-gradient(#fff9e9, #f4deb0);
+  font: inherit;
+  font-weight: 800;
+  color: #654321;
+  cursor: pointer;
+}
+.wok-avatar-picker__actions button[type='submit'] {
+  background: linear-gradient(#9ed558, #579c28);
+  border-color: #a6cf7a;
+  color: white;
+  box-shadow: 0 3px 0 #477622;
+}
+.wok-avatar-picker__actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.wok-avatar-picker__note {
+  text-align: center;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+.wok-avatar-picker__error {
+  color: #a13d22;
+  text-align: center;
+  font-weight: 700;
+}
+@media (max-width: 620px) {
+  .wok-avatar-picker__groups {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .wok-avatar-picker__option img {
+    height: 105px;
+  }
+  .wok-avatar-picker__preview {
+    min-height: 74px;
+  }
+  .wok-avatar-picker__preview-avatar {
+    height: 75px;
+    width: 52px;
+  }
+  .wok-avatar-picker__preview-pet {
+    height: 55px;
+    width: 50px;
+  }
+}

@@ -173,3 +173,11 @@ export async function upgradeBuilding(building, targetLevel) {
     throw new Error('Invalid building level.')
   return summary
 }
+
+export function getAvatarSelection() {
+  return request('/player/avatar-selection/')
+}
+
+export function saveAvatarSelection(selection) {
+  return post('/player/avatar-selection/', selection)
+}
