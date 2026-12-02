@@ -119,6 +119,10 @@ export function isMoneyCorrect(activity, amount) {
 }
 
 export function isActivityCorrect(activity, answer) {
+  if (activity?.type === 'spelling') {
+    return typeof answer === 'string' && answer === activity.word
+  }
+
   if (!activity) {
     return false
   }
@@ -133,6 +137,14 @@ export function isActivityCorrect(activity, answer) {
 
   if (!Number.isInteger(answer) || answer < 0) {
     return false
+  }
+
+  if (activity.type === 'choice') {
+    return (
+      Array.isArray(activity.options) &&
+      answer < activity.options.length &&
+      answer === activity.correctIndex
+    )
   }
 
   if (activity.type === 'add-items') {

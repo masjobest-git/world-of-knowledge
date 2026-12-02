@@ -1,24 +1,23 @@
+import SentenceWorkshop from '../activities/SentenceWorkshop'
+import ObjectWorkshop from '../activities/ObjectWorkshop'
+import AnimalWorkshop from '../activities/AnimalWorkshop'
+import ArtWorkshop from '../activities/ArtWorkshop'
+import NumberWorkshop from '../activities/NumberWorkshop'
+import WordWorkshop from '../activities/WordWorkshop'
 import { useEffect, useRef, useState } from 'react'
 
 import GamePanel from '../ui/GamePanel'
+import AreaCompletion from './AreaCompletion'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
 import MarketWorld from './MarketWorld'
+import LibraryWorld from './LibraryWorld'
 import ActivityScene from '../activities/ActivityScene'
 
 import useMovement from '../../hooks/useMovement'
 import { useAuth } from '../../context/AuthContext'
-import { getMarketProgress, submitMarketAnswer } from '../../services/api'
-
-import { MARKET_STALLS, MARKET_QUESTS } from '../../constants/marketQuests.js'
-
-import {
-  MARKET_NODES,
-  MARKET_CONNECTIONS,
-  MARKET_ENTRANCES,
-  INITIAL_MARKET_NODE,
-} from '../../constants/marketPaths.js'
+import { LEARNING_AREAS } from '../../constants/learningAreas.js'
 
 import {
   getCurrentQuest,
@@ -39,12 +38,18 @@ const NPC_SYMBOLS = {
   shop: '👨🏻‍🌾',
 }
 
-export default function MarketScene({ onBack, onProgressChange }) {
+export default function MarketScene({
+  onBack,
+  onProgressChange,
+  area = 'market',
+}) {
   const { user } = useAuth()
+  const world = LEARNING_AREAS[area]
 
   return (
-    <MarketSession
-      key={user ? `player-${user.id}` : 'guest'}
+    <LearningSession
+      world={world}
+      key={`${area}-${user ? `player-${user.id}` : 'guest'}`}
       registered={Boolean(user)}
       onBack={onBack}
       onProgressChange={onProgressChange}
@@ -52,7 +57,7 @@ export default function MarketScene({ onBack, onProgressChange }) {
   )
 }
 
-function MarketSession({ registered, onBack, onProgressChange }) {
+function LearningSession({ registered, onBack, onProgressChange, world }) {
   const [completedIds, setCompletedIds] = useState([])
   const [activeStall, setActiveStall] = useState(null)
   const [phase, setPhase] = useState('explore')
@@ -68,7 +73,8 @@ function MarketSession({ registered, onBack, onProgressChange }) {
     if (!registered) return
     let active = true
 
-    getMarketProgress()
+    world
+      .getProgress()
       .then((ids) => {
         if (active) {
           setCompletedIds(ids)
@@ -82,39 +88,46 @@ function MarketSession({ registered, onBack, onProgressChange }) {
     return () => {
       active = false
     }
-  }, [registered, loadAttempt])
+  }, [registered, loadAttempt, world])
 
   const { position, companionPosition, direction, isMoving, moveTo } =
-    useMovement(MARKET_NODES, MARKET_CONNECTIONS, INITIAL_MARKET_NODE)
+    useMovement(world.nodes, world.connections, world.initialNode)
 
-  const nextQuest = getCurrentQuest(MARKET_QUESTS, completedIds)
+  const nextQuest = getCurrentQuest(world.quests, completedIds)
   const quest = activeQuest
-    ? MARKET_QUESTS.find((item) => item.id === activeQuest.id)
+    ? world.quests.find((item) => item.id === activeQuest.id)
     : nextQuest
 
-  const stall = MARKET_STALLS.find((item) => item.id === activeStall)
+  const stall = world.stalls.find((item) => item.id === activeStall)
 
-  const currentStall = MARKET_STALLS.find(
-    (item) => item.id === nextQuest?.stall,
-  )
+  const currentStall = world.stalls.find((item) => item.id === nextQuest?.stall)
+
+  const followingStall = stall
+    ? world.stalls[world.stalls.indexOf(stall) + 1]
+    : null
+  const continuationStall =
+    followingStall &&
+    getStallEntryQuest(world.quests, followingStall.id, completedIds)
+      ? followingStall
+      : null
 
   const isInsideStall = phase === 'activity' || phase === 'stall-completed'
 
   const displayedStallId = isInsideStall
     ? activeStall
-    : (nextQuest?.stall ?? MARKET_STALLS.at(-1)?.id)
+    : (nextQuest?.stall ?? world.stalls.at(-1)?.id)
 
-  const displayedQuests = MARKET_QUESTS.filter(
+  const displayedQuests = world.quests.filter(
     (item) => item.stall === displayedStallId,
   )
 
   const stallProgress = getStallProgress(
-    MARKET_QUESTS,
+    world.quests,
     displayedStallId,
     completedIds,
   )
 
-  const sceneTitle = isInsideStall ? (stall?.name ?? 'Pijaca') : 'Pijaca'
+  const sceneTitle = isInsideStall ? (stall?.name ?? world.title) : world.title
 
   function returnToMarket() {
     setActiveQuest(null)
@@ -136,17 +149,31 @@ function MarketSession({ registered, onBack, onProgressChange }) {
   }
 
   function visitStall(stallId) {
-    if (phase !== 'explore' || isMoving) {
+    if (
+      (phase !== 'explore' && phase !== 'stall-completed') ||
+      isMoving ||
+      requestPending.current
+    ) {
       return
     }
 
-    const entryQuest = getStallEntryQuest(MARKET_QUESTS, stallId, completedIds)
+    const entryQuest = getStallEntryQuest(world.quests, stallId, completedIds)
 
     if (!entryQuest) {
       return
     }
 
-    const destination = MARKET_ENTRANCES[stallId]
+    if (world.directEntry) {
+      setActiveStall(stallId)
+      setActiveQuest({
+        id: entryQuest.id,
+        replay: completedIds.includes(entryQuest.id),
+      })
+      setPhase('activity')
+      return
+    }
+
+    const destination = world.entrances[stallId]
 
     if (!destination) {
       return
@@ -180,9 +207,9 @@ function MarketSession({ registered, onBack, onProgressChange }) {
 
     if (!registered) {
       if (localCorrect) {
-        const updated = completeQuest(MARKET_QUESTS, quest.id, completedIds)
+        const updated = completeQuest(world.quests, quest.id, completedIds)
         setCompletedIds(updated)
-        onProgressChange(updated.length)
+        onProgressChange(updated.length, world.id)
       }
       return localCorrect
     }
@@ -190,9 +217,10 @@ function MarketSession({ registered, onBack, onProgressChange }) {
     requestPending.current = true
     setPending(true)
     try {
-      const response = await submitMarketAnswer(quest.id, answer)
+      const response = await world.submitAnswer(quest.id, answer)
       setCompletedIds(response.completedIds)
-      if (response.correct) onProgressChange(response.completedIds.length)
+      if (response.correct)
+        onProgressChange(response.completedIds.length, world.id)
       return response.correct
     } catch {
       return null
@@ -200,6 +228,18 @@ function MarketSession({ registered, onBack, onProgressChange }) {
       requestPending.current = false
       setPending(false)
     }
+  }
+
+  function reviewActivity(id) {
+    if (
+      requestPending.current ||
+      phase !== 'activity' ||
+      world.id !== 'library' ||
+      !completedIds.includes(id) ||
+      !world.quests.some((item) => item.id === id && item.stall === activeStall)
+    )
+      return
+    setActiveQuest({ id, replay: true })
   }
 
   function finishQuest() {
@@ -214,12 +254,17 @@ function MarketSession({ registered, onBack, onProgressChange }) {
 
     if (activeQuest?.replay) {
       const nextReplay = getNextReplayQuest(
-        MARKET_QUESTS,
+        world.quests,
         quest.id,
         completedIds,
       )
       if (nextReplay) {
         setActiveQuest({ id: nextReplay.id, replay: true })
+      } else if (
+        stallProgress.total > 0 &&
+        stallProgress.completed === stallProgress.total
+      ) {
+        setPhase('stall-completed')
       } else {
         returnToMarket()
       }
@@ -235,18 +280,20 @@ function MarketSession({ registered, onBack, onProgressChange }) {
   }
 
   function continueAdventure() {
-    if (!nextQuest) {
+    if (requestPending.current || phase !== 'stall-completed') return
+    if (continuationStall) {
+      visitStall(continuationStall.id)
+    } else if (!nextQuest) {
       setPhase('completed')
-      return
+    } else {
+      returnToMarket()
     }
-
-    returnToMarket()
   }
 
   if (progressStatus !== 'ready') {
     return (
       <section className="market-scene">
-        <GamePanel title="Pijaca">
+        <GamePanel title={world.title}>
           <p role={progressStatus === 'error' ? 'alert' : 'status'}>
             {progressStatus === 'error'
               ? 'Napredak nije učitan. Pokušaj ponovo.'
@@ -271,14 +318,18 @@ function MarketSession({ registered, onBack, onProgressChange }) {
   }
 
   return (
-    <section className="market-scene">
+    <section
+      className={`market-scene ${world.directEntry ? 'library-scene' : ''}`}
+    >
       <header className="market-scene__header">
         <GameButton
           variant="secondary"
           disabled={isMoving || pending}
           onClick={handleBack}
         >
-          {isInsideStall || phase === 'completed' ? '← Pijaca' : '← Grad'}
+          {isInsideStall || phase === 'completed'
+            ? `← ${world.backLabel}`
+            : '← Grad'}
         </GameButton>
 
         <h1>{sceneTitle}</h1>
@@ -288,7 +339,7 @@ function MarketSession({ registered, onBack, onProgressChange }) {
 
           {isInsideStall
             ? `${stallProgress.completed}/${stallProgress.total}`
-            : `${completedIds.length}/${MARKET_QUESTS.length}`}
+            : `${completedIds.length}/${world.quests.length}`}
         </span>
       </header>
 
@@ -314,61 +365,127 @@ function MarketSession({ registered, onBack, onProgressChange }) {
 
       {(phase === 'explore' || phase === 'walking') && (
         <>
-          <MarketWorld
-            quest={nextQuest}
-            completedIds={completedIds}
-            position={position}
-            companionPosition={companionPosition}
-            direction={direction}
-            isMoving={isMoving}
-            onSelectStall={visitStall}
-          />
+          {world.directEntry ? (
+            <LibraryWorld
+              world={world}
+              completedIds={completedIds}
+              onSelectStall={visitStall}
+            />
+          ) : (
+            <MarketWorld
+              world={world}
+              quest={nextQuest}
+              completedIds={completedIds}
+              position={position}
+              companionPosition={companionPosition}
+              direction={direction}
+              isMoving={isMoving}
+              onSelectStall={visitStall}
+            />
+          )}
 
           <p className="market-scene__instruction" role="status">
             {isMoving
-              ? `Idemo do tezge: ${stall?.name}...`
+              ? `${world.walking}: ${stall?.name}...`
               : currentStall
-                ? `Sljedeća oblast: ${currentStall.name}. Možeš posjetiti i završene tezge.`
-                : 'Bravo! Završio si sve oblasti na Pijaci. Odaberi tezgu za vježbanje.'}
+                ? `Sljedeća oblast: ${currentStall.name}. ${world.replay}`
+                : world.finished}
           </p>
         </>
       )}
 
-      {phase === 'activity' && quest && stall && (
-        <ActivityScene
-          key={quest.id}
-          quest={quest}
-          npcName={stall.npc}
-          npcSymbol={NPC_SYMBOLS[stall.id]}
-          totalQuestions={stallProgress.total}
-          onComplete={finishQuest}
-          onValidate={validateAnswer}
-          pending={pending}
-        />
-      )}
+      {phase === 'activity' &&
+        quest &&
+        stall &&
+        (quest.activity.type === 'spelling' ? (
+          <WordWorkshop
+            key={quest.id}
+            quest={quest}
+            quests={world.quests}
+            completedIds={completedIds}
+            onReview={reviewActivity}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ) : quest.stall === 'numbers' && world.id === 'library' ? (
+          <NumberWorkshop
+            key={quest.id}
+            quest={quest}
+            quests={world.quests}
+            completedIds={completedIds}
+            onReview={reviewActivity}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ) : quest.stall === 'colors-shapes' && world.id === 'library' ? (
+          <ArtWorkshop
+            key={quest.id}
+            quest={quest}
+            quests={world.quests}
+            completedIds={completedIds}
+            onReview={reviewActivity}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ) : quest.stall === 'animals' && world.id === 'library' ? (
+          <AnimalWorkshop
+            key={quest.id}
+            quest={quest}
+            quests={world.quests}
+            completedIds={completedIds}
+            onReview={reviewActivity}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ) : quest.stall === 'everyday-objects' && world.id === 'library' ? (
+          <ObjectWorkshop
+            quest={quest}
+            quests={world.quests}
+            completedIds={completedIds}
+            onReview={reviewActivity}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ) : quest.stall === 'simple-sentences' && world.id === 'library' ? (
+          <SentenceWorkshop
+            quest={quest}
+            quests={world.quests}
+            completedIds={completedIds}
+            onReview={reviewActivity}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ) : (
+          <ActivityScene
+            key={quest.id}
+            quest={quest}
+            npcName={stall.npc}
+            npcSymbol={stall.symbol ?? NPC_SYMBOLS[stall.id]}
+            areaTitle={world.title}
+            backgroundImage={world.activityBackground}
+            totalQuestions={stallProgress.total}
+            onComplete={finishQuest}
+            onValidate={validateAnswer}
+            pending={pending}
+          />
+        ))}
 
       {phase === 'stall-completed' && stall && (
-        <GamePanel title="Čestitamo!">
-          <div className="market-scene__completed">
-            <GameIcon name="trophy" size="xlarge" />
-
-            <h2>Savladao si oblast: {stall.name}!</h2>
-
-            <p>Uspješno si riješio svih {stallProgress.total} zadataka.</p>
-
-            {currentStall && (
-              <p>
-                Otključana je nova oblast: <strong>{currentStall.name}</strong>.
-              </p>
-            )}
-
-            <GameButton variant="success" onClick={continueAdventure}>
-              {currentStall
-                ? `Nastavi na: ${currentStall.name}`
-                : 'Završi avanturu'}
-            </GameButton>
-          </div>
-        </GamePanel>
+        <AreaCompletion
+          name={stall.name}
+          total={stallProgress.total}
+          nextName={continuationStall?.name}
+          nextAvailable={Boolean(continuationStall)}
+          replay={Boolean(activeQuest?.replay)}
+          onContinue={continueAdventure}
+          returnLabel={nextQuest ? world.returnLabel : 'Završi avanturu'}
+        />
       )}
 
       {phase === 'completed' && (
@@ -376,15 +493,14 @@ function MarketSession({ registered, onBack, onProgressChange }) {
           <div className="market-scene__completed">
             <GameIcon name="trophy" size="xlarge" />
 
-            <h2>Pomogao si svim trgovcima!</h2>
+            <h2>{world.victory}</h2>
 
             <p>
-              Uspješno si riješio svih {MARKET_QUESTS.length} matematičkih
-              zadataka.
+              Uspješno si riješio svih {world.quests.length} {world.subject}.
             </p>
 
             <GameButton variant="success" onClick={returnToMarket}>
-              Vrati se na Pijacu
+              {world.returnLabel}
             </GameButton>
           </div>
         </GamePanel>

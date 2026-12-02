@@ -1,8 +1,10 @@
+import ChoiceActivity from './ChoiceActivity'
 import CountingActivity from './CountingActivity'
 import MoneyActivity from './MoneyActivity'
 import ArithmeticPractice from './ArithmeticPractice'
 
 const ACTIVITY_COMPONENTS = {
+  choice: ChoiceActivity,
   'add-items': CountingActivity,
   payment: MoneyActivity,
   change: MoneyActivity,

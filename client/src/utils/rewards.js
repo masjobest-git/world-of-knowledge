@@ -12,7 +12,18 @@ export const REWARD_POLICY = {
   ],
 }
 
-export function getGuestRewards(completedCount, previous = null) {
+export function getGuestRewards(areaCount, previous = null, area = 'market') {
+  const areaCounts = {
+    market: 0,
+    library: 0,
+    garden: 0,
+    ...previous?.areaCounts,
+    [area]: areaCount,
+  }
+  const completedCount = BUILDING_POLICY.buildings.reduce(
+    (total, id) => total + areaCounts[id],
+    0,
+  )
   const { starsPerActivity, coinsPerActivity, activitiesPerLevel, milestones } =
     REWARD_POLICY
 
@@ -24,7 +35,7 @@ export function getGuestRewards(completedCount, previous = null) {
     buildingLevels:
       previous?.buildingLevels ??
       Object.fromEntries(BUILDING_POLICY.buildings.map((id) => [id, 0])),
-    areaCounts: { market: completedCount, library: 0, garden: 0 },
+    areaCounts,
     level: 1 + Math.floor(completedCount / activitiesPerLevel),
     achievementIds: milestones
       .filter((milestone) => completedCount >= milestone.required)

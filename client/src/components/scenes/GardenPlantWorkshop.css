@@ -1,0 +1,594 @@
+.plant-workshop {
+  position: fixed;
+  inset: 8px;
+  z-index: 10000;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  container-type: inline-size;
+  border: 4px double #f5d184;
+  border-radius: 22px;
+  background: #fff0c7;
+  box-shadow:
+    0 3px 0 #86602c,
+    0 8px 18px #22472255;
+  outline: 8px solid #299fbd;
+  overflow: hidden;
+  color: #56321b;
+  padding: 7px;
+}
+.plant-workshop__header {
+  position: absolute;
+  inset: 1.5% 1.3% auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 4.4fr) 1fr;
+  align-items: start;
+  gap: 1cqw;
+  z-index: 3;
+  pointer-events: none;
+}
+.plant-workshop__title {
+  justify-self: center;
+  width: 68%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.8cqh 0.8cqw;
+  text-align: center;
+  font:
+    bold clamp(20px, 4.3cqh, 42px)/1.13 Georgia,
+    serif;
+  color: #fff4d9;
+  text-shadow: 0 2px 2px #44210d;
+  border: 3px solid #e4b66a;
+  border-radius: 20% / 27%;
+  background:
+    repeating-linear-gradient(2deg, #ffffff07 0 1px, transparent 1px 7px),
+    linear-gradient(#a66b37, #69401f);
+  box-shadow:
+    inset 0 0 0 2px #f7cf8a55,
+    0 4px 0 #663611,
+    0 6px 12px #40210f66;
+}
+.plant-workshop__stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  container-type: size;
+  border: 1px solid #d7a45b;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.plant-workshop__garden {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.plant-workshop__background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+.plant-workshop__button,
+.plant-workshop__tool {
+  border: 2px solid #c28d44;
+  border-radius: 18px;
+  background: linear-gradient(#fff9e5, #ffe6b0);
+  box-shadow:
+    inset 0 0 0 2px #fff6d8,
+    0 3px 0 #926027,
+    0 4px 7px #4a291c33;
+  color: #56321b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+.plant-workshop__button {
+  padding: 0.54em 0.85em;
+  font-size: clamp(12px, 2.2cqh, 19px);
+  line-height: 1.2;
+}
+.plant-workshop__back {
+  justify-self: start;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.plant-workshop__score {
+  justify-self: end;
+  padding: 0.53em 0.8em;
+  background: linear-gradient(#b87935, #8b4c1f);
+  color: #fff4d4;
+  border: 2px solid #efc775;
+  border-radius: 999px;
+  font-size: clamp(12px, 2.5cqh, 21px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.plant-workshop__instruction {
+  position: absolute;
+  box-sizing: border-box;
+  top: 10%;
+  left: 19%;
+  width: 28%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45cqh;
+  padding: 1.35cqh 1.1cqw;
+  border: 2px solid #ce964d;
+  border-radius: 16% / 28%;
+  background: linear-gradient(#fffaf0, #fce5b5);
+  box-shadow:
+    0 3px #98642f,
+    0 5px 12px #43260f44;
+  z-index: 2;
+}
+.plant-workshop__instruction span {
+  font-size: clamp(11px, 1.5cqh, 15px);
+  color: #795532;
+  font-weight: 800;
+}
+.plant-workshop__instruction h3 {
+  margin: 0;
+  font-size: clamp(16px, 3.2cqh, 30px);
+  line-height: 1.1;
+}
+.plant-workshop__instruction p {
+  margin: 0;
+  font-size: clamp(13px, 2.45cqh, 22px);
+  line-height: 1.2;
+}
+.plant-workshop__instruction small {
+  font-size: 11px;
+}
+.plant-workshop__listen {
+  padding: 0.35em 1em;
+  border: 1px solid #b1e4f9;
+  border-radius: 999px;
+  background: linear-gradient(#4fb0dc, #096990);
+  color: white;
+  box-shadow: 0 2px 0 #05496a;
+  font: inherit;
+  font-size: clamp(13px, 2.2cqh, 20px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.plant-workshop__display {
+  position: absolute;
+  top: 29%;
+  left: 28%;
+  width: 47%;
+  height: 38%;
+  display: grid;
+  place-items: center;
+}
+.plant-workshop__display .garden-plant {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 3px 3px #30200d33);
+}
+.plant-workshop__target {
+  position: absolute;
+  inset: 52% 0 3%;
+  background: transparent;
+  border: 0;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  cursor: pointer;
+}
+.plant-workshop__target:disabled {
+  cursor: default;
+}
+.plant-workshop__target:not(:disabled):hover,
+.plant-workshop__target:not(:disabled):focus-visible {
+  background: #ffe18a35;
+  box-shadow: inset 0 0 0 3px #fff2a5;
+  outline: none;
+}
+.plant-workshop__tools {
+  position: absolute;
+  left: 26%;
+  top: 67%;
+  width: 48%;
+  height: 17.5%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8cqw;
+}
+.plant-workshop__tool {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2cqh;
+  padding: 0.45cqh 0.4cqw;
+  font-size: clamp(12px, 2.45cqh, 23px);
+  line-height: 1.12;
+  text-align: center;
+}
+.plant-workshop__tool span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.plant-workshop__icon {
+  display: block;
+  width: 100%;
+  height: min(11cqh, 112px);
+  object-fit: contain;
+  flex-shrink: 1;
+  min-height: 0;
+  filter: drop-shadow(0 3px 2px #61391b44);
+  transform: none;
+}
+.plant-workshop__tool.is-selected {
+  background: linear-gradient(#efffcd, #b7df76);
+  border-color: #4b8d2b;
+}
+.plant-workshop__tool.is-guided {
+  outline: 3px solid #fff085;
+  outline-offset: 2px;
+  box-shadow: 0 0 15px #ffdc63;
+}
+.plant-workshop__button:focus-visible,
+.plant-workshop__tool:focus-visible,
+.plant-workshop__listen:focus-visible {
+  outline: 3px solid #fff085;
+  outline-offset: 3px;
+}
+.plant-workshop__button:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.plant-workshop__tool:disabled {
+  cursor: default;
+}
+.plant-workshop__tool:not(:disabled):hover,
+.plant-workshop__button:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+.plant-workshop__footer {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 86%;
+  bottom: 1.5%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.7cqh 1cqw;
+  align-items: center;
+}
+.plant-workshop__actions {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6cqw;
+}
+.plant-workshop__actions .plant-workshop__button {
+  font-size: clamp(12px, 1.85cqh, 19px);
+  white-space: nowrap;
+}
+.plant-workshop__primary {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: 48%;
+  min-width: max-content;
+  box-sizing: border-box;
+  white-space: nowrap;
+  font-size: clamp(13px, 2.5cqh, 24px);
+  padding: 0.38em 1.4em;
+  border-radius: 999px;
+  background: linear-gradient(#b6ea79, #579f30);
+  border-color: #4f892e;
+  color: #fff;
+  text-shadow: 0 1px 2px #2e641d;
+}
+.plant-workshop__help {
+  background: linear-gradient(#efffc8, #d0e68f);
+  border-color: #96b257;
+}
+.plant-workshop__progress {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  width: 80%;
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.45cqw;
+  justify-content: center;
+  align-items: center;
+  padding: 0.45cqh;
+  border: 2px solid #c58b43;
+  border-radius: 999px;
+  background: linear-gradient(#fff9e5, #f3d397);
+  box-shadow: 0 3px #94602b;
+}
+.plant-workshop__progress span {
+  display: grid;
+  place-items: center;
+  width: 3.25cqh;
+  aspect-ratio: 1;
+  border: 1px solid #b48948;
+  border-radius: 50%;
+  background: #fff8e5;
+  font-size: clamp(11px, 2cqh, 19px);
+  font-weight: 800;
+}
+.plant-workshop__progress .is-current {
+  background: #ffcf56;
+  outline: 2px solid #ffdc75;
+  outline-offset: 1px;
+}
+.plant-workshop__progress .is-done {
+  background: linear-gradient(#91cd55, #478828);
+  color: white;
+}
+.dashboard-layout
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .plant-workshop) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-layout
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .plant-workshop)
+  > .adventure-panel {
+  display: none;
+}
+.plant-workshop__audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55cqw;
+  flex-wrap: wrap;
+}
+.plant-workshop__auto {
+  border: 1px solid #d4a85f;
+  border-radius: 999px;
+  background: #fff2d5;
+  color: #674522;
+  font: inherit;
+  font-size: clamp(11px, 1.5cqh, 14px);
+  font-weight: 700;
+  padding: 0.3em 0.65em;
+  cursor: pointer;
+}
+.plant-workshop__auto[aria-pressed='false'] {
+  opacity: 0.75;
+}
+.plant-workshop__feedback {
+  position: absolute;
+  left: 29%;
+  top: 61.5%;
+  width: 42%;
+  min-height: 4.5%;
+  margin: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0.35em 0.7em;
+  background: #61391bf0;
+  border: 1px solid #efc576;
+  border-radius: 999px;
+  color: #fff7da;
+  font-size: clamp(12px, 2.25cqh, 22px);
+  line-height: 1.1;
+  font-weight: 750;
+}
+body:has(.dashboard-world > div:not([hidden]) .plant-workshop) {
+  overflow: hidden;
+}
+.dashboard-layout:has(.dashboard-world > div:not([hidden]) .plant-workshop) {
+  isolation: auto;
+}
+@media (max-width: 768px), (max-height: 499px), (max-aspect-ratio: 5/4) {
+  .plant-workshop {
+    inset: 4px;
+    max-width: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .plant-workshop__header {
+    position: relative;
+    inset: auto;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    pointer-events: auto;
+  }
+  .plant-workshop__title {
+    grid-row: 2;
+    grid-column: 1/-1;
+    font-size: 22px;
+    padding: 9px 4px;
+    width: 100%;
+  }
+  .plant-workshop__score {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .plant-workshop__stage {
+    height: auto;
+    aspect-ratio: auto;
+    min-height: 100%;
+    box-sizing: border-box;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px;
+    background: linear-gradient(#fff9e8, #ffedc8);
+  }
+  .plant-workshop__garden {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1672 / 941;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  .plant-workshop__instruction,
+  .plant-workshop__feedback,
+  .plant-workshop__tools,
+  .plant-workshop__footer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .plant-workshop__instruction {
+    padding: 10px 7px;
+    border-radius: 13px;
+    max-height: none;
+  }
+  .plant-workshop__instruction h3 {
+    font-size: 20px;
+  }
+  .plant-workshop__instruction p {
+    font-size: 15px;
+  }
+  .plant-workshop__feedback {
+    font-size: 13px;
+    min-height: 0;
+    border-radius: 12px;
+  }
+  .plant-workshop__tools {
+    gap: 6px;
+  }
+  .plant-workshop__tool {
+    min-height: 105px;
+    padding: 4px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  .plant-workshop__icon {
+    height: 66px;
+    transform: none;
+  }
+  .plant-workshop__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .plant-workshop__footer .plant-workshop__primary {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .plant-workshop__actions {
+    order: 0;
+    justify-content: center;
+  }
+  .plant-workshop__progress {
+    order: 1;
+  }
+  .plant-workshop__actions {
+    width: 100%;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .plant-workshop__actions .plant-workshop__button {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  .plant-workshop__progress {
+    width: 100%;
+    gap: 4px;
+    padding: 6px;
+  }
+  .plant-workshop__progress span {
+    width: min(8%, 27px);
+    font-size: 12px;
+  }
+}
+@media (min-width: 769px) and (min-height: 500px) and (max-height: 720px) and (min-aspect-ratio: 5/4) {
+  .plant-workshop__feedback {
+    font-size: clamp(11px, 1.85cqh, 15px);
+    padding: 0.25em 0.6em;
+  }
+  .plant-workshop__primary {
+    font-size: clamp(12px, 2.4cqh, 18px);
+    padding: 0.28em 1em;
+  }
+  .plant-workshop__progress span {
+    width: 3cqh;
+  }
+  .plant-workshop__progress {
+    padding: 0.25cqh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden-plant__rake {
+    animation: plant-rake 0.75s ease-out both;
+  }
+  .garden-plant__water {
+    animation: plant-water 0.9s ease-out both;
+  }
+  .garden-plant__sun {
+    animation: plant-sun 1.3s ease-in-out both;
+  }
+  .garden-plant__bee {
+    animation: plant-bee 0.9s ease-in-out both;
+  }
+  @keyframes plant-rake {
+    0% {
+      translate: -45px 0;
+    }
+    100% {
+      translate: 45px 0;
+      opacity: 0;
+    }
+  }
+  @keyframes plant-water {
+    0% {
+      opacity: 0;
+      translate: 0 -25px;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes plant-sun {
+    0%,
+    100% {
+      opacity: 0.7;
+    }
+    50% {
+      opacity: 1;
+      filter: drop-shadow(0 0 12px #ffe572);
+    }
+  }
+  @keyframes plant-bee {
+    0% {
+      translate: 35px -22px;
+    }
+    45% {
+      translate: -56px 18px;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+}

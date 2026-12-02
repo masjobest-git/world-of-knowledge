@@ -27,6 +27,8 @@ class LibraryRulesTests(TestCase):
     def test_every_question_has_three_distinct_choices_and_one_correct_index(self):
         for entry in LIBRARY_ENTRIES:
             with self.subTest(quest=entry["id"]):
+                if entry["activity"]["type"] == "spelling":
+                    continue
                 options = entry["options"]
                 self.assertEqual(len(set(options)), 3)
                 self.assertEqual(len(options), 3)

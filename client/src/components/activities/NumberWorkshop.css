@@ -1,0 +1,265 @@
+.activity-scene.word-workshop.number-workshop::before {
+  background-image: url('../../assets/scenes/library/numbers/number-workshop.webp');
+}
+.number-workshop__display {
+  position: absolute;
+  left: 36%;
+  top: 15%;
+  width: 30%;
+  height: 23%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.3cqw;
+  color: #fff5ce;
+  text-shadow: 0 2px 4px #45250f;
+  background: radial-gradient(
+    ellipse,
+    #613b20eb,
+    #613b209c 65%,
+    transparent 75%
+  );
+}
+.number-workshop__digit {
+  font-size: clamp(34px, 5.7cqw, 96px);
+  font-weight: 900;
+  line-height: 0.98;
+  color: #ffdc79;
+  text-shadow:
+    0 3px #92501c,
+    0 0 18px #ffcc5c80;
+}
+.number-workshop__display strong {
+  font-size: clamp(19px, 2.8cqw, 46px);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.number-workshop__display small {
+  font-size: clamp(11px, 1.25cqw, 20px);
+  font-weight: 800;
+  text-align: center;
+}
+.number-workshop__abacus {
+  position: absolute;
+  left: 37.1%;
+  top: 40.9%;
+  width: 29.5%;
+  height: 23.1%;
+}
+.number-workshop__rod {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48%;
+}
+.number-workshop__rod + .number-workshop__rod {
+  top: 47%;
+}
+.number-workshop__bead {
+  position: absolute;
+  top: 50%;
+  left: var(--bead-position);
+  width: 11%;
+  height: 80%;
+  transform: translateY(-50%);
+  border: 2px solid #9b4e19;
+  border-radius: 43%;
+  background: radial-gradient(
+    ellipse at 28% 22%,
+    #fff0a4 0,
+    #ffca52 24%,
+    #e88c25 53%,
+    #a54b0c 90%
+  );
+  box-shadow:
+    inset 0 -4px 5px #71320b70,
+    0 4px 5px #35190880;
+  transition:
+    left 0.24s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+  cursor: pointer;
+}
+.number-workshop__rod:nth-child(2) .number-workshop__bead {
+  background: radial-gradient(
+    ellipse at 28% 22%,
+    #c5ebff,
+    #60b9e7 28%,
+    #2684bd 58%,
+    #12467c
+  );
+  border-color: #1c5980;
+}
+.number-workshop__bead.is-counted {
+  background: radial-gradient(
+    ellipse at 28% 22%,
+    #e6ffb9,
+    #a6dd51 25%,
+    #70b52e 55%,
+    #3a7217
+  );
+  border-color: #39761e;
+}
+.number-workshop__rod:nth-child(2) .number-workshop__bead.is-counted {
+  background: radial-gradient(
+    ellipse at 28% 22%,
+    #e6ffb9,
+    #a6dd51 25%,
+    #70b52e 55%,
+    #3a7217
+  );
+  border-color: #39761e;
+}
+.number-workshop__bead:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.number-workshop__bead:not(:disabled):hover,
+.number-workshop__bead.is-hinted {
+  box-shadow:
+    0 0 0 2px #fff4a3,
+    0 0 18px #ffd23a,
+    inset 0 -3px 4px #4b2b1570;
+  z-index: 1;
+}
+.number-workshop__practice {
+  position: absolute;
+  left: 28%;
+  top: 76%;
+  width: 46%;
+  height: 8%;
+  display: grid;
+  place-items: center;
+}
+.number-workshop__practice p {
+  margin: 0;
+  padding: 0.45em 0.8em;
+  border-radius: 999px;
+  background: #60391def;
+  color: #fff1cc;
+  font-weight: 800;
+  font-size: clamp(13px, 1.6cqw, 25px);
+  text-align: center;
+}
+.number-workshop__choices {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6cqw;
+}
+.number-workshop__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px;
+  align-items: center;
+}
+.number-workshop__word,
+.number-workshop__audio {
+  border: 2px solid #bf8843;
+  border-radius: 12px;
+  background: linear-gradient(#fff5d2, #e9bf77);
+  box-shadow:
+    0 4px #8c4d23,
+    inset 0 0 0 1px #fff6d9;
+  color: #57331e;
+  font: inherit;
+  font-size: clamp(13px, 1.65cqw, 27px);
+  font-weight: 900;
+  padding: 0.36em 0.35em;
+  cursor: pointer;
+}
+.number-workshop__audio {
+  font-size: clamp(11px, 1.2cqw, 18px);
+}
+.number-workshop__word.is-selected {
+  background: linear-gradient(#d2ed9a, #91c650);
+  border-color: #55882a;
+  box-shadow: 0 4px #497721;
+}
+.number-workshop__word.is-hinted {
+  outline: 3px solid #ffda56;
+  box-shadow: 0 0 14px #ffdc55;
+}
+.number-workshop__word:disabled {
+  cursor: default;
+}
+.number-workshop .word-workshop__feedback {
+  top: 84.1%;
+}
+@media (min-width: 769px) and (min-height: 500px) {
+  .number-workshop__display {
+    top: 15%;
+    height: 24%;
+  }
+  .number-workshop__digit {
+    font-size: clamp(38px, 10cqh, 96px);
+  }
+  .number-workshop__display strong {
+    font-size: clamp(20px, 4.8cqh, 46px);
+  }
+  .number-workshop__display small {
+    font-size: clamp(12px, 2.1cqh, 20px);
+  }
+  .number-workshop__practice {
+    top: 76%;
+    height: 7.8%;
+  }
+  .number-workshop__word {
+    font-size: clamp(13px, 2.5cqh, 25px);
+  }
+  .number-workshop__audio {
+    font-size: clamp(12px, 1.9cqh, 19px);
+  }
+}
+@media (max-width: 768px), (max-height: 499px) {
+  .number-workshop__display,
+  .number-workshop__abacus,
+  .number-workshop__practice {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .number-workshop__display {
+    min-height: 145px;
+    background: #60391deb;
+    border-radius: 14px;
+  }
+  .number-workshop__abacus {
+    height: 164px;
+    border: 9px solid #b47736;
+    border-radius: 16px;
+    background: #513620ed;
+  }
+  .number-workshop__rod::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 5px;
+    background: linear-gradient(#ffe392, #a86e2d);
+  }
+  .number-workshop__bead {
+    height: 67%;
+  }
+  .number-workshop__choices {
+    gap: 5px;
+  }
+  .number-workshop__option {
+    grid-template-columns: 1fr;
+  }
+  .number-workshop__word,
+  .number-workshop__audio {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .number-workshop .word-workshop__feedback {
+    top: auto;
+  }
+}
+.number-workshop__audio svg {
+  display: block;
+  width: 1.1em;
+  height: 1.1em;
+  margin: auto;
+}

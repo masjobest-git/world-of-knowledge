@@ -1,0 +1,225 @@
+.activity-scene.word-workshop.object-workshop::before {
+  background-image: url('../../assets/scenes/library/objects/object-workshop.webp');
+}
+.object-workshop__cabinet {
+  position: absolute;
+  left: 32%;
+  top: 19.6%;
+  width: 37%;
+  height: 42.6%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  column-gap: 0.5cqw;
+  row-gap: 2.1cqh;
+}
+.object-workshop__item {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.2cqh 0.25cqw;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff0be;
+  cursor: pointer;
+}
+.object-workshop__item img {
+  width: 96%;
+  height: 96%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 5px 3px #261104a0);
+  pointer-events: none;
+}
+.object-workshop__item span {
+  position: absolute;
+  bottom: 0;
+  max-width: 100%;
+  padding: 0.1em 0.45em;
+  background: #573219f5;
+  border-radius: 6px;
+  color: #fff4cb;
+  font-size: clamp(12px, 1.9cqh, 20px);
+  font-weight: 900;
+}
+.object-workshop__item:not(:disabled):hover img {
+  filter: drop-shadow(0 0 6px #ffdc8a) brightness(1.08);
+}
+.object-workshop__item:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.object-workshop__item.is-selected {
+  border-color: #ffdf6b;
+  background: radial-gradient(ellipse, #ffdb6838, transparent 72%);
+  box-shadow: 0 0 12px #ffd55791;
+}
+.object-workshop__item.is-hinted,
+.object-workshop__word.is-hinted {
+  outline: 3px solid #ffe35f;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px #ffe356;
+}
+.object-workshop__feedback {
+  position: absolute;
+  left: 27%;
+  width: 46%;
+  top: 69%;
+  height: 3%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #fff0cf;
+  font-size: clamp(12px, 1.8cqh, 20px);
+  font-weight: 800;
+  text-shadow: 0 2px 3px #32190d;
+}
+.object-workshop__tray {
+  position: absolute;
+  left: 28%;
+  width: 44%;
+  top: 73%;
+  height: 8.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqh;
+}
+.object-workshop__tray p {
+  margin: 0;
+  padding: 0.45em 0.75em;
+  background: #603019e8;
+  border-radius: 12px;
+  color: #fff1cd;
+  font-weight: 800;
+  font-size: clamp(12px, 2.3cqh, 24px);
+  text-align: center;
+}
+.object-workshop__word {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  flex: 0 1 31%;
+  min-height: 65%;
+  padding: 0.35em 0.25em;
+  background: linear-gradient(#fff5d2, #e9bf77);
+  border: 2px solid #bd823d;
+  border-radius: 12px;
+  box-shadow:
+    0 4px #8c4d23,
+    inset 0 0 0 1px #fff6d9;
+  color: #57331e;
+  font: inherit;
+  font-size: clamp(14px, 3cqh, 28px);
+  font-weight: 900;
+  cursor: pointer;
+}
+.object-workshop__word span {
+  font-size: 0.66em;
+}
+.object-workshop__word.is-selected {
+  background: linear-gradient(#d2ed9a, #91c650);
+  border-color: #55882a;
+  box-shadow: 0 4px #497721;
+}
+.object-workshop__word:disabled {
+  cursor: default;
+}
+.object-workshop .word-workshop__collect svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: 0 0 1.25em;
+}
+@media (min-width: 769px) and (min-height: 500px) {
+  .object-workshop .word-workshop__stage {
+    width: min(100cqw, 177.68cqh);
+    height: auto;
+    aspect-ratio: 1672 / 941;
+  }
+  .object-workshop .word-workshop__background {
+    object-fit: contain;
+  }
+  .object-workshop .word-workshop__title {
+    top: 3.3%;
+    left: 29.7%;
+    width: 40.6%;
+    height: 8.4%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .object-workshop .word-workshop__instruction {
+    top: 7.7%;
+    left: 6.1%;
+    width: 22.5%;
+  }
+  .object-workshop .word-workshop__collection {
+    left: 79.2%;
+    top: 15.2%;
+    width: 15.4%;
+    height: 27%;
+  }
+  .object-workshop .word-workshop__actions {
+    bottom: 6.2%;
+  }
+}
+@media (max-width: 768px), (max-height: 499px) {
+  .object-workshop__cabinet,
+  .object-workshop__feedback,
+  .object-workshop__tray {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .object-workshop__cabinet {
+    aspect-ratio: 4 / 3;
+    padding: 8px;
+    gap: 6px;
+    border: 5px solid #ba7d37;
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 31%,
+        #d69645 31% 33.33%
+      ),
+      linear-gradient(90deg, #67381e, #a96b32, #67381e);
+  }
+  .object-workshop__item {
+    padding: 3px;
+  }
+  .object-workshop__item span {
+    font-size: 12px;
+  }
+  .object-workshop__feedback {
+    min-height: 22px;
+    font-size: 14px;
+    background: #603019df;
+    border-radius: 8px;
+  }
+  .object-workshop__tray {
+    min-height: 70px;
+    background: #79241b;
+    border: 2px solid #bd944d;
+    border-radius: 14px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .object-workshop__tray p {
+    font-size: 16px;
+  }
+  .object-workshop__word {
+    min-height: 44px;
+    font-size: clamp(13px, 4cqw, 20px);
+  }
+}

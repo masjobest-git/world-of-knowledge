@@ -34,6 +34,7 @@ export default function ActivityScene({
   npcImage,
   backgroundImage,
   totalQuestions,
+  areaTitle = 'Pijaca',
   onComplete,
   onValidate,
   pending,
@@ -87,7 +88,7 @@ export default function ActivityScene({
       <div className="activity-scene__environment">
         <header className="activity-scene__header">
           <div className="activity-scene__task-number">
-            Pijaca – Misija {quest.position}/{totalQuestions}
+            {areaTitle} – Misija {quest.position}/{totalQuestions}
           </div>
           <div
             className="activity-scene__progress"

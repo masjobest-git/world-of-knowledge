@@ -3,6 +3,8 @@ from django.urls import path
 from . import activity_views, building_views, reward_views, views
 
 urlpatterns = [
+    path("garden/progress/", activity_views.activity_progress, {"area": "garden"}, name="garden_progress"),
+    path("garden/quests/<slug:quest_id>/complete/", activity_views.complete_activity, {"area": "garden"}, name="complete_garden_quest"),
     path("city/buildings/<slug:building>/upgrade/", building_views.upgrade_building, name="upgrade_building"),
     path("player/rewards/", reward_views.player_rewards, name="player_rewards"),
     path("market/progress/", activity_views.activity_progress, name="market_progress"),

@@ -30,8 +30,12 @@ class LibraryAPITests(TestCase):
         activities = response.json()["activities"]
         self.assertEqual(len(activities), 60)
         for entry in activities:
-            self.assertEqual(set(entry), {"id", "topic", "position", "prompt", "options"})
-            self.assertEqual(len(entry["options"]), 3)
+            if entry["topic"] == "alphabet":
+                self.assertEqual(set(entry), {"id", "topic", "position", "prompt", "type", "tiles", "picture", "translation"})
+                self.assertEqual(entry["type"], "spelling")
+            else:
+                self.assertEqual(set(entry), {"id", "topic", "position", "prompt", "options"})
+                self.assertEqual(len(entry["options"]), 3)
 
     def test_guest_cannot_store_progress(self):
         self.client.logout()
@@ -39,7 +43,7 @@ class LibraryAPITests(TestCase):
         self.assertEqual(self.submit().status_code, 401)
 
     def test_correct_wrong_and_repeated_answers(self):
-        self.assertFalse(self.submit(answer=(self.answer + 1) % 3).json()["correct"])
+        self.assertFalse(self.submit(answer="WRONG").json()["correct"])
         self.assertFalse(ActivityCompletion.objects.exists())
         self.assertTrue(self.submit().json()["newlyCompleted"])
         self.assertFalse(self.submit().json()["newlyCompleted"])

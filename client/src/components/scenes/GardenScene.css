@@ -1,0 +1,42 @@
+.garden-map .garden-map__location {
+  width: 26%;
+  height: 33%;
+  padding-bottom: 0;
+}
+
+.garden-map__location--plants {
+  --corner-x: 20%;
+  --corner-y: 18%;
+}
+.garden-map__location--animals {
+  --corner-x: 50%;
+  --corner-y: 18%;
+}
+.garden-map__location--water {
+  --corner-x: 80%;
+  --corner-y: 18%;
+}
+.garden-map__location--weather {
+  --corner-x: 19%;
+  --corner-y: 56%;
+}
+.garden-map__location--seasons {
+  --corner-x: 50%;
+  --corner-y: 56%;
+}
+.garden-map__location--ecology {
+  --corner-x: 81%;
+  --corner-y: 56%;
+}
+
+.garden-map .garden-map__sign {
+  gap: 3px 6px;
+  padding: 4px 9px;
+  font-size: clamp(12px, 1.05vw, 17px);
+  border-radius: 12px;
+}
+
+.garden-map__sign .game-icon--small {
+  width: 16px;
+  height: 16px;
+}

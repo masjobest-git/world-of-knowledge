@@ -2,17 +2,12 @@ import GameIcon from '../ui/GameIcon'
 import PlayerCharacter from '../characters/PlayerCharacter'
 import Companion from '../characters/Companion'
 
-import { MARKET_STALLS, MARKET_QUESTS } from '../../constants/marketQuests.js'
-
-import { MARKET_STALL_POSITIONS } from '../../constants/marketPaths.js'
-
 import { getStallProgress, isStallUnlocked } from '../../utils/questProgress.js'
-
-import panorama from '../../assets/scenes/market/market-world.webp'
 
 import './MarketWorld.css'
 
 export default function MarketWorld({
+  world,
   quest,
   completedIds,
   position,
@@ -26,28 +21,24 @@ export default function MarketWorld({
       <div className="market-world">
         <img
           className="market-world__terrain"
-          src={panorama}
-          alt="Čarobna Pijaca Svijeta znanja"
+          src={world.panorama}
+          alt={world.mapAlt}
           draggable="false"
         />
 
-        {MARKET_STALLS.map((stall, index) => {
+        {world.stalls.map((stall, index) => {
           const progress = getStallProgress(
-            MARKET_QUESTS,
+            world.quests,
             stall.id,
             completedIds,
           )
 
-          const unlocked = isStallUnlocked(
-            MARKET_QUESTS,
-            stall.id,
-            completedIds,
-          )
+          const unlocked = isStallUnlocked(world.quests, stall.id, completedIds)
 
           const available =
             unlocked && !progress.isCompleted && quest?.stall === stall.id
 
-          const location = MARKET_STALL_POSITIONS[stall.id]
+          const location = world.positions[stall.id]
 
           return (
             <button

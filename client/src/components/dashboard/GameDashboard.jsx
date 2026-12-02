@@ -17,6 +17,8 @@ import CityMap from '../city/CityMap'
 import BuildingPanel from '../city/BuildingPanel'
 import MarketScene from '../scenes/MarketScene'
 
+import GardenScene from '../scenes/GardenScene'
+
 import lynx from '../../assets/characters/lynx.webp'
 
 import { BUILDINGS, INITIAL_BUILDING_LEVELS } from '../../constants/buildings'
@@ -36,6 +38,8 @@ export default function GameDashboard({
   const [isMoving, setIsMoving] = useState(false)
   const [activeScene, setActiveScene] = useState('city')
   const [marketVisited, setMarketVisited] = useState(false)
+  const [libraryVisited, setLibraryVisited] = useState(false)
+  const [gardenVisited, setGardenVisited] = useState(false)
   const [rewards, setRewards] = useState(() =>
     isGuest ? getGuestRewards(0) : null,
   )
@@ -74,9 +78,9 @@ export default function GameDashboard({
     setRewardRevision((previous) => previous + 1)
   }
 
-  function handleProgressChange(completedCount) {
+  function handleProgressChange(completedCount, area) {
     if (isGuest) {
-      setRewards((previous) => getGuestRewards(completedCount, previous))
+      setRewards((previous) => getGuestRewards(completedCount, previous, area))
     } else {
       refreshRewards()
     }
@@ -149,6 +153,14 @@ export default function GameDashboard({
       setMarketVisited(true)
       setActiveScene('market')
       setSelectedBuilding(null)
+    } else if (buildingId === 'library') {
+      setLibraryVisited(true)
+      setActiveScene('library')
+      setSelectedBuilding(null)
+    } else if (buildingId === 'garden') {
+      setGardenVisited(true)
+      setActiveScene('garden')
+      setSelectedBuilding(null)
     }
   }
 
@@ -212,6 +224,32 @@ export default function GameDashboard({
             </div>
           )}
 
+          {libraryVisited && (
+            <div hidden={activeScene !== 'library'}>
+              <MarketScene
+                area="library"
+                onBack={() => {
+                  returnToCity()
+                  setSelectedBuilding('library')
+                }}
+                onProgressChange={handleProgressChange}
+              />
+            </div>
+          )}
+
+          {gardenVisited && (
+            <div hidden={activeScene !== 'garden'}>
+              <GardenScene
+                isGuest={isGuest}
+                onBack={() => {
+                  returnToCity()
+                  setSelectedBuilding('garden')
+                }}
+                onProgressChange={handleProgressChange}
+              />
+            </div>
+          )}
+
           {activeScene === 'achievements' && (
             <RewardsPanel
               rewards={rewards}
@@ -222,16 +260,30 @@ export default function GameDashboard({
           )}
         </div>
 
-        {activeScene === 'market' ? (
+        {activeScene === 'market' ||
+        activeScene === 'library' ||
+        activeScene === 'garden' ? (
           <aside className="adventure-panel">
             <GamePanel title="Tvoja avantura">
               <div className="adventure-guide">
                 <img src={lynx} alt="Balkanski ris" />
 
                 <div className="adventure-guide__message">
-                  <h3>Dobro došli na Pijacu!</h3>
+                  <h3>
+                    {activeScene === 'garden'
+                      ? 'Dobro došli u Baštu!'
+                      : activeScene === 'library'
+                        ? 'Dobro došli u Biblioteku!'
+                        : 'Dobro došli na Pijacu!'}
+                  </h3>
 
-                  <p>Pronađi trgovca i pomozi mu da pripremi porudžbinu.</p>
+                  <p>
+                    {activeScene === 'garden'
+                      ? 'Posjeti staklenik i uzgoji svoju biljku.'
+                      : activeScene === 'library'
+                        ? 'Klikni na kutak, poslušaj engleske riječi i otkrij znanje.'
+                        : 'Pronađi trgovca i pomozi mu da pripremi porudžbinu.'}
+                  </p>
                 </div>
               </div>
 
@@ -256,7 +308,11 @@ export default function GameDashboard({
             upgradeError={upgradeError}
             onUpgrade={handleUpgrade}
             onRetry={refreshRewards}
-            onEnter={building.id === 'market' ? handleEnterBuilding : undefined}
+            onEnter={
+              ['market', 'library', 'garden'].includes(building.id)
+                ? handleEnterBuilding
+                : undefined
+            }
             onClose={() => setSelectedBuilding(null)}
           />
         ) : (

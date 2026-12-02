@@ -10,11 +10,26 @@ with (Path(__file__).parent / "data" / "library_activities.json").open(encoding=
     LIBRARY_ENTRIES = json.load(source)
 
 LIBRARY_ACTIVITIES = {entry["id"]: entry["activity"] for entry in LIBRARY_ENTRIES}
-ACTIVITY_CATALOGS = {"market": MARKET_ACTIVITIES, "library": LIBRARY_ACTIVITIES}
+with (Path(__file__).parent / "data" / "garden_activities.json").open(encoding="utf-8") as source:
+    GARDEN_ENTRIES = json.load(source)
+
+GARDEN_ACTIVE_TOPICS = {"plants", "animals", "water", "weather", "seasons", "ecology"}
+GARDEN_ACTIVITIES = {
+    entry["id"]: entry["activity"]
+    for entry in GARDEN_ENTRIES
+    if entry["topic"] in GARDEN_ACTIVE_TOPICS
+}
+ACTIVITY_CATALOGS = {
+    "market": MARKET_ACTIVITIES,
+    "library": LIBRARY_ACTIVITIES,
+    "garden": GARDEN_ACTIVITIES,
+}
 
 
 def expected_result(activity):
     kind = activity["type"]
+    if kind == "spelling":
+        return activity["word"]
     if kind == "choice":
         return activity["correctIndex"]
     if kind == "add-items":
@@ -33,6 +48,8 @@ def expected_result(activity):
 
 
 def is_correct_answer(activity, answer):
+    if activity["type"] == "spelling":
+        return type(answer) is str and answer == expected_result(activity)
     return type(answer) is int and answer >= 0 and answer == expected_result(activity)
 
 

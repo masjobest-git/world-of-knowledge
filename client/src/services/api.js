@@ -1,3 +1,4 @@
+import { isSpellingAnswer } from '../utils/spelling.js'
 import { BUILDING_POLICY, getUpgradeRule } from '../utils/buildingUpgrades.js'
 import { readRewardSummary } from '../utils/rewards.js'
 
@@ -54,10 +55,6 @@ async function post(endpoint, data = {}) {
   })
 }
 
-export function getHealthStatus() {
-  return request('/health/')
-}
-
 export function registerUser(data) {
   return post('/auth/register/', data)
 }
@@ -74,22 +71,6 @@ export function getCurrentUser() {
   return request('/auth/me/')
 }
 
-export function getPlayerProfile() {
-  return request('/player/profile/')
-}
-
-export function getLocations() {
-  return request('/locations/')
-}
-
-export function getMissions(locationId) {
-  return request(`/locations/${locationId}/missions/`)
-}
-
-export function getQuestions(missionId) {
-  return request(`/missions/${missionId}/questions/`)
-}
-
 function readCompletedIds(data) {
   if (
     !Array.isArray(data?.completedIds) ||
@@ -101,21 +82,28 @@ function readCompletedIds(data) {
   return data.completedIds
 }
 
-export async function getMarketProgress() {
-  return readCompletedIds(await request('/market/progress/'))
+async function getActivityProgress(area) {
+  return readCompletedIds(await request(`/${area}/progress/`))
 }
 
-export async function submitMarketAnswer(questId, answer) {
-  if (
-    typeof questId !== 'string' ||
-    !Number.isSafeInteger(answer) ||
-    answer < 0 ||
-    answer > 100000
-  ) {
+export function getMarketProgress() {
+  return getActivityProgress('market')
+}
+
+export function getLibraryProgress() {
+  return getActivityProgress('library')
+}
+
+async function submitActivityAnswer(area, questId, answer) {
+  const spelling = area === 'library' && /^alphabet-(?:[1-9]|10)$/.test(questId)
+  const valid = spelling
+    ? isSpellingAnswer(answer)
+    : Number.isSafeInteger(answer) && answer >= 0 && answer <= 100000
+  if (typeof questId !== 'string' || !valid) {
     throw new Error('Invalid activity answer.')
   }
   const data = await post(
-    `/market/quests/${encodeURIComponent(questId)}/complete/`,
+    `/${area}/quests/${encodeURIComponent(questId)}/complete/`,
     { answer },
   )
   const completedIds = readCompletedIds(data)
@@ -132,6 +120,39 @@ export async function submitMarketAnswer(questId, answer) {
     newlyCompleted: data.newlyCompleted,
     completedIds,
   }
+}
+
+export function submitMarketAnswer(questId, answer) {
+  return submitActivityAnswer('market', questId, answer)
+}
+
+export function submitLibraryAnswer(questId, answer) {
+  const spelling = /^alphabet-(?:[1-9]|10)$/.test(questId)
+  if (
+    spelling
+      ? !isSpellingAnswer(answer)
+      : !Number.isInteger(answer) || answer < 0 || answer > 2
+  ) {
+    return Promise.reject(new Error('Invalid activity answer.'))
+  }
+  return submitActivityAnswer('library', questId, answer)
+}
+
+export function getGardenProgress() {
+  return getActivityProgress('garden')
+}
+
+export function submitGardenAnswer(questId, answer) {
+  if (
+    typeof questId !== 'string' ||
+    !/^garden-[a-z]+-(?:[1-9]|10)$/.test(questId) ||
+    !Number.isInteger(answer) ||
+    answer < 0 ||
+    answer > 2
+  ) {
+    return Promise.reject(new Error('Invalid garden answer.'))
+  }
+  return submitActivityAnswer('garden', questId, answer)
 }
 
 export async function getPlayerRewards() {

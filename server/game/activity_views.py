@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import RequestDataTooBig
@@ -62,11 +63,14 @@ def complete_activity(request, quest_id, area="market"):
         return JsonResponse({"error": "Only an answer is accepted."}, status=400)
 
     answer = data["answer"]
-    if type(answer) is not int or not 0 <= answer <= 100000:
-        return JsonResponse({"error": "Invalid answer."}, status=400)
-
-    if activity["type"] == "choice" and answer not in range(3):
-        return JsonResponse({"error": "Invalid answer."}, status=400)
+    if activity["type"] == "spelling":
+        if type(answer) is not str or len(answer) > 20 or re.fullmatch(r"[A-Z]+(?: [A-Z]+)*", answer) is None:
+            return JsonResponse({"error": "Invalid answer."}, status=400)
+    else:
+        if type(answer) is not int or not 0 <= answer <= 100000:
+            return JsonResponse({"error": "Invalid answer."}, status=400)
+        if activity["type"] == "choice" and answer not in range(3):
+            return JsonResponse({"error": "Invalid answer."}, status=400)
 
     with transaction.atomic():
         user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
@@ -93,6 +97,12 @@ def complete_activity(request, quest_id, area="market"):
 @require_GET
 def library_activities(request):
     return JsonResponse({"activities": [
-        {key: entry[key] for key in ("id", "topic", "position", "prompt", "options")}
+        {
+            **{key: entry[key] for key in ("id", "topic", "position", "prompt")},
+            **({"type": "spelling", "tiles": entry["activity"]["tiles"],
+                "picture": entry["activity"]["picture"],
+                "translation": entry["activity"]["translation"]}
+               if entry["activity"]["type"] == "spelling" else {"options": entry["options"]}),
+        }
         for entry in LIBRARY_ENTRIES
     ]})

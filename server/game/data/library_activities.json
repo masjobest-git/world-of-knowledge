@@ -3,150 +3,184 @@
     "id": "alphabet-1",
     "topic": "alphabet",
     "position": 1,
-    "prompt": "Koje je veliko slovo a?",
-    "options": [
-      "B",
-      "D",
-      "A"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 2
+      "type": "spelling",
+      "word": "APPLE",
+      "translation": "Jabuka",
+      "picture": "apple",
+      "tiles": [
+        "P",
+        "E",
+        "A",
+        "L",
+        "P"
+      ]
     }
   },
   {
     "id": "alphabet-2",
     "topic": "alphabet",
     "position": 2,
-    "prompt": "Koje je malo slovo B?",
-    "options": [
-      "d",
-      "p",
-      "b"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 2
+      "type": "spelling",
+      "word": "BALL",
+      "translation": "Lopta",
+      "picture": "ball",
+      "tiles": [
+        "L",
+        "A",
+        "B",
+        "L"
+      ]
     }
   },
   {
     "id": "alphabet-3",
     "topic": "alphabet",
     "position": 3,
-    "prompt": "Koje slovo dolazi poslije C?",
-    "options": [
-      "D",
-      "B",
-      "E"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 0
+      "type": "spelling",
+      "word": "CAT",
+      "translation": "Mačka",
+      "picture": "cat",
+      "tiles": [
+        "T",
+        "C",
+        "A"
+      ]
     }
   },
   {
     "id": "alphabet-4",
     "topic": "alphabet",
     "position": 4,
-    "prompt": "Koje je veliko slovo e?",
-    "options": [
-      "E",
-      "F",
-      "G"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 0
+      "type": "spelling",
+      "word": "DOG",
+      "translation": "Pas",
+      "picture": "dog",
+      "tiles": [
+        "G",
+        "D",
+        "O"
+      ]
     }
   },
   {
     "id": "alphabet-5",
     "topic": "alphabet",
     "position": 5,
-    "prompt": "Koje slovo nedostaje: A, B, __, D?",
-    "options": [
-      "C",
-      "E",
-      "F"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 0
+      "type": "spelling",
+      "word": "EGG",
+      "translation": "Jaje",
+      "picture": "egg",
+      "tiles": [
+        "G",
+        "G",
+        "E"
+      ]
     }
   },
   {
     "id": "alphabet-6",
     "topic": "alphabet",
     "position": 6,
-    "prompt": "Koje je malo slovo G?",
-    "options": [
-      "q",
-      "j",
-      "g"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 2
+      "type": "spelling",
+      "word": "FISH",
+      "translation": "Riba",
+      "picture": "fish",
+      "tiles": [
+        "S",
+        "H",
+        "F",
+        "I"
+      ]
     }
   },
   {
     "id": "alphabet-7",
     "topic": "alphabet",
     "position": 7,
-    "prompt": "Kojim slovom počinje riječ apple?",
-    "options": [
-      "A",
-      "P",
-      "L"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 0
+      "type": "spelling",
+      "word": "GIRL",
+      "translation": "Djevojčica",
+      "picture": "girl",
+      "tiles": [
+        "L",
+        "G",
+        "I",
+        "R"
+      ]
     }
   },
   {
     "id": "alphabet-8",
     "topic": "alphabet",
     "position": 8,
-    "prompt": "Kojim slovom počinje riječ dog?",
-    "options": [
-      "G",
-      "D",
-      "O"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 1
+      "type": "spelling",
+      "word": "HOUSE",
+      "translation": "Kuća",
+      "picture": "house",
+      "tiles": [
+        "U",
+        "O",
+        "H",
+        "E",
+        "S"
+      ]
     }
   },
   {
     "id": "alphabet-9",
     "topic": "alphabet",
     "position": 9,
-    "prompt": "Koje slovo dolazi poslije X?",
-    "options": [
-      "W",
-      "Z",
-      "Y"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 2
+      "type": "spelling",
+      "word": "ICE CREAM",
+      "translation": "Sladoled",
+      "picture": "ice-cream",
+      "tiles": [
+        "C",
+        "R",
+        "E",
+        "M",
+        "I",
+        "E",
+        "A",
+        "C"
+      ]
     }
   },
   {
     "id": "alphabet-10",
     "topic": "alphabet",
     "position": 10,
-    "prompt": "Koje je posljednje slovo engleske abecede?",
-    "options": [
-      "X",
-      "Z",
-      "Y"
-    ],
+    "prompt": "Poslušaj riječ i složi slova!",
     "activity": {
-      "type": "choice",
-      "correctIndex": 1
+      "type": "spelling",
+      "word": "JUICE",
+      "translation": "Sok",
+      "picture": "juice",
+      "tiles": [
+        "U",
+        "E",
+        "J",
+        "C",
+        "I"
+      ]
     }
   },
   {

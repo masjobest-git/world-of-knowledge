@@ -1,0 +1,794 @@
+.activity-scene.word-workshop {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  background: #59391f;
+  border: 3px solid #d5a652;
+  border-radius: 20px;
+  color: #57331e;
+}
+.word-workshop__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.word-workshop__background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+.word-workshop__instruction {
+  position: absolute;
+  top: 3%;
+  left: 2%;
+  width: 28%;
+  padding: 0.55cqw 1cqw;
+  text-align: center;
+  border: 2px solid #d8ad67;
+  border-radius: 28% 22% 24% 22% / 30% 30% 25% 25%;
+  background: linear-gradient(#fff8de, #f4d38f);
+  box-shadow:
+    0 4px 0 #814b24,
+    0 8px 18px #32190e66;
+}
+.word-workshop__eyebrow {
+  font-size: clamp(11px, 1.05cqw, 19px);
+  font-weight: 800;
+}
+.word-workshop__instruction h2 {
+  margin: 0.2em 0;
+  font-size: clamp(16px, 1.65cqw, 28px);
+  line-height: 1.13;
+}
+.word-workshop__listen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  padding: 0.35em 0.85em;
+  border: 1px solid #d9f3ff;
+  border-radius: 999px;
+  background: linear-gradient(#54b7e4, #096d9f);
+  color: white;
+  box-shadow: 0 3px 0 #05496a;
+  font: inherit;
+  font-size: clamp(12px, 1.2cqw, 21px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.word-workshop__listen svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.word-workshop__object {
+  position: absolute;
+  left: 39%;
+  top: 17%;
+  width: 22%;
+  height: 27%;
+  display: grid;
+  place-items: center;
+}
+.word-workshop__glow {
+  position: absolute;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 15%,
+    #ffffffa6,
+    #a2d8ff20 28%,
+    #d4c8ff18 65%,
+    #ffdf7170 90%
+  );
+  border: 2px solid #fff6c9a8;
+  box-shadow:
+    inset 0 0 22px #a3e6ff99,
+    0 0 22px #ffde5e80;
+  animation: workshop-glow 3.5s ease-in-out infinite alternate;
+}
+.word-workshop__object-image {
+  position: relative;
+  width: 78%;
+  height: 79%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 5px #4c280d66);
+  animation: workshop-reveal 0.5s ease-out both;
+}
+.word-workshop__meaning {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  max-width: 150%;
+  width: max-content;
+  padding: 0.22em 0.85em;
+  color: #fff4cb;
+  border: 1px solid #f7c966;
+  border-radius: 999px;
+  background: #60391def;
+  font-size: clamp(13px, 1.4cqw, 24px);
+  box-shadow: 0 2px 4px #32190999;
+}
+.word-workshop__meaning span {
+  color: #ffdd79;
+  font-weight: 900;
+}
+.word-workshop__rack,
+.word-workshop__tray {
+  position: absolute;
+  left: 28%;
+  width: 44%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55cqw;
+}
+.word-workshop__rack {
+  top: 55.7%;
+  height: 11%;
+}
+.word-workshop__tray {
+  top: 73%;
+  height: 10%;
+}
+.word-workshop__tray p {
+  padding: 0.4em 0.75em;
+  border-radius: 12px;
+  background: #5f2d17e8;
+  color: #fff3d0;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(12px, 1.5cqw, 24px);
+}
+.word-workshop__tile,
+.word-workshop__slot {
+  display: grid;
+  place-items: center;
+  flex: 0 1 5.1cqw;
+  width: 5.1cqw;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 3px solid #c38c42;
+  border-radius: 13%;
+  color: #57301a;
+  font: inherit;
+  font-size: clamp(18px, 3cqw, 49px);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.word-workshop__tile,
+.word-workshop__slot.is-filled {
+  background:
+    repeating-linear-gradient(3deg, #a3753a0b 0 2px, transparent 2px 8px),
+    linear-gradient(145deg, #fff4cc, #edc17a 65%, #d39b50);
+  box-shadow:
+    0 5px 0 #87451c,
+    inset 0 0 0 2px #fff7d9,
+    inset 0 -5px 8px #b9752b55,
+    0 8px 12px #2e130d88;
+  text-shadow: 0 1px #fff5c9;
+}
+
+.word-workshop__tile:not(:disabled):hover,
+.word-workshop__slot.is-filled:not(:disabled):hover {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+.word-workshop__slot {
+  background: #4a2719b5;
+  border-style: dashed;
+  border-color: #edb963;
+  color: #eec78d;
+  box-shadow: inset 0 3px 8px #27140eb0;
+}
+.word-workshop__slot.is-filled {
+  color: #57301a;
+  border-style: solid;
+  animation: workshop-reveal 0.2s ease-out both;
+}
+.word-workshop__tile.is-used {
+  opacity: 0.18;
+  box-shadow: none;
+}
+.word-workshop__tile:disabled,
+.word-workshop__slot:disabled {
+  cursor: default;
+}
+.word-workshop__space {
+  width: 1.2cqw;
+  flex: 0 0 1.2cqw;
+}
+.word-workshop__tile.is-hinted,
+.word-workshop__slot.is-hinted {
+  outline: 3px solid #ffe957;
+  outline-offset: 2px;
+  box-shadow: 0 0 20px 5px #ffe356a0;
+}
+.word-workshop__collection {
+  position: absolute;
+  left: 78.5%;
+  top: 13%;
+  width: 15%;
+  height: 29%;
+  color: #fff2c5;
+  text-align: center;
+}
+.word-workshop__collection h3 {
+  margin: 0 0 0.35em;
+  font-size: clamp(13px, 1.5cqw, 25px);
+  line-height: 1.1;
+}
+.word-workshop__collection h3 span {
+  color: #fbd16a;
+  font-size: 0.8em;
+}
+.word-workshop__collection-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.1cqw;
+}
+.word-workshop__collect {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  justify-content: flex-start;
+  background: #ffffff0b;
+  color: #f6dda0;
+  border: 1px solid #ffffff2e;
+  padding: 0.12em 0.3em;
+  border-radius: 5px;
+  min-width: 0;
+  font: inherit;
+  font-size: clamp(9px, 0.93cqw, 16px);
+  line-height: 1;
+  min-height: 1.2cqw;
+  text-align: left;
+}
+.word-workshop__collect-letter {
+  font-size: 0;
+  border: 1.5px solid #e2bf71;
+  border-radius: 3px;
+}
+.word-workshop__collect.is-earned {
+  background: #e3ca7630;
+  cursor: pointer;
+}
+.word-workshop__collect.is-current {
+  border-color: #ffc94d;
+}
+.word-workshop__collect img,
+.word-workshop__collect-letter {
+  width: 1.25cqw;
+  height: 1.25cqw;
+  flex: 0 0 1.25cqw;
+  object-fit: contain;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+.word-workshop__collect.is-new {
+  animation: workshop-collect 0.8s ease-out both;
+}
+.word-workshop__feedback {
+  position: absolute;
+  left: 27%;
+  width: 46%;
+  top: 83%;
+  min-height: 2.2%;
+  text-align: center;
+  color: #fff9e5;
+  font-size: clamp(11px, 1.17cqw, 20px);
+  font-weight: 800;
+  text-shadow:
+    0 1px 3px #29170b,
+    0 1px 3px #29170b;
+}
+.word-workshop__actions {
+  position: absolute;
+  left: 26%;
+  width: 48%;
+  bottom: 5.4%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8cqw;
+}
+.word-workshop__actions .game-button {
+  min-height: 0;
+  padding: 0.6em 1.2em;
+  font-size: clamp(12px, 1.35cqw, 23px);
+  white-space: nowrap;
+}
+.word-workshop__actions .game-button--success {
+  flex: 1 1 auto;
+  max-width: 80%;
+}
+.word-workshop button:focus-visible {
+  outline: 3px solid #fff18a;
+  outline-offset: 3px;
+}
+.word-workshop__stage.is-celebrating .word-workshop__object-image {
+  animation: workshop-celebrate 0.8s ease-out both;
+}
+.word-workshop__stage.is-celebrating .word-workshop__slot {
+  box-shadow:
+    0 0 15px #ffdc58,
+    inset 0 0 0 2px #ffefb0;
+}
+@keyframes workshop-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes workshop-glow {
+  from {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+@keyframes workshop-collect {
+  0% {
+    transform: scale(0.8);
+    background: #f8da6d;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes workshop-celebrate {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: translateY(-9%) scale(1.13);
+    filter: drop-shadow(0 0 20px #ffeb73);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.dashboard-layout
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .word-workshop) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-layout
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .word-workshop)
+  > .adventure-panel {
+  display: none;
+}
+@media (min-width: 769px) and (min-height: 500px) {
+  .activity-scene.word-workshop {
+    container-type: size;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  .activity-scene.word-workshop::before {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    background: url('../../assets/scenes/library/workshop/workshop.webp')
+      center / cover no-repeat;
+    filter: blur(18px) brightness(0.65);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .word-workshop__stage {
+    width: min(100cqw, 200cqh);
+    height: min(100cqh, 60cqw);
+    aspect-ratio: auto;
+    container-type: size;
+  }
+  .word-workshop__instruction {
+    top: 7.5%;
+    left: 11%;
+    width: 21%;
+    padding: 0.65cqh 1cqh;
+  }
+  .word-workshop__instruction::after {
+    content: '';
+    position: absolute;
+    left: 23%;
+    bottom: -1.45cqh;
+    width: 2.8cqh;
+    height: 2.8cqh;
+    background: #f4d38f;
+    border-right: 2px solid #d8ad67;
+    border-bottom: 2px solid #d8ad67;
+    transform: rotate(45deg) skew(-8deg, -8deg);
+    z-index: -1;
+  }
+  .word-workshop__eyebrow {
+    font-size: clamp(11px, 1.55cqh, 18px);
+  }
+  .word-workshop__instruction h2 {
+    font-size: clamp(15px, 2.8cqh, 29px);
+  }
+  .word-workshop__listen {
+    font-size: clamp(12px, 1.85cqh, 19px);
+  }
+  .word-workshop__object {
+    left: 39%;
+    top: 17%;
+    width: 22%;
+    height: 29%;
+  }
+  .word-workshop__glow {
+    width: min(96%, 31cqh);
+    background: radial-gradient(
+      circle at 29% 13%,
+      #ffffffc9,
+      #8edbff35 24%,
+      #cab3ff25 60%,
+      #ffd55c85 92%
+    );
+    border: 2px solid #fff4c9dc;
+    box-shadow:
+      inset 0 0 28px #9ee9ffb0,
+      0 0 25px #ffda6ba8;
+  }
+  .word-workshop__object-image {
+    position: absolute;
+    top: 0;
+    left: 5%;
+    width: 90%;
+    height: 81%;
+  }
+  .word-workshop__meaning {
+    font-size: clamp(13px, 2.1cqh, 24px);
+    bottom: 1%;
+  }
+  .word-workshop__rack {
+    top: 55.5%;
+    height: 11.5%;
+  }
+  .word-workshop__tray {
+    top: 71.7%;
+    height: 11.6%;
+  }
+  .word-workshop__rack,
+  .word-workshop__tray {
+    gap: 0.7cqh;
+  }
+  .word-workshop__tile,
+  .word-workshop__slot {
+    width: min(5.2cqw, 9.8cqh);
+    flex: 0 1 min(5.2cqw, 9.8cqh);
+    font-size: clamp(17px, 5.15cqh, 49px);
+  }
+  .word-workshop__tray p {
+    font-size: clamp(13px, 2.45cqh, 23px);
+  }
+  .word-workshop__collection {
+    left: 79.5%;
+    top: 11.9%;
+    width: 15.4%;
+    height: 28.1%;
+    display: flex;
+    flex-direction: column;
+  }
+  .word-workshop__collection h3 {
+    flex: 0 0 auto;
+    margin: 0 0 0.5cqh;
+    font-size: clamp(13px, 2.55cqh, 25px);
+  }
+  .word-workshop__collection-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(10, minmax(0, 1fr));
+    gap: 0.12cqh;
+  }
+  .word-workshop__collect {
+    min-height: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    padding: 0 0.3em;
+    gap: 0.45em;
+    font-size: clamp(10px, 1.82cqh, 18px);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .word-workshop__collect img,
+  .word-workshop__collect-letter {
+    width: 1.65cqh;
+    height: 1.65cqh;
+    flex-basis: 1.65cqh;
+  }
+  .word-workshop__collect-letter {
+    font-size: 0;
+  }
+  .word-workshop__collect.is-current {
+    border-color: #ffc94d;
+    background: #ffe38a22;
+  }
+  .word-workshop__feedback {
+    top: 83.5%;
+    font-size: clamp(11px, 1.8cqh, 19px);
+  }
+  .word-workshop__actions {
+    left: 21%;
+    width: 58%;
+    bottom: 7%;
+    gap: 1.25cqh;
+  }
+  .word-workshop__actions .game-button {
+    min-height: clamp(36px, 5.4cqh, 50px);
+    padding: 0.55em 1.2em;
+    font-size: clamp(13px, 2.35cqh, 23px);
+  }
+  .word-workshop__actions .game-button--success {
+    flex: 0 1 46%;
+    max-width: 60%;
+  }
+  .market-scene:has(> .word-workshop) {
+    position: relative;
+    padding: 0;
+  }
+  .market-scene:has(> .word-workshop) > .market-scene__header {
+    position: absolute;
+    inset: 1.5% 1.5% auto;
+    z-index: 5;
+    padding: 0;
+    pointer-events: none;
+  }
+  .market-scene:has(> .word-workshop)
+    > .market-scene__header
+    > :is(.game-button, .market-scene__score) {
+    pointer-events: auto;
+  }
+  .market-scene:has(> .word-workshop) > .market-scene__header h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .market-scene:has(> .word-workshop)
+    > .market-scene__header
+    .market-scene__score {
+    background: linear-gradient(#865020, #49270e);
+    color: #fff4d9;
+    border-color: #eab75a;
+  }
+}
+@media (max-width: 768px), (max-height: 499px) {
+  .word-workshop__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    aspect-ratio: auto;
+    padding: 12px;
+  }
+  .word-workshop__background {
+    height: auto;
+    aspect-ratio: 1648/928;
+    object-fit: contain;
+    opacity: 0.7;
+  }
+  .word-workshop__title,
+  .word-workshop__progress,
+  .word-workshop__instruction,
+  .word-workshop__object,
+  .word-workshop__rack,
+  .word-workshop__tray,
+  .word-workshop__collection,
+  .word-workshop__feedback,
+  .word-workshop__actions {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .word-workshop__instruction {
+    padding: 10px;
+  }
+  .word-workshop__progress {
+    order: 7;
+  }
+  .word-workshop__instruction h2 {
+    font-size: 22px;
+  }
+  .word-workshop__object {
+    height: 165px;
+  }
+  .word-workshop__object-image {
+    width: 145px;
+    height: 130px;
+  }
+  .word-workshop__glow {
+    width: 155px;
+  }
+  .word-workshop__rack,
+  .word-workshop__tray {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 6px;
+    background: #623920df;
+    border: 2px solid #b78243;
+    border-radius: 14px;
+  }
+  .word-workshop__tray {
+    background: #7c201c;
+  }
+  .word-workshop__tile,
+  .word-workshop__slot {
+    width: clamp(36px, 10cqw, 55px);
+    flex: 0 0 clamp(36px, 10cqw, 55px);
+    font-size: 26px;
+  }
+  .word-workshop__collection {
+    order: 6;
+    background: #204739;
+    border: 2px solid #bd944d;
+    border-radius: 12px;
+    padding: 8px;
+  }
+  .word-workshop__collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .word-workshop__collect {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 3px;
+  }
+  .word-workshop__collect img,
+  .word-workshop__collect-letter {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+  .word-workshop__actions {
+    flex-wrap: wrap;
+    order: 5;
+    gap: 6px;
+  }
+  .word-workshop__actions .game-button {
+    min-height: 44px;
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  .word-workshop__feedback {
+    min-height: 18px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-workshop *,
+  .word-workshop *::before,
+  .word-workshop *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.word-workshop__title {
+  position: absolute;
+  top: 2%;
+  left: 32%;
+  width: 39%;
+  text-align: center;
+  color: #fff4d9;
+  background:
+    repeating-linear-gradient(2deg, #e7a74a13 0 2px, transparent 2px 8px),
+    linear-gradient(#94602e, #593017);
+  border: 3px solid #d9a44b;
+  border-radius: 12% 12% 9% 9% / 22% 22% 18% 18%;
+  box-shadow:
+    inset 0 0 0 2px #f0c778,
+    0 5px 0 #603718,
+    0 8px 20px #32190e66;
+  padding: 0.6cqw 0.7cqw;
+}
+.word-workshop__title h2 {
+  font-family: Georgia, serif;
+  margin: 0;
+  font-size: clamp(17px, 1.95cqw, 35px);
+  line-height: 1.15;
+  text-shadow: 0 2px 2px #341b0d;
+}
+.word-workshop__title span {
+  display: inline-block;
+  color: #ffdc91;
+  font-weight: 800;
+  font-size: clamp(12px, 1.1cqw, 20px);
+}
+.word-workshop__progress {
+  position: absolute;
+  left: 35%;
+  width: 30%;
+  bottom: 0.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45cqw;
+  padding: 0.3cqw;
+  background: linear-gradient(#fff5d6, #eac485);
+  border: 2px solid #bd843b;
+  border-radius: 999px;
+}
+.word-workshop__progress span {
+  width: 1.65cqw;
+  aspect-ratio: 1;
+  border: 1px solid #a46e36;
+  background: #fff2d3;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.word-workshop__progress span.is-earned {
+  background: linear-gradient(#94d34f, #498822);
+  border-color: #40781f;
+}
+.word-workshop__progress span.is-current {
+  background: #ffcb4a;
+}
+.word-workshop__progress svg {
+  width: 85%;
+  height: 85%;
+}
+@media (min-width: 769px) and (min-height: 500px) {
+  .word-workshop__title {
+    top: 1.8%;
+    left: 33%;
+    width: 38%;
+    padding: 0.75cqh 1.1cqh;
+  }
+  .word-workshop__title h2 {
+    font-size: clamp(17px, 3.6cqh, 36px);
+  }
+  .word-workshop__title span {
+    font-size: clamp(12px, 1.9cqh, 20px);
+  }
+  .word-workshop__progress {
+    left: 32%;
+    width: 36%;
+    bottom: 1.2%;
+    gap: 0.65cqh;
+    padding: 0.5cqh;
+  }
+  .word-workshop__progress span {
+    width: 3.25cqh;
+  }
+}
+@media (max-width: 768px), (max-height: 499px) {
+  .word-workshop__title,
+  .word-workshop__progress {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+  .word-workshop__title {
+    padding: 10px;
+  }
+  .word-workshop__progress {
+    padding: 7px;
+  }
+  .word-workshop__progress span {
+    width: 23px;
+  }
+}
