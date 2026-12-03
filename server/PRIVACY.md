@@ -54,3 +54,8 @@ Suggested starting operational policy, subject to review before launch: run the 
 ## In-flight player requests (V8)
 
 Activity completion, building upgrades, reward summaries, avatar updates and data export recheck the active player row under a database lock before accessing or modifying the relevant records. A stale authenticated request for a deleted or deactivated player receives HTTP 401. This narrows the deletion race; it does not establish guardian authorization or guarantee that concurrent authentication, session creation, all read-only requests or infrastructure logs are covered. Deletion remains disabled by default.
+
+
+## Daily challenges
+
+Daily challenge records store the local calendar day, three subject completion flags, awarded bonus coins and claim timestamp. Records are tied to the player account, included in the authenticated data export and cascade-deleted with that account. No additional personal attributes, activity timestamps or tracking services are collected. Historical completed challenges remain available for bonus claims. These records are subject to the same account retention and backup policy as other progress.

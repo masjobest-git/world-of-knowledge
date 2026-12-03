@@ -7,7 +7,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
 
 from .auth_limits import bucket_key, limit_request, network_identity
-from .models import ActivityCompletion, AvatarSelection, BuildingUpgrade, MissionAttempt, PlayerAnswer, PlayerProfile, PlayerReward
+from .models import ActivityCompletion, AvatarSelection, BuildingUpgrade, DailyChallenge, MissionAttempt, PlayerAnswer, PlayerProfile, PlayerReward
 from .validators import MAX_PASSWORD_LENGTH
 from .views import read_auth_json
 
@@ -60,6 +60,7 @@ def export_player_data(request):
             "profile": PlayerProfile.objects.filter(user=user).values("avatar", "created_at").first(),
             "avatarSelection": AvatarSelection.objects.filter(user=user).values("avatar", "companion").first(),
             "activityCompletions": list(ActivityCompletion.objects.filter(user=user).order_by("id").values("area", "quest_id", "completed_at")),
+            "dailyChallenges": list(DailyChallenge.objects.filter(user=user).order_by("day").values("day", "market", "library", "garden", "bonus_coins", "claimed_at")),
             "buildingUpgrades": list(BuildingUpgrade.objects.filter(user=user).order_by("id").values("building", "level", "cost", "created_at")),
             "rewards": list(PlayerReward.objects.filter(user=user).order_by("id").values("reward_id", "reward__name", "earned_at")),
             "missionAttempts": list(MissionAttempt.objects.filter(user=user).order_by("id").values("id", "mission_id", "score", "passed", "started_at", "completed_at")),

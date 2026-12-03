@@ -16,6 +16,7 @@ from .activity_rules import (
     ordered_completed_ids,
 )
 from .models import ActivityCompletion
+from .daily_challenges import record_daily_success
 
 
 def completed_activity_ids(user, area):
@@ -88,6 +89,7 @@ def complete_activity(request, quest_id, area="market"):
             )
             if created:
                 completed_ids.append(quest_id)
+            record_daily_success(user, area)
 
         return JsonResponse({
             "correct": correct,

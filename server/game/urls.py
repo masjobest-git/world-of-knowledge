@@ -1,11 +1,13 @@
 
 from django.urls import path
-from . import activity_views, building_views, reward_views, views
+from . import activity_views, building_views, daily_views, reward_views, views
 from .account_deletion import delete_player_account
 from .avatar_views import avatar_selection
 from .privacy_views import export_player_data
 
 urlpatterns = [
+    path("player/daily-challenges/", daily_views.daily_challenges, name="daily_challenges"),
+    path("player/daily-challenges/claim/", daily_views.claim_daily_bonus, name="claim_daily_bonus"),
     path("garden/progress/", activity_views.activity_progress, {"area": "garden"}, name="garden_progress"),
     path("garden/quests/<slug:quest_id>/complete/", activity_views.complete_activity, {"area": "garden"}, name="complete_garden_quest"),
     path("city/buildings/<slug:building>/upgrade/", building_views.upgrade_building, name="upgrade_building"),

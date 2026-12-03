@@ -241,3 +241,28 @@ class AuthRateBucket(models.Model):
     key = models.CharField(max_length=64, primary_key=True)
     count = models.PositiveIntegerField(default=0)
     expires_at = models.DateTimeField(db_index=True)
+
+
+class DailyChallenge(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="daily_challenges",
+    )
+    day = models.DateField()
+    market = models.BooleanField(default=False)
+    library = models.BooleanField(default=False)
+    garden = models.BooleanField(default=False)
+    bonus_coins = models.PositiveIntegerField(default=0)
+    claimed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "day"], name="unique_user_daily_challenge"),
+            models.CheckConstraint(
+                condition=(models.Q(bonus_coins=0, claimed_at__isnull=True) | models.Q(
+                    bonus_coins__gt=0, claimed_at__isnull=False, market=True, library=True, garden=True
+                )),
+                name="valid_daily_challenge_bonus",
+            ),
+        ]
