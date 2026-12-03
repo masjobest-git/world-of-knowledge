@@ -22,9 +22,16 @@ import GardenEcologyWorkshop from './GardenEcologyWorkshop'
 import { isPlantAnswer } from '../../utils/plantWorkshop.js'
 import './GardenScene.css'
 
-export default function GardenScene({ isGuest, onBack, onProgressChange }) {
-  const [ids, setIds] = useState([])
-  const [status, setStatus] = useState(isGuest ? 'ready' : 'loading')
+export default function GardenScene({
+  isGuest,
+  initialProgress = null,
+  onBack,
+  onProgressChange,
+}) {
+  const [ids, setIds] = useState(initialProgress ?? [])
+  const [status, setStatus] = useState(
+    isGuest || initialProgress !== null ? 'ready' : 'loading',
+  )
   const [revision, setRevision] = useState(0)
   const [quest, setQuest] = useState(null)
   const [completedTopic, setCompletedTopic] = useState(null)
@@ -37,7 +44,7 @@ export default function GardenScene({ isGuest, onBack, onProgressChange }) {
   const busy = useRef(false)
 
   useEffect(() => {
-    if (isGuest) return
+    if (isGuest || (initialProgress !== null && revision === 0)) return
     let active = true
     getGardenProgress()
       .then((result) => {
@@ -51,7 +58,7 @@ export default function GardenScene({ isGuest, onBack, onProgressChange }) {
     return () => {
       active = false
     }
-  }, [isGuest, revision])
+  }, [isGuest, initialProgress, revision])
 
   function enter(next, isReplay = next ? ids.includes(next.id) : false) {
     setCompletedTopic(null)

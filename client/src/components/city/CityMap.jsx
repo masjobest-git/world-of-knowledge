@@ -19,6 +19,7 @@ export default function CityMap({
   buildingLevels = INITIAL_BUILDING_LEVELS,
   selectedBuilding,
   onSelectBuilding,
+  onPrepareBuilding,
   onMovementChange,
   interactionDisabled = false,
 }) {
@@ -42,6 +43,7 @@ export default function CityMap({
 
     setDestinationName(building.name)
     onSelectBuilding(null)
+    onPrepareBuilding?.(buildingId)
     onMovementChange?.(true)
 
     const started = moveTo(entrance, () => {

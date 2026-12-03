@@ -7,7 +7,18 @@ import GamePanel from '../ui/GamePanel'
 import GameIcon from '../ui/GameIcon'
 import PlayerBar from './PlayerBar'
 import RewardsPanel from './RewardsPanel'
-import { getPlayerRewards, upgradeBuilding } from '../../services/api'
+import {
+  getGardenProgress,
+  getPlayerRewards,
+  upgradeBuilding,
+} from '../../services/api'
+import { LEARNING_AREAS } from '../../constants/learningAreas.js'
+import { readGardenProgress } from '../../utils/gardenProgress.js'
+import {
+  createScenePreparation,
+  prepareScene,
+} from '../../utils/scenePreparation.js'
+import gardenPanorama from '../../assets/scenes/garden/garden-world.webp'
 import {
   upgradeGuestBuilding,
   getUpgradeStatus,
@@ -26,6 +37,17 @@ import { BUILDINGS, INITIAL_BUILDING_LEVELS } from '../../constants/buildings'
 
 import './GameDashboard.css'
 
+const ENTRY_AREAS = ['market', 'library', 'garden']
+
+const AREA_RESOURCES = {
+  market: LEARNING_AREAS.market,
+  library: LEARNING_AREAS.library,
+  garden: {
+    panorama: gardenPanorama,
+    getProgress: async () => readGardenProgress(await getGardenProgress()),
+  },
+}
+
 function GameDashboardContent({
   user,
   isGuest,
@@ -40,9 +62,11 @@ function GameDashboardContent({
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [isMoving, setIsMoving] = useState(false)
   const [activeScene, setActiveScene] = useState('city')
-  const [marketVisited, setMarketVisited] = useState(false)
-  const [libraryVisited, setLibraryVisited] = useState(false)
-  const [gardenVisited, setGardenVisited] = useState(false)
+  const [areaProgress, setAreaProgress] = useState({})
+  const [entering, setEntering] = useState(false)
+  const [entryError, setEntryError] = useState('')
+  const [preparation] = useState(createScenePreparation)
+  const entryRequest = useRef(null)
   const [rewards, setRewards] = useState(() =>
     isGuest ? getGuestRewards(0) : null,
   )
@@ -93,7 +117,37 @@ function GameDashboardContent({
 
   const building = BUILDINGS.find((item) => item.id === selectedBuilding)
 
+  useEffect(() => {
+    return () => {
+      entryRequest.current = null
+      preparation.clear()
+    }
+  }, [preparation])
+
+  function cancelEntry() {
+    entryRequest.current = null
+    preparation.clear()
+    setEntering(false)
+    setEntryError('')
+  }
+
+  function prepareArea(buildingId) {
+    if (
+      !ENTRY_AREAS.includes(buildingId) ||
+      Object.hasOwn(areaProgress, buildingId)
+    )
+      return
+    return preparation.prepare(buildingId, () =>
+      prepareScene({ isGuest, ...AREA_RESOURCES[buildingId] }),
+    )
+  }
+
+  function warmArea(buildingId) {
+    prepareArea(buildingId)?.catch(() => {})
+  }
+
   function returnToCity() {
+    cancelEntry()
     setActiveScene('city')
     setSelectedBuilding(null)
   }
@@ -101,6 +155,7 @@ function GameDashboardContent({
   async function handleUpgrade(buildingId, targetLevel) {
     if (
       upgradePending.current ||
+      entryRequest.current ||
       rewardStatus !== 'ready' ||
       !rewards ||
       getUpgradeStatus(rewards, buildingId, targetLevel) !== 'ready'
@@ -129,6 +184,7 @@ function GameDashboardContent({
   function handleNavigate(page) {
     if (upgradePending.current) return
     if (page === 'home') {
+      cancelEntry()
       onHome()
       return
     }
@@ -138,6 +194,7 @@ function GameDashboardContent({
     }
 
     if (page === 'achievements' && !isMoving) {
+      cancelEntry()
       setSelectedBuilding(null)
       setActiveScene('achievements')
       refreshRewards()
@@ -146,25 +203,45 @@ function GameDashboardContent({
 
   function handleSelectBuilding(buildingId) {
     if (upgradePending.current) return
+    if (buildingId === null) cancelEntry()
     setUpgradeError('')
     setSelectedBuilding(buildingId)
   }
 
-  function handleEnterBuilding(buildingId) {
-    if (upgradePending.current) return
-    if (buildingId === 'market') {
-      setMarketVisited(true)
-      setActiveScene('market')
-      setSelectedBuilding(null)
-    } else if (buildingId === 'library') {
-      setLibraryVisited(true)
-      setActiveScene('library')
-      setSelectedBuilding(null)
-    } else if (buildingId === 'garden') {
-      setGardenVisited(true)
-      setActiveScene('garden')
-      setSelectedBuilding(null)
+  async function handleEnterBuilding(buildingId) {
+    if (
+      upgradePending.current ||
+      entryRequest.current ||
+      !ENTRY_AREAS.includes(buildingId)
+    )
+      return
+
+    if (!Object.hasOwn(areaProgress, buildingId)) {
+      const request = {}
+      entryRequest.current = request
+      setEntering(true)
+      setEntryError('')
+      try {
+        const prepared = await prepareArea(buildingId)
+        if (entryRequest.current !== request) return
+        setAreaProgress((previous) => ({
+          ...previous,
+          [buildingId]: prepared.ids,
+        }))
+      } catch {
+        if (entryRequest.current === request)
+          setEntryError('Oblast nije spremna. Pokušaj ponovo.')
+        return
+      } finally {
+        if (entryRequest.current === request) {
+          entryRequest.current = null
+          setEntering(false)
+        }
+      }
     }
+
+    setActiveScene(buildingId)
+    setSelectedBuilding(null)
   }
 
   function handleExplore() {
@@ -186,8 +263,14 @@ function GameDashboardContent({
       <PlayerBar
         user={user}
         isGuest={isGuest}
-        onLogout={onLogout}
-        onRegister={onRegister}
+        onLogout={() => {
+          cancelEntry()
+          onLogout()
+        }}
+        onRegister={() => {
+          cancelEntry()
+          onRegister()
+        }}
         loggingOut={loggingOut}
         stars={rewards?.stars ?? '—'}
         coins={rewards?.coins ?? '—'}
@@ -210,14 +293,16 @@ function GameDashboardContent({
               }
               selectedBuilding={selectedBuilding}
               onSelectBuilding={handleSelectBuilding}
+              onPrepareBuilding={warmArea}
               onMovementChange={setIsMoving}
               interactionDisabled={upgrading}
             />
           </div>
 
-          {marketVisited && (
+          {Object.hasOwn(areaProgress, 'market') && (
             <div hidden={activeScene !== 'market'}>
               <MarketScene
+                initialProgress={areaProgress.market}
                 onBack={() => {
                   returnToCity()
                   setSelectedBuilding('market')
@@ -227,10 +312,11 @@ function GameDashboardContent({
             </div>
           )}
 
-          {libraryVisited && (
+          {Object.hasOwn(areaProgress, 'library') && (
             <div hidden={activeScene !== 'library'}>
               <MarketScene
                 area="library"
+                initialProgress={areaProgress.library}
                 onBack={() => {
                   returnToCity()
                   setSelectedBuilding('library')
@@ -240,10 +326,11 @@ function GameDashboardContent({
             </div>
           )}
 
-          {gardenVisited && (
+          {Object.hasOwn(areaProgress, 'garden') && (
             <div hidden={activeScene !== 'garden'}>
               <GardenScene
                 isGuest={isGuest}
+                initialProgress={areaProgress.garden}
                 onBack={() => {
                   returnToCity()
                   setSelectedBuilding('garden')
@@ -308,6 +395,8 @@ function GameDashboardContent({
             rewards={rewards}
             rewardStatus={rewardStatus}
             upgrading={upgrading}
+            entering={entering}
+            entryError={entryError}
             upgradeError={upgradeError}
             onUpgrade={handleUpgrade}
             onRetry={refreshRewards}
@@ -316,7 +405,10 @@ function GameDashboardContent({
                 ? handleEnterBuilding
                 : undefined
             }
-            onClose={() => setSelectedBuilding(null)}
+            onClose={() => {
+              cancelEntry()
+              setSelectedBuilding(null)
+            }}
           />
         ) : (
           <AdventurePanel

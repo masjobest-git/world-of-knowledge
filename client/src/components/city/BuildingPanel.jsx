@@ -16,6 +16,8 @@ export default function BuildingPanel({
   rewardStatus,
   onUpgrade,
   upgrading,
+  entering = false,
+  entryError = '',
   upgradeError,
   onRetry,
 }) {
@@ -86,7 +88,7 @@ export default function BuildingPanel({
 
         <GameButton
           variant="success"
-          disabled={!onEnter || upgrading}
+          disabled={!onEnter || upgrading || entering}
           onClick={() => onEnter?.(building.id)}
         >
           Uđi u{' '}
@@ -97,6 +99,7 @@ export default function BuildingPanel({
               : 'Biblioteku'}
         </GameButton>
 
+        {entryError && <p role="alert">{entryError}</p>}
         {rewardStatus === 'loading' && (
           <p role="status">Učitavamo stanje grada...</p>
         )}
@@ -123,7 +126,7 @@ export default function BuildingPanel({
             <p>Raspoloživo: {rewards?.coins ?? '—'} novčića</p>
             <GameButton
               variant="gold"
-              disabled={!canUpgrade || upgrading}
+              disabled={!canUpgrade || upgrading || entering}
               onClick={() => onUpgrade(building.id, rule.level)}
             >
               {upgrading

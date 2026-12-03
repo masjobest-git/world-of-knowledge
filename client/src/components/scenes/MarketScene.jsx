@@ -42,6 +42,7 @@ export default function MarketScene({
   onBack,
   onProgressChange,
   area = 'market',
+  initialProgress = null,
 }) {
   const { user } = useAuth()
   const world = LEARNING_AREAS[area]
@@ -51,26 +52,33 @@ export default function MarketScene({
       world={world}
       key={`${area}-${user ? `player-${user.id}` : 'guest'}`}
       registered={Boolean(user)}
+      initialProgress={initialProgress}
       onBack={onBack}
       onProgressChange={onProgressChange}
     />
   )
 }
 
-function LearningSession({ registered, onBack, onProgressChange, world }) {
-  const [completedIds, setCompletedIds] = useState([])
+function LearningSession({
+  registered,
+  initialProgress,
+  onBack,
+  onProgressChange,
+  world,
+}) {
+  const [completedIds, setCompletedIds] = useState(initialProgress ?? [])
   const [activeStall, setActiveStall] = useState(null)
   const [phase, setPhase] = useState('explore')
   const [activeQuest, setActiveQuest] = useState(null)
   const [progressStatus, setProgressStatus] = useState(
-    registered ? 'loading' : 'ready',
+    registered && initialProgress === null ? 'loading' : 'ready',
   )
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [pending, setPending] = useState(false)
   const requestPending = useRef(false)
 
   useEffect(() => {
-    if (!registered) return
+    if (!registered || (initialProgress !== null && loadAttempt === 0)) return
     let active = true
 
     world
@@ -88,7 +96,7 @@ function LearningSession({ registered, onBack, onProgressChange, world }) {
     return () => {
       active = false
     }
-  }, [registered, loadAttempt, world])
+  }, [registered, initialProgress, loadAttempt, world])
 
   const { position, companionPosition, direction, isMoving, moveTo } =
     useMovement(world.nodes, world.connections, world.initialNode)
