@@ -122,3 +122,24 @@
     padding: 8px;
   }
 }
+
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world
+      > div:not([hidden])
+      .market-scene:not(.library-scene)
+      > .activity-scene
+  ) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world
+      > div:not([hidden])
+      .market-scene:not(.library-scene)
+      > .activity-scene
+  )
+  > .adventure-panel {
+  display: none;
+}

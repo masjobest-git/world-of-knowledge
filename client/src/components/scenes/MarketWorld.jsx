@@ -53,26 +53,23 @@ export default function MarketWorld({
               }}
               disabled={!unlocked || isMoving}
               onClick={() => onSelectStall(stall.id)}
-              aria-label={`${index + 1}. ${stall.name}, ${progress.completed} od ${progress.total} zadataka`}
+              aria-label={`${index + 1}. ${stall.name}, ${progress.completed} od ${progress.total} zadataka${unlocked ? '' : ', zaključano'}`}
+              title={stall.npc}
             >
-              <span className="market-location__status">
-                {progress.isCompleted ? (
-                  <GameIcon name="check" size="small" />
-                ) : available ? (
-                  '!'
-                ) : (
-                  <GameIcon name="lock" size="small" />
-                )}
-              </span>
-
               <span className="market-location__label">
-                <span className="market-location__symbol">{index + 1}.</span>
-
-                <strong>{stall.name}</strong>
-              </span>
-
-              <span className="market-location__progress">
-                {stall.npc} · {progress.completed}/{progress.total}
+                <strong>
+                  {index + 1}. {stall.name}
+                </strong>
+                <span className="market-location__progress">
+                  {progress.completed}/{progress.total}{' '}
+                  {progress.isCompleted ? (
+                    <GameIcon name="check" size="small" />
+                  ) : !unlocked ? (
+                    <GameIcon name="lock" size="small" />
+                  ) : (
+                    '›'
+                  )}
+                </span>
               </span>
             </button>
           )
