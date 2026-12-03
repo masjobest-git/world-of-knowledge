@@ -235,3 +235,9 @@ class BuildingUpgrade(models.Model):
         return f"{self.user.username} - {self.building}/{self.level}"
 
 from .avatar_models import AvatarSelection as AvatarSelection
+
+
+class AuthRateBucket(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    count = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)

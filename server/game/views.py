@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Count, Prefetch
 
 from .models import Answer, Location, Mission, PlayerProfile, Question
+from .auth_limits import limit_login_identity, limit_network
 from .validators import MAX_PASSWORD_LENGTH, validate_registration
 
 User = get_user_model()
@@ -64,6 +65,10 @@ def csrf_token(request):
 @require_POST
 @never_cache
 def register_user(request):
+    limited = limit_network(request, "register")
+    if limited is not None:
+        return limited
+
     data, error = read_auth_json(request, {"username", "password", "confirm_password"})
     if error is not None:
         return error
@@ -100,6 +105,10 @@ def register_user(request):
 @require_POST
 @never_cache
 def login_user(request):
+    limited = limit_network(request, "login")
+    if limited is not None:
+        return limited
+
     data, error = read_auth_json(request, {"username", "password"})
     if error is not None:
         return error
@@ -126,6 +135,10 @@ def login_user(request):
         UnicodeUsernameValidator()(username)
     except ValidationError:
         return JsonResponse({"error": "Invalid username or password."}, status=401)
+
+    limited = limit_login_identity(request, username)
+    if limited is not None:
+        return limited
 
     user = authenticate(
         request,
