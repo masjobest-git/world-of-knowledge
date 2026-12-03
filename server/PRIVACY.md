@@ -18,7 +18,17 @@ There is no player-facing export button in this phase. Before public deployment,
 
 - Determine the operator, intended age range, applicable jurisdiction, processing purposes and appropriate legal bases, including any guardian consent requirements. Obtain a review by a qualified privacy professional.
 - Add age-appropriate privacy information, a verified contact channel, and a guardian/account access workflow. Do not collect extra identifying details simply to establish age without an assessed need.
-- Design verified account deletion, related-record removal, session revocation, backup expiry, and recovery safeguards. Do not enable destructive self-service account deletion without a reviewed authorization and confirmation flow.
+- Review guardian authorization, account deletion UI, backup expiry, recovery safeguards, and production concurrency/load before enabling the deletion endpoint. Do not enable destructive self-service account deletion without a reviewed authorization and confirmation flow.
 - Establish actual retention periods and automated deletion of expired sessions and rate counters; review server logs, backups, access control, hosting processors and TLS. See DEPLOYMENT.md. No retention duration for personal data is asserted here.
 - Review shared-device guest storage and speech voice behavior, and verify the absence of unapproved tracking on the real hosting setup.
 - Verify export authorization, CSRF, throttling, and cross-account isolation in the final QA.
+
+## Account deletion (disabled pending authorization review)
+
+`POST /api/player/account-deletion/` implements a deletion operation for an authenticated, active, non-staff player. It is disabled unless the Django setting `PLAYER_ACCOUNT_DELETION_ENABLED` is explicitly true. No existing settings file enables it. Automated tests enable it only through `override_settings`. Do not enable it in a real child-facing environment until a verified guardian/account authorization workflow and accessible confirmation have been reviewed. There is no frontend deletion button.
+
+The request requires CSRF, JSON containing exactly the current `password` and `confirmation` equal to `DELETE`, and passes separate network (30) and account (5) limits per 15 minutes. The player identity comes only from the session. The operation locks and rechecks the current user row, then deletes the account and dependent game records using existing Django cascade relationships, revokes stored database sessions for that user, and logs out the current browser in one database transaction. Errors roll back database changes. Shared locations, questions, answers, rewards and other accounts are not targeted.
+
+Session revocation currently scans database session rows, including expired rows; it is intended for a small deployment. A session row is removed only if its stored data still matches the inspected record. Deleted user credentials cannot authenticate future requests; a concurrent request already authenticated before deletion may still be in flight. Concurrent login/session creation and large session volumes need additional review before enabling this operation in production. Non-database session backends are not supported.
+
+Pseudonymized security counters are retained temporarily for abuse prevention and need scheduled expiry cleanup. Hosting logs, backups, copies exported by the user and browser-local guest preferences are outside this database deletion operation. Review these separately; do not describe this endpoint as erasure of all data everywhere. Account deletion is irreversible in the active database.

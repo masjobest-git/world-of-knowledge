@@ -36,3 +36,7 @@ urlpatterns += [avatar_path("player/avatar-selection/", avatar_selection, name="
 from .privacy_views import export_player_data
 
 urlpatterns += [path("player/data-export/", export_player_data, name="export_player_data")]
+
+from .account_deletion import delete_player_account
+
+urlpatterns += [path("player/account-deletion/", delete_player_account, name="delete_player_account")]
