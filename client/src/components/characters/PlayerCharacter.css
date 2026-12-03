@@ -71,8 +71,9 @@
   }
 }
 
-.player-character__image[src*='explorer-boy'] {
-  aspect-ratio: 480 / 410;
+.player-character__image[src*='explorer-boy'],
+.player-character__image[src*='explorer-girl-full'] {
+  aspect-ratio: 4 / 5;
   object-fit: contain;
   object-position: center bottom;
 }

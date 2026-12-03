@@ -1,4 +1,4 @@
-import girl from '../../assets/characters/explorer-girl.webp'
+import girl from '../../assets/characters/explorer-girl-full.webp'
 import boy from '../../assets/characters/explorer-boy.webp'
 import lynx from '../../assets/characters/lynx.webp'
 import cat from '../../assets/characters/black-cat.webp'
