@@ -32,3 +32,7 @@ from .avatar_views import avatar_selection
 from django.urls import path as avatar_path
 
 urlpatterns += [avatar_path("player/avatar-selection/", avatar_selection, name="avatar_selection")]
+
+from .privacy_views import export_player_data
+
+urlpatterns += [path("player/data-export/", export_player_data, name="export_player_data")]
