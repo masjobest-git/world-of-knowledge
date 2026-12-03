@@ -22,6 +22,8 @@ export default function MarketWorld({
         <img
           className="market-world__terrain"
           src={world.panorama}
+          width="1672"
+          height="941"
           alt={world.mapAlt}
           draggable="false"
         />

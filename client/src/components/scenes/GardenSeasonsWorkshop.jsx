@@ -1,3 +1,5 @@
+import { useAudioSettings, useNarration } from '../../hooks/useGameAudio.js'
+import { speakNarration, updateAudioSettings } from '../../utils/gameAudio.js'
 import { useEffect, useState } from 'react'
 import { GARDEN_QUESTS } from '../../constants/gardenQuests.js'
 import {
@@ -26,23 +28,6 @@ function picture(name) {
   )
 }
 
-function speak(text) {
-  const speech = window.speechSynthesis
-  const voices = speech?.getVoices() ?? []
-  const local = voices.filter((voice) =>
-    /^(sr|hr|bs|cnr)([-_]|$)/i.test(voice.lang),
-  )
-  const voice = local.find((item) => /lana/i.test(item.name)) ?? local[0]
-  if (!speech || !voice || !window.SpeechSynthesisUtterance) return false
-  speech.cancel()
-  const utterance = new window.SpeechSynthesisUtterance(text)
-  utterance.voice = voice
-  utterance.lang = voice.lang
-  utterance.rate = 0.85
-  speech.speak(utterance)
-  return true
-}
-
 export default function GardenSeasonsWorkshop({
   quest,
   completedIds,
@@ -59,12 +44,12 @@ export default function GardenSeasonsWorkshop({
   onBack,
 }) {
   const lesson = getGardenSeasonsLesson(quest)
-  const [autoSpeak, setAutoSpeak] = useState(true)
+  const { auto: autoSpeak } = useAudioSettings()
   const [audioStatus, setAudioStatus] = useState(null)
   const [dragOver, setDragOver] = useState(false)
   const [experimentRun, setExperimentRun] = useState(0)
   const [finaleReadyKey, setFinaleReadyKey] = useState(null)
-  const text = solved ? quest.fact : quest.prompt
+  const text = solved ? `Bravo! ${quest.fact}` : quest.prompt
   const spokenText =
     solved && quest.position === 10
       ? `${text} Bravo, mali istraživaču! Zajedno smo oživjeli čarobno drvo!`
@@ -99,25 +84,11 @@ export default function GardenSeasonsWorkshop({
     return () => window.clearTimeout(timer)
   }, [finale, finaleKey])
 
-  useEffect(() => {
-    const speech = window.speechSynthesis
-    if (!speech) return
-    if (!autoSpeak) return () => speech.cancel()
-    let spoken = false
-    function speakWhenReady() {
-      if (!spoken) spoken = speak(spokenText)
-    }
-    speakWhenReady()
-    if (!spoken) speech.addEventListener('voiceschanged', speakWhenReady)
-    return () => {
-      speech.removeEventListener('voiceschanged', speakWhenReady)
-      speech.cancel()
-    }
-  }, [quest.id, spokenText, autoSpeak])
+  useNarration(spokenText, quest.id)
 
   function listen() {
     setAudioStatus(
-      speak(spokenText)
+      speakNarration(spokenText)
         ? null
         : { id: quest.id, text: 'Glas nije dostupan na ovom uređaju.' },
     )
@@ -155,8 +126,7 @@ export default function GardenSeasonsWorkshop({
               type="button"
               aria-pressed={autoSpeak}
               onClick={() => {
-                window.speechSynthesis?.cancel()
-                setAutoSpeak((value) => !value)
+                updateAudioSettings({ auto: !autoSpeak })
               }}
             >
               {autoSpeak ? 'Auto ♪' : 'Auto ×'}

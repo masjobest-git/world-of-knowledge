@@ -75,6 +75,8 @@ export default function CityMap({
           <img
             className="city-map__terrain"
             src={terrain}
+            width="1672"
+            height="941"
             alt="Čarobna dolina Svijeta znanja"
             draggable="false"
             fetchPriority="high"

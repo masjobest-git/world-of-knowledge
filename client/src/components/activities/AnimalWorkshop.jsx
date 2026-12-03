@@ -1,3 +1,4 @@
+import { cancelSpeech } from '../../utils/gameAudio.js'
 import { useEffect, useRef, useState } from 'react'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
@@ -66,11 +67,11 @@ export default function AnimalWorkshop({
         : 'Poslušaj označenu riječ.'
       : '')
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  useEffect(() => () => cancelSpeech(), [])
 
-  function pronounce(value) {
+  function pronounce(value, automatic = false) {
     setAudioMessage(
-      speakEnglish(value)
+      speakEnglish(value, automatic)
         ? ''
         : 'Engleski glas nije dostupan. Pročitaj uputstvo.',
     )
@@ -129,7 +130,7 @@ export default function AnimalWorkshop({
         setCompleted(true)
         setGuided(false)
         setFeedback('')
-        pronounce(`Well done! This is a ${target.word}.`)
+        pronounce(`Well done! ${target.word}.`, true)
       }
     } finally {
       submitting.current = false

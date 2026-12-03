@@ -40,9 +40,7 @@
   object-fit: contain;
   transform-origin: center bottom;
   filter: drop-shadow(0 3px 3px rgba(42, 49, 18, 0.2));
-  transition:
-    transform 220ms ease,
-    filter 220ms ease;
+  transition: transform 220ms ease;
   pointer-events: none;
   user-select: none;
 }

@@ -1,3 +1,9 @@
+import { useNarration, useAmbient } from '../../hooks/useGameAudio.js'
+import {
+  isAudioAreaActive,
+  playEffect,
+  speakNarration,
+} from '../../utils/gameAudio.js'
 import SentenceWorkshop from '../activities/SentenceWorkshop'
 import ObjectWorkshop from '../activities/ObjectWorkshop'
 import AnimalWorkshop from '../activities/AnimalWorkshop'
@@ -28,6 +34,19 @@ import {
 } from '../../utils/questProgress.js'
 
 import './MarketScene.css'
+
+function libraryNarration(stall) {
+  const instructions = {
+    alphabet: 'Poslušaj englesku riječ. Zatim složi slova.',
+    numbers: 'Poslušaj engleski naziv broja i pažljivo prebroj perlice.',
+    'colors-shapes':
+      'Poslušaj engleski naziv. Izaberi odgovarajuću boju ili oblik.',
+    animals: 'Poslušaj englesko uputstvo i pronađi životinju.',
+    'everyday-objects': 'Poslušaj englesko uputstvo i pronađi predmet.',
+    'simple-sentences': 'Poslušaj rečenicu i složi riječi pravim redosljedom.',
+  }
+  return instructions[stall] ?? 'Poslušaj uputstvo i riješi zadatak.'
+}
 
 const NPC_SYMBOLS = {
   fruit: '👨🏻‍🍳',
@@ -105,6 +124,16 @@ function LearningSession({
   const quest = activeQuest
     ? world.quests.find((item) => item.id === activeQuest.id)
     : nextQuest
+
+  useNarration(
+    phase === 'activity' && quest && world.id === 'library'
+      ? libraryNarration(quest.stall)
+      : phase === 'completed'
+        ? 'Bravo, mali istraživaču! Uspješno si završio sve zadatke u ovoj oblasti!'
+        : '',
+    quest?.id,
+  )
+  useAmbient(phase === 'explore')
 
   const stall = world.stalls.find((item) => item.id === activeStall)
 
@@ -204,6 +233,12 @@ function LearningSession({
     }
   }
 
+  function answerAudio(correct, newlyCompleted) {
+    if (!isAudioAreaActive(world.id)) return
+    playEffect(correct ? (newlyCompleted ? 'reward' : 'correct') : 'wrong')
+    if (!correct) speakNarration('Pokušaj ponovo. Možeš koristiti pomoć.', true)
+  }
+
   async function validateAnswer(answer, localCorrect) {
     if (
       !quest ||
@@ -219,6 +254,10 @@ function LearningSession({
         setCompletedIds(updated)
         onProgressChange(updated.length, world.id)
       }
+      answerAudio(
+        localCorrect,
+        localCorrect && !completedIds.includes(quest.id),
+      )
       return localCorrect
     }
 
@@ -229,6 +268,7 @@ function LearningSession({
       setCompletedIds(response.completedIds)
       if (response.correct)
         onProgressChange(response.completedIds.length, world.id)
+      answerAudio(response.correct, response.newlyCompleted)
       return response.correct
     } catch {
       return null
@@ -273,6 +313,7 @@ function LearningSession({
         stallProgress.completed === stallProgress.total
       ) {
         setPhase('stall-completed')
+        if (isAudioAreaActive(world.id)) playEffect('workshop')
       } else {
         returnToMarket()
       }
@@ -281,6 +322,7 @@ function LearningSession({
 
     if (!nextQuest || nextQuest.stall !== quest.stall) {
       setPhase('stall-completed')
+      if (isAudioAreaActive(world.id)) playEffect('workshop')
       return
     }
 

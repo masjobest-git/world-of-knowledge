@@ -57,7 +57,12 @@ export default function BuildingPanel({
         </div>
 
         <div className="building-panel__preview">
-          <img src={currentLevel.image} alt={currentLevel.name} />
+          <img
+            src={currentLevel.image}
+            width={currentLevel.width}
+            height={currentLevel.height}
+            alt={currentLevel.name}
+          />
 
           <span className="building-panel__badge">Nivo {level}</span>
         </div>
@@ -114,7 +119,13 @@ export default function BuildingPanel({
           <div className="building-panel__upgrade">
             <h3>Sljedeća nadogradnja</h3>
 
-            <img src={nextLevel.image} alt={nextLevel.name} loading="lazy" />
+            <img
+              src={nextLevel.image}
+              width={nextLevel.width}
+              height={nextLevel.height}
+              alt={nextLevel.name}
+              loading="lazy"
+            />
 
             <strong>{nextLevel.name}</strong>
 

@@ -1,3 +1,4 @@
+import { cancelSpeech } from '../../utils/gameAudio.js'
 import { useEffect, useRef, useState } from 'react'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
@@ -64,11 +65,11 @@ export default function WordWorkshop({
     completedIds.includes(item.id),
   ).length
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  useEffect(() => () => cancelSpeech(), [])
 
-  function pronounce(value) {
+  function pronounce(value, automatic = false) {
     setAudioMessage(
-      speakEnglish(value.toLowerCase())
+      speakEnglish(value.toLowerCase(), automatic)
         ? ''
         : 'Engleski glas nije dostupan na ovom uređaju.',
     )
@@ -127,7 +128,7 @@ export default function WordWorkshop({
         setCompleted(true)
         setGuided(false)
         setFeedback('Bravo! Riječ je u tvojoj kolekciji!')
-        pronounce(word)
+        pronounce(`Well done! ${word}.`, true)
       }
     } finally {
       submitting.current = false

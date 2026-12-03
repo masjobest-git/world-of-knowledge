@@ -1,3 +1,9 @@
+import { useAmbient } from '../../hooks/useGameAudio.js'
+import {
+  isAudioAreaActive,
+  playEffect,
+  speakNarration,
+} from '../../utils/gameAudio.js'
 import GameButton from '../ui/GameButton'
 import AreaCompletion from './AreaCompletion'
 import GameIcon from '../ui/GameIcon'
@@ -42,6 +48,7 @@ export default function GardenScene({
   const [pending, setPending] = useState(false)
   const [help, setHelp] = useState(false)
   const busy = useRef(false)
+  useAmbient(!quest && !completedTopic)
 
   useEffect(() => {
     if (isGuest || (initialProgress !== null && revision === 0)) return
@@ -84,6 +91,17 @@ export default function GardenScene({
       setIds(nextIds)
       if (nextIds.length !== ids.length)
         onProgressChange(nextIds.length, 'garden')
+      if (isAudioAreaActive('garden')) {
+        playEffect(
+          result.correct
+            ? result.newlyCompleted
+              ? 'reward'
+              : 'correct'
+            : 'wrong',
+        )
+        if (!result.correct)
+          speakNarration('Pokušaj ponovo. Možeš koristiti pomoć.', true)
+      }
       setSolved(result.correct)
       setFeedback(
         result.correct ? quest.fact : 'Pokušaj ponovo. Možeš koristiti pomoć.',
@@ -106,6 +124,7 @@ export default function GardenScene({
       group.length > 0 &&
       group.every((item) => ids.includes(item.id))
     ) {
+      if (isAudioAreaActive('garden')) playEffect('workshop')
       setCompletedTopic(quest.topic)
       setQuest(null)
     }
@@ -177,6 +196,8 @@ export default function GardenScene({
             <img
               className="library-world__terrain"
               src={panorama}
+              width="1672"
+              height="941"
               alt="Šest edukativnih kutaka Bašte"
               draggable="false"
             />

@@ -1,4 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useAudioSettings, useNarration } from '../../hooks/useGameAudio.js'
+import {
+  speakNarration,
+  updateAudioSettings,
+  playEffect,
+} from '../../utils/gameAudio.js'
+import { useState } from 'react'
 import { GARDEN_QUESTS } from '../../constants/gardenQuests.js'
 import {
   getGardenEcologyLesson,
@@ -29,33 +35,8 @@ function picture(name) {
   )
 }
 
-function speak(text) {
-  const speech = window.speechSynthesis
-  const voices = speech?.getVoices() ?? []
-  const local = voices.filter((voice) =>
-    /^(sr|hr|bs|cnr)([-_]|$)/i.test(voice.lang),
-  )
-  const voice = local[0]
-  if (!speech || !voice || !window.SpeechSynthesisUtterance) return false
-  speech.cancel()
-  const utterance = new window.SpeechSynthesisUtterance(text)
-  utterance.voice = voice
-  utterance.lang = voice.lang
-  utterance.rate = 0.85
-  speech.speak(utterance)
-  return true
-}
-
 export default function GardenEcologyWorkshop(props) {
-  const [autoSpeak, setAutoSpeak] = useState(true)
-  return (
-    <EcologyAdventure
-      key={props.quest.id}
-      {...props}
-      autoSpeak={autoSpeak}
-      setAutoSpeak={setAutoSpeak}
-    />
-  )
+  return <EcologyAdventure key={props.quest.id} {...props} />
 }
 
 function EcologyAdventure({
@@ -72,9 +53,8 @@ function EcologyAdventure({
   onHelp,
   onReset,
   onBack,
-  autoSpeak,
-  setAutoSpeak,
 }) {
+  const { auto: autoSpeak } = useAudioSettings()
   const lesson = getGardenEcologyLesson(quest)
   const [audioStatus, setAudioStatus] = useState(null)
   const [dragOver, setDragOver] = useState(false)
@@ -95,7 +75,7 @@ function EcologyAdventure({
       : restored
         ? mission.restored
         : solved
-          ? quest.fact
+          ? `Bravo! ${quest.fact}`
           : quest.prompt
   const spokenText = rescueQuestion
     ? `${mission.consequence} ${text}`
@@ -134,6 +114,8 @@ function EcologyAdventure({
           : feedback || 'Izaberi odgovoran postupak ili prevuci karticu.'
 
   function send(action) {
+    if (action.type === 'verify' || action.type === 'repair')
+      playEffect('repair')
     setRescue((state) => ecologyRescueTransition(state, action))
   }
 
@@ -149,6 +131,7 @@ function EcologyAdventure({
       return
     const nextRescue = startEcologyRescue(quest, answer)
     if (nextRescue) {
+      playEffect('wrong')
       setRescueHelp(false)
       setRescue(nextRescue)
       onReset()
@@ -174,25 +157,11 @@ function EcologyAdventure({
   const count = quests.filter((item) => completedIds.includes(item.id)).length
   const chosen = selected !== null && !feedback ? lesson.icons[selected] : null
 
-  useEffect(() => {
-    const speech = window.speechSynthesis
-    if (!speech) return
-    if (!autoSpeak) return () => speech.cancel()
-    let spoken = false
-    function speakWhenReady() {
-      if (!spoken) spoken = speak(spokenText)
-    }
-    speakWhenReady()
-    if (!spoken) speech.addEventListener('voiceschanged', speakWhenReady)
-    return () => {
-      speech.removeEventListener('voiceschanged', speakWhenReady)
-      speech.cancel()
-    }
-  }, [quest.id, spokenText, autoSpeak])
+  useNarration(spokenText, quest.id)
 
   function listen() {
     setAudioStatus(
-      speak(spokenText)
+      speakNarration(spokenText)
         ? null
         : { id: quest.id, text: 'Glas nije dostupan na ovom uređaju.' },
     )
@@ -230,8 +199,7 @@ function EcologyAdventure({
               type="button"
               aria-pressed={autoSpeak}
               onClick={() => {
-                window.speechSynthesis?.cancel()
-                setAutoSpeak((value) => !value)
+                updateAudioSettings({ auto: !autoSpeak })
               }}
             >
               {autoSpeak ? 'Auto ♪' : 'Auto ×'}

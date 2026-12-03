@@ -1,3 +1,5 @@
+import { speakText } from './gameAudio.js'
+
 export function selectEnglishVoice(voices) {
   return (
     voices.find((voice) => /^en[-_]GB$/i.test(voice.lang)) ??
@@ -6,18 +8,10 @@ export function selectEnglishVoice(voices) {
   )
 }
 
-export function speakEnglish(value) {
-  const synthesis = window.speechSynthesis
-  if (!synthesis || !window.SpeechSynthesisUtterance) return false
-  const voice = selectEnglishVoice(synthesis.getVoices())
-  if (!voice) return false
-  const speech = new window.SpeechSynthesisUtterance(
+export function speakEnglish(value, automatic = false) {
+  return speakText(
     value.length === 1 ? value.toUpperCase() : value,
+    'english',
+    automatic,
   )
-  speech.voice = voice
-  speech.lang = voice.lang
-  speech.rate = 0.85
-  synthesis.cancel()
-  synthesis.speak(speech)
-  return true
 }

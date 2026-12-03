@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useAudioSettings, useNarration } from '../../hooks/useGameAudio.js'
+import { speakNarration, updateAudioSettings } from '../../utils/gameAudio.js'
+import { useState } from 'react'
 import { GARDEN_QUESTS } from '../../constants/gardenQuests.js'
 import { getGardenAnimalLesson } from '../../utils/gardenAnimalWorkshop.js'
 import { isPlantAnswer } from '../../utils/plantWorkshop.js'
@@ -53,24 +55,6 @@ const pictures = {
   plastic,
 }
 
-function speakAnimalText(text) {
-  const speech = window.speechSynthesis
-  const voices = speech?.getVoices() ?? []
-  const localVoices = voices.filter((item) =>
-    /^(sr|hr|bs|cnr)([-_]|$)/i.test(item.lang),
-  )
-  const voice =
-    localVoices.find((item) => /lana/i.test(item.name)) ?? localVoices[0]
-  if (!speech || !voice || !window.SpeechSynthesisUtterance) return false
-  speech.cancel()
-  const utterance = new window.SpeechSynthesisUtterance(text)
-  utterance.voice = voice
-  utterance.lang = voice.lang
-  utterance.rate = 0.85
-  speech.speak(utterance)
-  return true
-}
-
 export default function GardenAnimalWorkshop({
   quest,
   completedIds,
@@ -88,10 +72,10 @@ export default function GardenAnimalWorkshop({
 }) {
   const lesson = getGardenAnimalLesson(quest)
   const [audioStatus, setAudioStatus] = useState(null)
-  const [autoSpeak, setAutoSpeak] = useState(true)
+  const { auto: autoSpeak } = useAudioSettings()
   const [dragOver, setDragOver] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const spokenText = solved ? quest.fact : quest.prompt
+  const spokenText = solved ? `Bravo! ${quest.fact}` : quest.prompt
   const count = animals.filter((item) => completedIds.includes(item.id)).length
   const actionMission = quest.position >= 9
   const habitat = actionMission
@@ -110,25 +94,11 @@ export default function GardenAnimalWorkshop({
   const preview = selected !== null && (solved || !feedback)
   const choiceLabel = actionMission ? 'karticu' : 'životinju'
 
-  useEffect(() => {
-    const speech = window.speechSynthesis
-    if (!speech) return
-    if (!autoSpeak) return () => speech.cancel()
-    let spoken = false
-    function speakWhenReady() {
-      if (!spoken) spoken = speakAnimalText(spokenText)
-    }
-    speakWhenReady()
-    if (!spoken) speech.addEventListener('voiceschanged', speakWhenReady)
-    return () => {
-      speech.removeEventListener('voiceschanged', speakWhenReady)
-      speech.cancel()
-    }
-  }, [quest.id, spokenText, autoSpeak])
+  useNarration(spokenText, quest.id)
 
   function listen() {
     setAudioStatus(
-      speakAnimalText(spokenText)
+      speakNarration(spokenText)
         ? null
         : { id: quest.id, message: 'Glas nije dostupan na ovom uređaju.' },
     )
@@ -188,8 +158,7 @@ export default function GardenAnimalWorkshop({
               className="garden-animal-workshop__auto"
               aria-pressed={autoSpeak}
               onClick={() => {
-                window.speechSynthesis?.cancel()
-                setAutoSpeak((value) => !value)
+                updateAudioSettings({ auto: !autoSpeak })
               }}
             >
               {autoSpeak ? 'Auto ♪' : 'Auto ×'}

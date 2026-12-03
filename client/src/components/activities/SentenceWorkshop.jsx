@@ -1,3 +1,4 @@
+import { cancelSpeech } from '../../utils/gameAudio.js'
 import { useEffect, useRef, useState } from 'react'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
@@ -53,11 +54,13 @@ function SentenceLesson({ quest, onComplete, onValidate, pending }) {
       ? 'Listen and learn!'
       : 'Build the sentence!'
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  useEffect(() => () => cancelSpeech(), [])
 
-  function pronounce(text) {
+  function pronounce(text, automatic = false) {
     setAudioMessage(
-      speakEnglish(text) ? '' : 'Engleski glas nije dostupan. Pročitaj tekst.',
+      speakEnglish(text, automatic)
+        ? ''
+        : 'Engleski glas nije dostupan. Pročitaj tekst.',
     )
   }
 
@@ -130,7 +133,7 @@ function SentenceLesson({ quest, onComplete, onValidate, pending }) {
         setCompleted(true)
         setHint(null)
         setFeedback('Well done! Rečenica je u našoj zbirci.')
-        pronounce(lesson.target)
+        pronounce(`Well done! ${lesson.target}`, true)
       }
     } finally {
       submitting.current = false

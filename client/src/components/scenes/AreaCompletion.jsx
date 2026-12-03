@@ -1,3 +1,4 @@
+import { useNarration } from '../../hooks/useGameAudio.js'
 import GamePanel from '../ui/GamePanel'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
@@ -11,6 +12,10 @@ export default function AreaCompletion({
   onContinue,
   returnLabel,
 }) {
+  useNarration(
+    'Bravo, mali istraživaču! Uspješno si završio sve zadatke u ovoj radionici. Čestitamo!',
+    name,
+  )
   return (
     <GamePanel title="Čestitamo!">
       <div className="market-scene__completed">

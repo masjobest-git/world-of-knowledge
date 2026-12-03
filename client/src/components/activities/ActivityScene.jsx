@@ -1,4 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useNarration } from '../../hooks/useGameAudio.js'
+import {
+  speakNarration,
+  marketExplanation,
+  marketNarration,
+} from '../../utils/gameAudio.js'
 
 import ActivityRenderer from './ActivityRenderer'
 import { getArithmeticEquation } from '../../utils/arithmetic.js'
@@ -40,6 +46,7 @@ export default function ActivityScene({
   pending,
 }) {
   const [audioMessage, setAudioMessage] = useState('')
+  const [answered, setAnswered] = useState(false)
   const name = npcName.toLowerCase()
   const assetName = name === 'boris' ? 'bodin' : name
   const character =
@@ -50,29 +57,27 @@ export default function ActivityScene({
       assetName,
     ) || Boolean(npcImage)
   const arithmetic = getArithmeticEquation(quest.activity)
-
-  useEffect(() => () => window.speechSynthesis?.cancel(), [quest.id])
+  const spokenText = answered
+    ? marketExplanation(quest.activity)
+    : marketNarration(quest.activity)
+  useNarration(spokenText, quest.id)
 
   function repeatInstruction() {
-    const synthesis = window.speechSynthesis
-    if (!synthesis || !window.SpeechSynthesisUtterance) {
-      setAudioMessage('Zvučna uputstva nijesu dostupna.')
-      return
-    }
-    const voice = synthesis
-      .getVoices()
-      .find((item) => /^(sr|hr|bs|cnr)([-_]|$)/i.test(item.lang))
-    if (!voice) {
-      setAudioMessage('Odgovarajući glas nije dostupan na ovom uređaju.')
-      return
-    }
-    setAudioMessage('')
-    synthesis.cancel()
-    const speech = new SpeechSynthesisUtterance(quest.dialogue)
-    speech.voice = voice
-    speech.lang = voice.lang
-    speech.rate = 0.9
-    synthesis.speak(speech)
+    setAudioMessage(
+      speakNarration(
+        answered
+          ? marketExplanation(quest.activity)
+          : marketNarration(quest.activity),
+      )
+        ? ''
+        : 'Lokalni glas nije dostupan. Provjeri podešavanja zvuka.',
+    )
+  }
+
+  async function validate(answer, localCorrect) {
+    const correct = await onValidate(answer, localCorrect)
+    if (correct) setAnswered(true)
+    return correct
   }
 
   return (
@@ -121,7 +126,7 @@ export default function ActivityScene({
             <button
               type="button"
               className="activity-scene__speaker"
-              aria-label="Ponovi uputstvo"
+              aria-label={answered ? 'Poslušaj objašnjenje' : 'Ponovi uputstvo'}
               onClick={repeatInstruction}
             >
               <SpeakerIcon />
@@ -140,7 +145,7 @@ export default function ActivityScene({
             activity={quest.activity}
             equation={arithmetic}
             onComplete={onComplete}
-            onValidate={onValidate}
+            onValidate={validate}
             pending={pending}
           />
         </div>

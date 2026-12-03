@@ -1,5 +1,9 @@
 import AvatarProvider from '../avatars/AvatarProvider'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import AudioControls from '../audio/AudioControls.jsx'
+import { AudioAreaContext } from '../../context/AudioAreaContext.js'
+import { useAmbient } from '../../hooks/useGameAudio.js'
+import { playEffect, setAudioArea } from '../../utils/gameAudio.js'
 
 import GameLayout from '../layout/GameLayout'
 import GameNavigation from '../layout/GameNavigation'
@@ -56,6 +60,7 @@ function GameDashboardContent({
   onRegister,
   loggingOut,
   error,
+  prepared,
 }) {
   const { companionImage: lynx, companionLabel } = useAvatarSelection()
 
@@ -67,20 +72,22 @@ function GameDashboardContent({
   const [entryError, setEntryError] = useState('')
   const [preparation] = useState(createScenePreparation)
   const entryRequest = useRef(null)
-  const [rewards, setRewards] = useState(() =>
-    isGuest ? getGuestRewards(0) : null,
-  )
-  const [rewardStatus, setRewardStatus] = useState(
-    isGuest ? 'ready' : 'loading',
-  )
+  const [rewards, setRewards] = useState(prepared.rewards)
+  const [rewardStatus, setRewardStatus] = useState('ready')
   const [rewardRevision, setRewardRevision] = useState(0)
   const [upgrading, setUpgrading] = useState(false)
   const [upgradeError, setUpgradeError] = useState('')
   const upgradePending = useRef(false)
   const playerId = user?.id
+  useLayoutEffect(() => {
+    setAudioArea(activeScene)
+    if (ENTRY_AREAS.includes(activeScene)) playEffect('entry')
+    return () => setAudioArea('')
+  }, [activeScene])
+  useAmbient(activeScene === 'city')
 
   useEffect(() => {
-    if (isGuest || !playerId) return
+    if (isGuest || !playerId || rewardRevision === 0) return
     let active = true
 
     getPlayerRewards()
@@ -166,12 +173,14 @@ function GameDashboardContent({
       setRewards((previous) =>
         upgradeGuestBuilding(previous, buildingId, targetLevel),
       )
+      playEffect('upgrade')
       return
     }
     upgradePending.current = true
     setUpgrading(true)
     try {
       setRewards(await upgradeBuilding(buildingId, targetLevel))
+      playEffect('upgrade')
     } catch {
       setUpgradeError('Nadogradnja nije potvrđena. Provjeravamo stanje grada.')
       refreshRewards()
@@ -301,42 +310,48 @@ function GameDashboardContent({
 
           {Object.hasOwn(areaProgress, 'market') && (
             <div hidden={activeScene !== 'market'}>
-              <MarketScene
-                initialProgress={areaProgress.market}
-                onBack={() => {
-                  returnToCity()
-                  setSelectedBuilding('market')
-                }}
-                onProgressChange={handleProgressChange}
-              />
+              <AudioAreaContext.Provider value={activeScene === 'market'}>
+                <MarketScene
+                  initialProgress={areaProgress.market}
+                  onBack={() => {
+                    returnToCity()
+                    setSelectedBuilding('market')
+                  }}
+                  onProgressChange={handleProgressChange}
+                />
+              </AudioAreaContext.Provider>
             </div>
           )}
 
           {Object.hasOwn(areaProgress, 'library') && (
             <div hidden={activeScene !== 'library'}>
-              <MarketScene
-                area="library"
-                initialProgress={areaProgress.library}
-                onBack={() => {
-                  returnToCity()
-                  setSelectedBuilding('library')
-                }}
-                onProgressChange={handleProgressChange}
-              />
+              <AudioAreaContext.Provider value={activeScene === 'library'}>
+                <MarketScene
+                  area="library"
+                  initialProgress={areaProgress.library}
+                  onBack={() => {
+                    returnToCity()
+                    setSelectedBuilding('library')
+                  }}
+                  onProgressChange={handleProgressChange}
+                />
+              </AudioAreaContext.Provider>
             </div>
           )}
 
           {Object.hasOwn(areaProgress, 'garden') && (
             <div hidden={activeScene !== 'garden'}>
-              <GardenScene
-                isGuest={isGuest}
-                initialProgress={areaProgress.garden}
-                onBack={() => {
-                  returnToCity()
-                  setSelectedBuilding('garden')
-                }}
-                onProgressChange={handleProgressChange}
-              />
+              <AudioAreaContext.Provider value={activeScene === 'garden'}>
+                <GardenScene
+                  isGuest={isGuest}
+                  initialProgress={areaProgress.garden}
+                  onBack={() => {
+                    returnToCity()
+                    setSelectedBuilding('garden')
+                  }}
+                  onProgressChange={handleProgressChange}
+                />
+              </AudioAreaContext.Provider>
             </div>
           )}
 
@@ -419,6 +434,8 @@ function GameDashboardContent({
         )}
       </div>
 
+      <AudioControls />
+
       <footer className="dashboard-footer">
         Svako novo znanje gradi tvoj svijet.
       </footer>
@@ -431,7 +448,11 @@ export default function GameDashboard(props) {
     ? 'guest'
     : `user-${props.user?.id ?? props.user?.username ?? 'unknown'}`
   return (
-    <AvatarProvider key={accountKey} isGuest={props.isGuest}>
+    <AvatarProvider
+      key={accountKey}
+      isGuest={props.isGuest}
+      initialSelection={props.prepared.selection}
+    >
       <GameDashboardContent {...props} />
     </AvatarProvider>
   )

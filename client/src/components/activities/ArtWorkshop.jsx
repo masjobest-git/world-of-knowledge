@@ -1,3 +1,4 @@
+import { cancelSpeech } from '../../utils/gameAudio.js'
 import { useEffect, useId, useRef, useState } from 'react'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
@@ -89,11 +90,13 @@ export default function ArtWorkshop({
   const painted = phase === 'discover' ? target : lesson.options[applied]
   const hint = getArtHint(activity, applied)
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  useEffect(() => () => cancelSpeech(), [])
 
-  function pronounce(value) {
+  function pronounce(value, automatic = false) {
     setAudioMessage(
-      speakEnglish(value) ? '' : 'Engleski glas nije dostupan na ovom uređaju.',
+      speakEnglish(value, automatic)
+        ? ''
+        : 'Engleski glas nije dostupan na ovom uređaju.',
     )
   }
 
@@ -152,7 +155,7 @@ export default function ArtWorkshop({
         setCompleted(true)
         setGuided(false)
         setFeedback('Bravo! Novi rad je u galeriji!')
-        pronounce(lesson.word)
+        pronounce(`Well done! ${lesson.word}.`, true)
       }
     } finally {
       submitting.current = false

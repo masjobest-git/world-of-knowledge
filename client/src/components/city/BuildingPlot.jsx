@@ -23,6 +23,8 @@ export default function BuildingPlot({ building, level, selected, onSelect }) {
       <img
         className="building-plot__image"
         src={currentLevel.image}
+        width={currentLevel.width}
+        height={currentLevel.height}
         alt=""
         draggable="false"
       />

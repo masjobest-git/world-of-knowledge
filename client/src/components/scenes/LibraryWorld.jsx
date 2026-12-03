@@ -10,6 +10,8 @@ export default function LibraryWorld({ world, completedIds, onSelectStall }) {
         <img
           className="library-world__terrain"
           src={world.panorama}
+          width="1672"
+          height="941"
           alt={world.mapAlt}
           draggable="false"
         />

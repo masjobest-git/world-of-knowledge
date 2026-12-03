@@ -1,3 +1,4 @@
+import { cancelSpeech } from '../../utils/gameAudio.js'
 import { useEffect, useRef, useState } from 'react'
 import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
@@ -42,11 +43,13 @@ export default function NumberWorkshop({
   const locked = pending || completed
   const canCount = phase === 'count' && !locked
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+  useEffect(() => () => cancelSpeech(), [])
 
-  function pronounce(value) {
+  function pronounce(value, automatic = false) {
     setAudioMessage(
-      speakEnglish(value) ? '' : 'Engleski glas nije dostupan na ovom uređaju.',
+      speakEnglish(value, automatic)
+        ? ''
+        : 'Engleski glas nije dostupan na ovom uređaju.',
     )
   }
 
@@ -108,7 +111,7 @@ export default function NumberWorkshop({
         setCompleted(true)
         setGuided(false)
         setFeedback('Bravo! Naučio si novi broj!')
-        pronounce(lesson.word)
+        pronounce(`Well done! ${lesson.word}.`, true)
       }
     } finally {
       submitting.current = false
