@@ -266,3 +266,29 @@ class DailyChallenge(models.Model):
                 name="valid_daily_challenge_bonus",
             ),
         ]
+
+
+class GuardianLink(models.Model):
+    guardian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="guardian_links")
+    child = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="child_guardian_links")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["guardian", "child"], name="unique_guardian_child"),
+            models.CheckConstraint(condition=~models.Q(guardian=models.F("child")), name="guardian_not_own_child"),
+        ]
+
+
+class LearningDay(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="learning_days")
+    day = models.DateField()
+    area = models.SlugField(max_length=40)
+    correct = models.PositiveIntegerField(default=0)
+    incorrect = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "day", "area"], name="unique_user_learning_day_area"),
+            models.CheckConstraint(condition=models.Q(area__in=["market", "library", "garden"]), name="valid_learning_day_area"),
+        ]

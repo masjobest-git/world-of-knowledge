@@ -108,3 +108,5 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
 CSRF_FAILURE_VIEW = "game.api_security.csrf_rejected"
+
+PARENT_DASHBOARD_ENABLED = os.environ.get("PARENT_DASHBOARD_ENABLED", "false").lower() == "true"

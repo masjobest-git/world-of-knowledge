@@ -17,6 +17,7 @@ from .activity_rules import (
 )
 from .models import ActivityCompletion
 from .daily_challenges import record_daily_success
+from .parent_reports import record_learning_answer
 
 
 def completed_activity_ids(user, area):
@@ -82,6 +83,7 @@ def complete_activity(request, quest_id, area="market"):
             return JsonResponse({"error": "Activity is locked."}, status=409)
 
         correct = is_correct_answer(activity, answer)
+        record_learning_answer(user, area, correct)
         created = False
         if correct:
             _, created = ActivityCompletion.objects.get_or_create(
