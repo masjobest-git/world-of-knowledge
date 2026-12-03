@@ -1,5 +1,3 @@
-import json
-
 from django.contrib.auth import get_user_model
 from django.core.exceptions import RequestDataTooBig
 from django.db import transaction
@@ -7,6 +5,7 @@ from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from .api_security import decode_json
 from .building_rules import BUILDING_IDS, UPGRADE_RULES, upgrade_status
 from .models import BuildingUpgrade
 from .reward_views import user_reward_summary
@@ -25,7 +24,7 @@ def upgrade_building(request, building):
         body = request.body
         if len(body) > 1024:
             return JsonResponse({"error": "Request too large."}, status=413)
-        data = json.loads(body)
+        data = decode_json(body)
     except RequestDataTooBig:
         return JsonResponse({"error": "Request too large."}, status=413)
     except (ValueError, RecursionError):

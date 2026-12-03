@@ -1,11 +1,10 @@
-import json
-
 from django.core.exceptions import RequestDataTooBig
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
+from .api_security import decode_json
 from .avatar_models import AvatarSelection
 
 
@@ -31,7 +30,7 @@ def avatar_selection(request):
         body = request.body
         if len(body) > 1024:
             return JsonResponse({"error": "Request too large."}, status=413)
-        data = json.loads(body)
+        data = decode_json(body)
     except RequestDataTooBig:
         return JsonResponse({"error": "Request too large."}, status=413)
     except (ValueError, RecursionError):

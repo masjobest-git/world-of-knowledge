@@ -1,4 +1,3 @@
-import json
 import re
 
 from django.contrib.auth import get_user_model
@@ -8,6 +7,7 @@ from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from .api_security import decode_json
 from .activity_rules import (
     ACTIVITY_CATALOGS,
     LIBRARY_ENTRIES,
@@ -53,7 +53,7 @@ def complete_activity(request, quest_id, area="market"):
         body = request.body
         if len(body) > 1024:
             return JsonResponse({"error": "Request too large."}, status=413)
-        data = json.loads(body)
+        data = decode_json(body)
     except RequestDataTooBig:
         return JsonResponse({"error": "Request too large."}, status=413)
     except (ValueError, RecursionError):

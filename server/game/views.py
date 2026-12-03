@@ -1,6 +1,3 @@
-
-import json
-
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import RequestDataTooBig, ValidationError
@@ -12,6 +9,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Count, Prefetch
 
+from .api_security import decode_json
 from .models import Answer, Location, Mission, PlayerProfile, Question
 from .auth_limits import limit_login_identity, limit_network
 from .validators import MAX_PASSWORD_LENGTH, validate_registration
@@ -25,7 +23,7 @@ def read_auth_json(request, fields):
         body = request.body
         if len(body) > 65536:
             return None, JsonResponse({"error": "Request too large."}, status=413)
-        data = json.loads(body)
+        data = decode_json(body)
         if not isinstance(data, dict) or set(data) - fields:
             return None, JsonResponse({"error": "Invalid authentication data."}, status=400)
         for value in data.values():
