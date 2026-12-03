@@ -89,8 +89,7 @@ export default function GardenScene({
         : await submitGardenAnswer(quest.id, answer)
       const nextIds = readGardenProgress(result.completedIds)
       setIds(nextIds)
-      if (nextIds.length !== ids.length)
-        onProgressChange(nextIds.length, 'garden')
+      if (result.correct) onProgressChange(nextIds.length, 'garden')
       if (isAudioAreaActive('garden')) {
         playEffect(
           result.correct

@@ -33,6 +33,7 @@ export default function GameNavigation({
   activePage = 'home',
   onNavigate,
   availablePages = ['home'],
+  dailyChallenges = false,
 }) {
   return (
     <nav className="game-navigation" aria-label="Glavna navigacija">
@@ -49,7 +50,11 @@ export default function GameNavigation({
         >
           <GameIcon name={item.icon} />
 
-          <span>{item.label}</span>
+          <span>
+            {dailyChallenges && item.id === 'missions'
+              ? 'Dnevni izazovi'
+              : item.label}
+          </span>
         </button>
       ))}
     </nav>

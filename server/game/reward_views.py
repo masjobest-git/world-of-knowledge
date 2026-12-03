@@ -15,7 +15,10 @@ def user_reward_summary(user):
     ).values_list("area", "quest_id")
     upgrades = BuildingUpgrade.objects.filter(user=user).values_list("building", "level", "cost")
     summary = reward_summary(completions, upgrades)
-    summary["coins"] += DailyChallenge.objects.filter(user=user).aggregate(total=Sum("bonus_coins"))["total"] or 0
+    bonus = DailyChallenge.objects.filter(user=user).aggregate(total=Sum("bonus_coins"))["total"] or 0
+    if bonus:
+        summary["dailyBonusCoins"] = bonus
+        summary["coins"] += bonus
     return summary
 
 

@@ -30,7 +30,13 @@ export function getGuestRewards(areaCount, previous = null, area = 'market') {
   return {
     completedCount,
     stars: completedCount * starsPerActivity,
-    coins: completedCount * coinsPerActivity - (previous?.coinsSpent ?? 0),
+    coins:
+      completedCount * coinsPerActivity +
+      (previous?.dailyBonusCoins ?? 0) -
+      (previous?.coinsSpent ?? 0),
+    ...(previous?.dailyBonusCoins
+      ? { dailyBonusCoins: previous.dailyBonusCoins }
+      : {}),
     coinsSpent: previous?.coinsSpent ?? 0,
     buildingLevels:
       previous?.buildingLevels ??
@@ -49,8 +55,13 @@ export function readRewardSummary(data) {
     !data ||
     keys.some((key) => !Number.isSafeInteger(data[key]) || data[key] < 0) ||
     data.level < 1 ||
+    (data.dailyBonusCoins !== undefined &&
+      (!Number.isSafeInteger(data.dailyBonusCoins) ||
+        data.dailyBonusCoins < 0 ||
+        data.dailyBonusCoins % 15 !== 0)) ||
     data.coins + data.coinsSpent !==
-      data.completedCount * REWARD_POLICY.coinsPerActivity ||
+      data.completedCount * REWARD_POLICY.coinsPerActivity +
+        (data.dailyBonusCoins ?? 0) ||
     !data.buildingLevels ||
     !data.areaCounts ||
     BUILDING_POLICY.buildings.some(

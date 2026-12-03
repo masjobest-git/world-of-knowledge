@@ -1,3 +1,4 @@
+import { readDailyStatus, DAILY_BONUS } from '../utils/dailyChallenges.js'
 import { isSpellingAnswer } from '../utils/spelling.js'
 import { BUILDING_POLICY, getUpgradeRule } from '../utils/buildingUpgrades.js'
 import { readRewardSummary } from '../utils/rewards.js'
@@ -180,4 +181,19 @@ export function getAvatarSelection() {
 
 export function saveAvatarSelection(selection) {
   return post('/player/avatar-selection/', selection)
+}
+
+export async function getDailyChallenges() {
+  return readDailyStatus(await request('/player/daily-challenges/'))
+}
+
+export async function claimDailyBonus(date) {
+  const data = await post('/player/daily-challenges/claim/', { date })
+  if (!data || ![0, DAILY_BONUS].includes(data.awardedCoins))
+    throw new Error('Invalid daily reward.')
+  return {
+    awardedCoins: data.awardedCoins,
+    daily: readDailyStatus(data.daily),
+    rewards: readRewardSummary(data.rewards),
+  }
 }

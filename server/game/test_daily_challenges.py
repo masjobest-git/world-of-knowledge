@@ -71,6 +71,8 @@ class DailyChallengeTests(TestCase):
         self.assertEqual(first.status_code, 200)
         self.assertEqual(first.json()["awardedCoins"], 15)
         self.assertEqual(first.json()["rewards"]["coins"], 30)
+        self.assertEqual(first.json()["rewards"]["dailyBonusCoins"], 15)
+        self.assertEqual(self.client.get(reverse("player_rewards")).json()["dailyBonusCoins"], 15)
         self.assertEqual(self.claim().json()["awardedCoins"], 0)
         self.finish()
         self.assertEqual(self.coins(), 30)

@@ -1,6 +1,11 @@
 import AvatarProvider from '../avatars/AvatarProvider'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AudioControls from '../audio/AudioControls.jsx'
+import DailyChallenges from '../daily/DailyChallenges.jsx'
+import {
+  recordGuestDaily,
+  withGuestDaily,
+} from '../../utils/dailyChallenges.js'
 import { AudioAreaContext } from '../../context/AudioAreaContext.js'
 import { useAmbient } from '../../hooks/useGameAudio.js'
 import { playEffect, setAudioArea } from '../../utils/gameAudio.js'
@@ -64,6 +69,7 @@ function GameDashboardContent({
 }) {
   const { companionImage: lynx, companionLabel } = useAvatarSelection()
 
+  const [dailyOpen, setDailyOpen] = useState(false)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [isMoving, setIsMoving] = useState(false)
   const [activeScene, setActiveScene] = useState('city')
@@ -115,6 +121,9 @@ function GameDashboardContent({
   function handleProgressChange(completedCount, area) {
     if (isGuest) {
       setRewards((previous) => getGuestRewards(completedCount, previous, area))
+      withGuestDaily(() => recordGuestDaily(window.localStorage, area)).catch(
+        () => {},
+      )
     } else {
       refreshRewards()
     }
@@ -190,8 +199,44 @@ function GameDashboardContent({
     }
   }
 
+  function handleDailyReward(result) {
+    if (isGuest) {
+      if (result?.awardedCoins)
+        setRewards((previous) => ({
+          ...previous,
+          coins: previous.coins + result.awardedCoins,
+          dailyBonusCoins:
+            (previous.dailyBonusCoins ?? 0) + result.awardedCoins,
+        }))
+    } else {
+      refreshRewards()
+    }
+  }
+
+  function visitDailyArea(area) {
+    setDailyOpen(false)
+    if (
+      activeScene !== 'city' ||
+      isMoving ||
+      upgradePending.current ||
+      entryRequest.current ||
+      !ENTRY_AREAS.includes(area)
+    )
+      return
+    cityMapRef.current?.moveToBuilding(area)
+  }
+
   function handleNavigate(page) {
     if (upgradePending.current) return
+    if (
+      page === 'missions' &&
+      activeScene === 'city' &&
+      !isMoving &&
+      !entryRequest.current
+    ) {
+      setDailyOpen(true)
+      return
+    }
     if (page === 'home') {
       cancelEntry()
       onHome()
@@ -264,9 +309,19 @@ function GameDashboardContent({
       <GameNavigation
         activePage={activeScene === 'achievements' ? 'achievements' : 'world'}
         availablePages={
-          isMoving ? ['home', 'world'] : ['home', 'world', 'achievements']
+          isMoving
+            ? ['home', 'world']
+            : [
+                'home',
+                'world',
+                'achievements',
+                ...(activeScene === 'city' && !entering && !upgrading
+                  ? ['missions']
+                  : []),
+              ]
         }
         onNavigate={handleNavigate}
+        dailyChallenges
       />
 
       <PlayerBar
@@ -434,6 +489,14 @@ function GameDashboardContent({
         )}
       </div>
 
+      {dailyOpen && (
+        <DailyChallenges
+          isGuest={isGuest}
+          onClose={() => setDailyOpen(false)}
+          onVisit={visitDailyArea}
+          onReward={handleDailyReward}
+        />
+      )}
       <AudioControls />
 
       <footer className="dashboard-footer">
