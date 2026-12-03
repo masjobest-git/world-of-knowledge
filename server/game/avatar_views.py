@@ -1,3 +1,5 @@
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.core.exceptions import RequestDataTooBig
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
@@ -37,5 +39,9 @@ def avatar_selection(request):
         return JsonResponse({"error": "Invalid JSON."}, status=400)
     if not isinstance(data, dict) or set(data) != {"avatar", "companion"} or data["avatar"] not in ("girl", "boy") or data["companion"] not in ("lynx", "cat"):
         return JsonResponse({"error": "Invalid selection."}, status=400)
-    selection, _ = AvatarSelection.objects.update_or_create(user=request.user, defaults=data)
-    return JsonResponse({"selection": serialize_selection(selection)})
+    with transaction.atomic():
+        user = get_user_model().objects.select_for_update().filter(pk=request.user.pk, is_active=True).first()
+        if user is None:
+            return JsonResponse({"error": "Authentication required."}, status=401)
+        selection, _ = AvatarSelection.objects.update_or_create(user=user, defaults=data)
+        return JsonResponse({"selection": serialize_selection(selection)})

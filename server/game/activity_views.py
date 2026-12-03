@@ -73,7 +73,9 @@ def complete_activity(request, quest_id, area="market"):
             return JsonResponse({"error": "Invalid answer."}, status=400)
 
     with transaction.atomic():
-        user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        user = get_user_model().objects.select_for_update().filter(pk=request.user.pk, is_active=True).first()
+        if user is None:
+            return JsonResponse({"error": "Authentication required."}, status=401)
         completed_ids = completed_activity_ids(user, area)
         if not can_attempt(quest_id, completed_ids, activities):
             return JsonResponse({"error": "Activity is locked."}, status=409)

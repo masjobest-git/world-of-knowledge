@@ -35,7 +35,9 @@ def upgrade_building(request, building):
     if type(level) is not int or level not in UPGRADE_RULES:
         return JsonResponse({"error": "Invalid target level."}, status=400)
     with transaction.atomic():
-        user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        user = get_user_model().objects.select_for_update().filter(pk=request.user.pk, is_active=True).first()
+        if user is None:
+            return JsonResponse({"error": "Authentication required."}, status=401)
         summary = user_reward_summary(user)
         status = upgrade_status(summary, building, level)
         if status == "already_upgraded":

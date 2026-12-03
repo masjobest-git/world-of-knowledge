@@ -22,5 +22,7 @@ def player_rewards(request):
     if not request.user.is_authenticated:
         return JsonResponse({"error": "Authentication required."}, status=401)
     with transaction.atomic():
-        user = get_user_model().objects.select_for_update().get(pk=request.user.pk)
+        user = get_user_model().objects.select_for_update().filter(pk=request.user.pk, is_active=True).first()
+        if user is None:
+            return JsonResponse({"error": "Authentication required."}, status=401)
         return JsonResponse(user_reward_summary(user))

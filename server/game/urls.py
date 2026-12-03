@@ -1,6 +1,9 @@
 
 from django.urls import path
 from . import activity_views, building_views, reward_views, views
+from .account_deletion import delete_player_account
+from .avatar_views import avatar_selection
+from .privacy_views import export_player_data
 
 urlpatterns = [
     path("garden/progress/", activity_views.activity_progress, {"area": "garden"}, name="garden_progress"),
@@ -26,17 +29,7 @@ urlpatterns = [
     path("locations/", views.get_locations, name="get_locations"),
     path("locations/<int:location_id>/missions/", views.get_missions, name="get_missions"),
     path("missions/<int:mission_id>/questions/", views.get_questions, name="get_questions"),
+    path("player/avatar-selection/", avatar_selection, name="avatar_selection"),
+    path("player/data-export/", export_player_data, name="export_player_data"),
+    path("player/account-deletion/", delete_player_account, name="delete_player_account"),
 ]
-
-from .avatar_views import avatar_selection
-from django.urls import path as avatar_path
-
-urlpatterns += [avatar_path("player/avatar-selection/", avatar_selection, name="avatar_selection")]
-
-from .privacy_views import export_player_data
-
-urlpatterns += [path("player/data-export/", export_player_data, name="export_player_data")]
-
-from .account_deletion import delete_player_account
-
-urlpatterns += [path("player/account-deletion/", delete_player_account, name="delete_player_account")]
