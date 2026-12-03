@@ -1,3 +1,8 @@
+import {
+  isChildId,
+  readParentChildren,
+  readParentReport,
+} from '../utils/parentDashboard.js'
 import { readDailyStatus, DAILY_BONUS } from '../utils/dailyChallenges.js'
 import { isSpellingAnswer } from '../utils/spelling.js'
 import { BUILDING_POLICY, getUpgradeRule } from '../utils/buildingUpgrades.js'
@@ -196,4 +201,21 @@ export async function claimDailyBonus(date) {
     daily: readDailyStatus(data.daily),
     rewards: readRewardSummary(data.rewards),
   }
+}
+
+export async function getParentChildren(signal) {
+  return readParentChildren(
+    await request('/parent/children/', { signal, cache: 'no-store' }),
+  )
+}
+
+export async function getParentProgress(childId, signal) {
+  if (!isChildId(childId)) throw new Error('Invalid child identifier.')
+  return readParentReport(
+    await request(`/parent/children/${childId}/progress/`, {
+      signal,
+      cache: 'no-store',
+    }),
+    childId,
+  )
 }

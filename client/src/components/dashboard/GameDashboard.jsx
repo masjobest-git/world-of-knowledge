@@ -2,6 +2,7 @@ import AvatarProvider from '../avatars/AvatarProvider'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AudioControls from '../audio/AudioControls.jsx'
 import DailyChallenges from '../daily/DailyChallenges.jsx'
+import ParentDashboard from '../parent/ParentDashboard.jsx'
 import {
   recordGuestDaily,
   withGuestDaily,
@@ -70,6 +71,7 @@ function GameDashboardContent({
   const { companionImage: lynx, companionLabel } = useAvatarSelection()
 
   const [dailyOpen, setDailyOpen] = useState(false)
+  const [parentOpen, setParentOpen] = useState(false)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [isMoving, setIsMoving] = useState(false)
   const [activeScene, setActiveScene] = useState('city')
@@ -229,6 +231,17 @@ function GameDashboardContent({
   function handleNavigate(page) {
     if (upgradePending.current) return
     if (
+      page === 'progress' &&
+      !isGuest &&
+      playerId &&
+      activeScene === 'city' &&
+      !isMoving &&
+      !entryRequest.current
+    ) {
+      setParentOpen(true)
+      return
+    }
+    if (
       page === 'missions' &&
       activeScene === 'city' &&
       !isMoving &&
@@ -316,7 +329,7 @@ function GameDashboardContent({
                 'world',
                 'achievements',
                 ...(activeScene === 'city' && !entering && !upgrading
-                  ? ['missions']
+                  ? ['missions', ...(!isGuest && playerId ? ['progress'] : [])]
                   : []),
               ]
         }
@@ -496,6 +509,9 @@ function GameDashboardContent({
           onVisit={visitDailyArea}
           onReward={handleDailyReward}
         />
+      )}
+      {parentOpen && !isGuest && playerId && (
+        <ParentDashboard onClose={() => setParentOpen(false)} />
       )}
       <AudioControls />
 

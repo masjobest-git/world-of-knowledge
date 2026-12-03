@@ -1,0 +1,344 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { BUILDINGS } from '../../constants/buildings.js'
+import { getParentChildren, getParentProgress } from '../../services/api.js'
+import {
+  formatParentDate,
+  learningSuggestion,
+} from '../../utils/parentDashboard.js'
+import GameButton from '../ui/GameButton'
+import './ParentDashboard.css'
+
+function Metric({ label, value, detail }) {
+  return (
+    <div className="parent-report__metric">
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {detail && <small>{detail}</small>}
+    </div>
+  )
+}
+
+function WeeklyActivity({ week }) {
+  const max = Math.max(1, ...week.map((day) => day.newCompletions))
+  return (
+    <section className="parent-report__section">
+      <h3>Aktivnost posljednjih 7 dana</h3>
+      <p className="parent-report__muted">Prvi put završeni zadaci po danima</p>
+      <svg
+        className="parent-report__chart"
+        viewBox="0 0 350 130"
+        role="img"
+        aria-label={week
+          .map((day) => `${formatParentDate(day.date)}: ${day.newCompletions}`)
+          .join(', ')}
+      >
+        <path d="M4 106 H346" className="parent-report__axis" />
+        {week.map((day, index) => {
+          const height = (78 * day.newCompletions) / max
+          const x = 25 + index * 50
+          return (
+            <g key={day.date}>
+              <rect
+                x={x - 15}
+                y={106 - height}
+                width="30"
+                height={height}
+                rx="5"
+                className="parent-report__bar"
+              />
+              <text x={x} y={96 - height} textAnchor="middle">
+                {day.newCompletions}
+              </text>
+              <text x={x} y="122" textAnchor="middle">
+                {formatParentDate(day.date).slice(0, 6)}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      <details className="parent-report__details">
+        <summary>Detalji po danima</summary>
+        <div className="parent-report__table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Novi zadaci</th>
+                <th>Tačni</th>
+                <th>Pogrešni</th>
+                <th>Izazovi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {week.map((day) => (
+                <tr key={day.date}>
+                  <th scope="row">{formatParentDate(day.date)}</th>
+                  <td>{day.newCompletions}</td>
+                  <td>{day.correct}</td>
+                  <td>{day.incorrect}</td>
+                  <td>{day.dailyChallengeAreas}/3</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  )
+}
+
+function LearningReport({ report }) {
+  const accuracy =
+    report.answers.accuracy === null
+      ? '—'
+      : `${report.answers.accuracy.toLocaleString('sr-Latn-ME')}%`
+  return (
+    <div className="parent-report__body">
+      <div className="parent-report__intro">
+        <h3>Napredak: {report.child.username}</h3>
+        <p>Stanje na dan {formatParentDate(report.date)}</p>
+      </div>
+      <div className="parent-report__metrics">
+        <Metric
+          label="Završeni zadaci"
+          value={`${report.completed} / ${report.total}`}
+        />
+        <Metric
+          label="Završene radionice"
+          value={`${report.workshopsCompleted} / ${report.workshopsTotal}`}
+        />
+        <Metric
+          label="Evidentirana uspješnost"
+          value={accuracy}
+          detail={`${report.answers.total} provjerenih odgovora`}
+        />
+        <Metric label="Dani učenja" value={report.learningDays} />
+      </div>
+      <section className="parent-report__section">
+        <h3>Napredak po oblastima</h3>
+        {BUILDINGS.map((building) => {
+          const area = report.areas[building.id]
+          return (
+            <div className="parent-report__area" key={building.id}>
+              <img
+                src={building.levels[1].image}
+                alt=""
+                width="64"
+                height="56"
+              />
+              <div>
+                <div className="parent-report__area-title">
+                  <strong>{building.subject}</strong>
+                  <span>
+                    {area.completed}/{area.total}
+                  </span>
+                </div>
+                <progress
+                  max={area.total}
+                  value={area.completed}
+                  aria-label={`Završeni zadaci: ${building.subject}`}
+                />
+                <small>
+                  {area.workshopsCompleted}/{area.workshopsTotal} radionica ·{' '}
+                  {area.answers.correct} tačnih / {area.answers.incorrect}{' '}
+                  pogrešnih
+                </small>
+              </div>
+            </div>
+          )
+        })}
+      </section>
+      <WeeklyActivity week={report.week} />
+      <section className="parent-report__section">
+        <h3>Odgovori i obuhvat statistike</h3>
+        <div className="parent-report__metrics">
+          <Metric label="Tačni odgovori" value={report.answers.correct} />
+          <Metric label="Pogrešni odgovori" value={report.answers.incorrect} />
+        </div>
+        <p className="parent-report__muted">
+          {report.answers.firstRecordedDay
+            ? `Evidencija od ${formatParentDate(report.answers.firstRecordedDay)} `
+            : 'Još nema evidentiranih odgovora. '}
+          Prikazani su samo odgovori koje je server provjerio nakon povezivanja
+          naloga, uključujući ponavljanja. Pokušaji obrađeni samo u radionici
+          nijesu obuhvaćeni.
+        </p>
+      </section>
+      <section className="parent-report__section">
+        <h3>Dnevni izazovi i nagrade</h3>
+        <div className="parent-report__metrics">
+          <Metric
+            label="Dani sa sva 3 izazova"
+            value={report.dailyChallenges.completedDays}
+          />
+          <Metric
+            label="Uzastopni dani izazova"
+            value={report.dailyChallenges.streak}
+          />
+          <Metric label="Zarađeni novčići" value={report.rewards.coinsEarned} />
+          <Metric label="Potrošeni novčići" value={report.rewards.coinsSpent} />
+          <Metric label="Trenutno stanje" value={report.rewards.coins} />
+          <Metric
+            label="Dnevni bonusi"
+            value={report.rewards.dailyBonusCoins}
+            detail="Uključeni u zarađene novčiće"
+          />
+        </div>
+      </section>
+      <section className="parent-report__suggestion">
+        <h3>Ideja za dalje učenje</h3>
+        <p>{learningSuggestion(report)}</p>
+        <small>
+          Predlog se zasniva na završenim zadacima, ne na procjeni sposobnosti
+          djeteta.
+        </small>
+      </section>
+    </div>
+  )
+}
+
+function accessMessage(error) {
+  if (error.status === 401) return 'Sesija je istekla. Prijavite se ponovo.'
+  if (error.status === 403) return 'Roditeljski pregled trenutno nije omogućen.'
+  if (error.status === 404) return 'Ovaj nalog više nije dostupan za pregled.'
+  return 'Pregled trenutno nije dostupan. Pokušajte ponovo.'
+}
+
+function ChildReport({ childId }) {
+  const [result, setResult] = useState(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    getParentProgress(childId, controller.signal).then(
+      (report) => {
+        if (!controller.signal.aborted) setResult({ report })
+      },
+      (error) => {
+        if (!controller.signal.aborted)
+          setResult({ error: accessMessage(error) })
+      },
+    )
+    return () => controller.abort()
+  }, [childId])
+  if (!result) return <p role="status">Učitavamo pregled napretka...</p>
+  if (result.error)
+    return (
+      <p className="parent-report__error" role="alert">
+        {result.error}
+      </p>
+    )
+  return <LearningReport report={result.report} />
+}
+
+function ParentContent() {
+  const [result, setResult] = useState(null)
+  const [selected, setSelected] = useState(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    getParentChildren(controller.signal).then(
+      (children) => {
+        if (!controller.signal.aborted) setResult({ children })
+      },
+      (error) => {
+        if (!controller.signal.aborted)
+          setResult({ error: accessMessage(error) })
+      },
+    )
+    return () => controller.abort()
+  }, [])
+  if (!result) return <p role="status">Provjeravamo roditeljski pristup...</p>
+  if (result.error)
+    return (
+      <p className="parent-report__error" role="alert">
+        {result.error}
+      </p>
+    )
+  if (!result.children.length)
+    return (
+      <div className="parent-report__section">
+        <h3>Nema povezanih naloga</h3>
+        <p>
+          Ovaj nalog nema odobren roditeljski pristup. Za povezivanje je
+          potrebna provjera ovlašćenja od strane administratora.
+        </p>
+      </div>
+    )
+  const childId = result.children.some((child) => child.id === selected)
+    ? selected
+    : result.children[0].id
+  return (
+    <>
+      <label className="parent-report__selector">
+        Dječji nalog
+        <select
+          value={childId}
+          onChange={(event) => setSelected(Number(event.target.value))}
+        >
+          {result.children.map((child) => (
+            <option key={child.id} value={child.id}>
+              {child.username}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ChildReport key={childId} childId={childId} />
+    </>
+  )
+}
+
+export default function ParentDashboard({ onClose }) {
+  const dialog = useRef(null)
+  const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    const element = dialog.current
+    element.showModal()
+    const refresh = () => setRevision((value) => value + 1)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      element.close()
+    }
+  }, [])
+  return createPortal(
+    <dialog
+      className="parent-report"
+      ref={dialog}
+      aria-labelledby="parent-report-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      <header className="parent-report__header">
+        <div>
+          <p className="parent-report__eyebrow">Svijet znanja · Za roditelje</p>
+          <h2 id="parent-report-title">Pregled napretka</h2>
+          <p>Mali koraci prema velikom znanju.</p>
+        </div>
+        <button
+          type="button"
+          className="parent-report__close"
+          aria-label="Zatvori roditeljski pregled"
+          onClick={onClose}
+        >
+          ×
+        </button>
+      </header>
+      <div className="parent-report__toolbar">
+        <span>Samo za pregled</span>
+        <GameButton
+          variant="secondary"
+          size="small"
+          onClick={() => setRevision((value) => value + 1)}
+        >
+          Osvježi
+        </GameButton>
+      </div>
+      <ParentContent key={revision} />
+      <footer className="parent-report__footer">
+        Podaci se prikazuju samo za odobrene povezane naloge.
+      </footer>
+    </dialog>,
+    document.body,
+  )
+}
