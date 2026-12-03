@@ -18,7 +18,7 @@ with Django's `get_random_secret_key()` and replace the placeholder DNS name. Do
 - Use a separate PostgreSQL database and credentials. Remote DB connections require certificate verification (`verify-full`); provide `DB_SSLROOTCERT` when required by the database provider. Validate connectivity using the actual provider's CA. Back up and test restoration before applying migrations.
 - Use `manage.py collectstatic --noinput` to populate `server/dist/staticfiles/` in deployment; serve that directory at `/static/` (not via the development server). Keep generated static output outside version control.
 - Run `manage.py check --deploy --settings=config.settings_production` with actual production environment variables, then check all HTTP/HTTPS behavior. Never run test database creation against a production database.
-- Schedule `manage.py clearsessions` and `manage.py clear_auth_rate_limits` (for example, daily and hourly respectively), using the hosting scheduler and the production environment. Configure monitoring, logs without credentials, and database backups.
+- Schedule `manage.py cleanup_expired_privacy_data --apply --settings=config.settings_production` using the hosting scheduler and production environment (suggested starting interval: hourly). Run the command without `--apply` first to preview counts. The existing individual cleanup commands remain available; do not schedule overlapping jobs. Monitor failures and verify that unexpired records are preserved. Configure monitoring, privacy-aware logs, and database backups as described in PRIVACY.md.
 
 ## Admin authentication
 
