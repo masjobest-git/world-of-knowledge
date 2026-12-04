@@ -6,10 +6,12 @@ import GameButton from '../ui/GameButton'
 import GameIcon from '../ui/GameIcon'
 
 import './Auth.css'
+import './AccountRole.css'
 
 export default function RegisterForm({ onLogin }) {
   const { register } = useAuth()
 
+  const [role, setRole] = useState('player')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -39,6 +41,7 @@ export default function RegisterForm({ onLogin }) {
         username,
         password,
         confirm_password: confirmPassword,
+        role,
       })
 
       setSuccess(true)
@@ -68,7 +71,11 @@ export default function RegisterForm({ onLogin }) {
   if (success) {
     return (
       <GamePanel
-        title="Dobro došao u Svijet znanja!"
+        title={
+          role === 'guardian'
+            ? 'Roditeljski nalog je kreiran'
+            : 'Dobro došao u Svijet znanja!'
+        }
         className="auth-card auth-card--success"
       >
         <div className="auth-heading">
@@ -80,7 +87,11 @@ export default function RegisterForm({ onLogin }) {
             Tvoj nalog je uspješno kreiran.
           </p>
 
-          <p>Čarobna dolina i tvoje prve avanture već te čekaju!</p>
+          <p>
+            {role === 'guardian'
+              ? 'Prijavite se i povežite dječje naloge. Pristup napretku zahtijeva odobrenu vezu.'
+              : 'Čarobna dolina i tvoje prve avanture već te čekaju!'}
+          </p>
         </div>
 
         <GameButton variant="success" onClick={onLogin}>
@@ -95,9 +106,17 @@ export default function RegisterForm({ onLogin }) {
       <div className="auth-heading">
         <GameIcon name="star" size="xlarge" />
 
-        <h2>Tvoj svijet počinje ovdje!</h2>
+        <h2>
+          {role === 'guardian'
+            ? 'Pratite učenje svoje djece'
+            : 'Tvoj svijet počinje ovdje!'}
+        </h2>
 
-        <p>Postani istraživač i izgradi svoj grad znanjem.</p>
+        <p>
+          {role === 'guardian'
+            ? 'Roditeljski portal je odvojen od igrice.'
+            : 'Postani istraživač i izgradi svoj grad znanjem.'}
+        </p>
       </div>
 
       <form className="auth-form" onSubmit={handleSubmit}>
@@ -107,6 +126,30 @@ export default function RegisterForm({ onLogin }) {
           </p>
         )}
 
+        <fieldset className="auth-account-role" disabled={loading}>
+          <legend>Vrsta naloga</legend>
+          <label>
+            <input
+              type="radio"
+              name="account-role"
+              value="player"
+              checked={role === 'player'}
+              onChange={() => setRole('player')}
+            />{' '}
+            Igrač – ulaz u igricu
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="account-role"
+              value="guardian"
+              checked={role === 'guardian'}
+              onChange={() => setRole('guardian')}
+            />{' '}
+            Roditelj ili staratelj – roditeljski portal
+          </label>
+          {renderError('role')}
+        </fieldset>
         <div className="auth-field">
           <label htmlFor="register-username">Korisničko ime</label>
 
@@ -114,7 +157,11 @@ export default function RegisterForm({ onLogin }) {
             id="register-username"
             type="text"
             autoComplete="username"
-            placeholder="Izaberi ime istraživača"
+            placeholder={
+              role === 'guardian'
+                ? 'Izaberite korisničko ime'
+                : 'Izaberi ime istraživača'
+            }
             maxLength={150}
             value={username}
             onChange={(event) => setUsername(event.target.value)}

@@ -10,7 +10,7 @@ from django.urls import reverse
 
 from .activity_rules import ACTIVITY_CATALOGS, expected_result
 from .daily_challenges import challenge_day
-from .models import ActivityCompletion, DailyChallenge, GuardianLink, LearningDay
+from .models import ActivityCompletion, DailyChallenge, GuardianLink, LearningDay, PlayerProfile
 
 
 @override_settings(PARENT_DASHBOARD_ENABLED=True)
@@ -21,6 +21,7 @@ class ParentDashboardTests(TestCase):
         self.guardian = User.objects.create_user(username="guardian", password=self.password)
         self.child = User.objects.create_user(username="child", password=self.password)
         self.other = User.objects.create_user(username="other", password=self.password)
+        PlayerProfile.objects.create(user=self.guardian, account_role="guardian")
         self.link = GuardianLink.objects.create(guardian=self.guardian, child=self.child)
         self.client.force_login(self.guardian)
         self.children_url = reverse("parent_children")
@@ -57,6 +58,7 @@ class ParentDashboardTests(TestCase):
     def test_unrelated_and_self_denied(self):
         self.assertEqual(self.client.get(reverse("parent_progress", args=[self.other.pk])).status_code, 404)
         self.assertEqual(self.client.get(reverse("parent_progress", args=[self.guardian.pk])).status_code, 404)
+        PlayerProfile.objects.create(user=self.other, account_role="guardian")
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(self.children_url).json(), {"children": []})
         self.assertEqual(self.client.get(self.report_url).status_code, 404)

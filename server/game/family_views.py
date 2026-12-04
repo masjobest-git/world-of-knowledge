@@ -10,6 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 
+from .account_roles import account_role
 from .auth_limits import bucket_key, limit_request, network_identity
 from .family_links import lock_accounts, valid_pair
 from .models import FamilyInvitation, GuardianLink
@@ -92,7 +93,7 @@ def family_create_code(request):
         child = lock_accounts(request.user.pk).get(request.user.pk)
         if not verified(child, data["password"]):
             return error("Invalid password or account.", 403)
-        if GuardianLink.objects.filter(guardian=child).exists():
+        if account_role(child) != "player" or GuardianLink.objects.filter(guardian=child).exists():
             return error("Guardian accounts cannot issue child codes.", 409)
         FamilyInvitation.objects.filter(child=child, guardian__isnull=True).delete()
         code = token_urlsafe(18)
@@ -117,7 +118,7 @@ def family_redeem_code(request):
     with transaction.atomic():
         users = lock_accounts(uid, child_id)
         guardian = users.get(uid)
-        if not verified(guardian, data["password"]):
+        if not verified(guardian, data["password"]) or account_role(guardian) != "guardian":
             return error("Invalid password or account.", 403)
         child = users.get(child_id)
         invitation = FamilyInvitation.objects.select_for_update().filter(code_digest=digest, child_id=child_id, guardian__isnull=True, expires_at__gt=timezone.now()).first()

@@ -6,8 +6,10 @@ import RegisterForm from './components/auth/RegisterForm'
 import AuthLayout from './components/auth/AuthLayout'
 import HomePage from './components/home/HomePage'
 import GameDashboard from './components/dashboard/GameDashboard'
+import ParentDashboard from './components/parent/ParentDashboard'
 import { createScenePreparation } from './utils/scenePreparation.js'
 import { prepareHomeEntry, prepareWorldEntry } from './utils/entryAssets.js'
+import { accountExperience } from './utils/accountExperience.js'
 
 import './App.css'
 
@@ -36,12 +38,21 @@ export default function App() {
   const [homePreparation] = useState(createScenePreparation)
   const [worldPreparation] = useState(createScenePreparation)
   const returnRequest = useRef(null)
-  const account = isGuest ? 'guest' : isAuthenticated ? `user-${user.id}` : null
+  const experience = accountExperience(user, isGuest)
+  const isParent = experience === 'guardian'
+  const isStaff = experience === 'staff'
+  const account =
+    experience === 'guest'
+      ? 'guest'
+      : experience === 'player'
+        ? `user-${user.id}`
+        : null
   const worldKey = !showHome && account ? `${account}:${revision}` : null
   const world = worldKey && worldResult?.key === worldKey ? worldResult : null
   const waitingForWorld = Boolean(worldKey && !world?.data)
 
   useEffect(() => {
+    if (isParent || isStaff) return
     let active = true
     homePreparation.prepare('home', prepareHomeEntry).then(
       (images) => {
@@ -54,7 +65,7 @@ export default function App() {
     return () => {
       active = false
     }
-  }, [homePreparation])
+  }, [homePreparation, isParent, isStaff])
 
   useEffect(() => {
     if (!worldKey) return
@@ -80,9 +91,13 @@ export default function App() {
     setLoggingOut(true)
 
     try {
-      const images = await homePreparation.prepare('home', prepareHomeEntry)
-      await logout()
-      setHomeResult({ images })
+      if (isParent || isStaff) {
+        await logout()
+      } else {
+        const images = await homePreparation.prepare('home', prepareHomeEntry)
+        await logout()
+        setHomeResult({ images })
+      }
       worldPreparation.clear()
       setWorldResult(null)
       setActiveForm('login')
@@ -150,6 +165,39 @@ export default function App() {
   function retryWorld() {
     worldPreparation.clear()
     setRevision((value) => value + 1)
+  }
+
+  if (!loading && isParent) {
+    return (
+      <ParentDashboard
+        key={user.id}
+        username={user.username}
+        onLogout={handleLogout}
+        loggingOut={loggingOut}
+        error={error}
+      />
+    )
+  }
+
+  if (!loading && (isStaff || experience === 'blocked')) {
+    return (
+      <main className="app">
+        <section className="welcome-card">
+          <h2>
+            {isStaff ? 'Administratorski nalog' : 'Uloga naloga nije dostupna'}
+          </h2>
+          {isStaff && (
+            <p>
+              <a href="/admin/">Django administracija</a>
+            </p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button disabled={loggingOut} onClick={handleLogout}>
+            Odjavi se
+          </button>
+        </section>
+      </main>
+    )
   }
 
   if (authError || homeResult?.error) {

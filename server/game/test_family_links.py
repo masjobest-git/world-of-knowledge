@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .family_links import approve_family_request
-from .models import FamilyInvitation, GuardianLink
+from .models import FamilyInvitation, GuardianLink, PlayerProfile
 
 
 @override_settings(PARENT_DASHBOARD_ENABLED=True)
@@ -16,6 +16,7 @@ class FamilyLinkTests(TestCase):
     def setUp(self):
         self.password = "Local-family-QA-only-!82"
         self.child, self.guardian, self.other = [get_user_model().objects.create_user(username=name, password=self.password) for name in ("family-child", "family-guardian", "family-other")]
+        PlayerProfile.objects.create(user=self.guardian, account_role="guardian")
 
     def post(self, name, user, args=None, **data):
         self.client.force_login(user)
@@ -41,6 +42,7 @@ class FamilyLinkTests(TestCase):
         self.assertEqual(self.post("family_redeem_code", self.guardian, code=first).status_code, 400)
         self.assertEqual(self.post("family_redeem_code", self.guardian, code=second).status_code, 201)
         self.assertIsNone(FamilyInvitation.objects.get().code_digest)
+        PlayerProfile.objects.create(user=self.other, account_role="guardian")
         self.assertEqual(self.post("family_redeem_code", self.other, code=second).status_code, 400)
         self.assertFalse(GuardianLink.objects.exists())
 
@@ -60,6 +62,7 @@ class FamilyLinkTests(TestCase):
         self.assertEqual(len(self.client.get(reverse("parent_children")).json()["children"]), 2)
 
     def test_two_guardians_for_same_child(self):
+        PlayerProfile.objects.create(user=self.other, account_role="guardian")
         self.assertTrue(approve_family_request(self.pending().pk))
         self.assertEqual(self.post("family_redeem_code", self.other, code=self.code()).status_code, 201)
         self.assertTrue(approve_family_request(FamilyInvitation.objects.get().pk))
@@ -75,11 +78,11 @@ class FamilyLinkTests(TestCase):
 
     def test_self_and_incompatible_role_rejected(self):
         code = self.code()
-        self.assertEqual(self.post("family_redeem_code", self.child, code=code).status_code, 400)
+        self.assertEqual(self.post("family_redeem_code", self.child, code=code).status_code, 403)
         self.assertEqual(self.post("family_redeem_code", self.guardian, code=code).status_code, 201)
         self.assertTrue(approve_family_request(FamilyInvitation.objects.get().pk))
-        self.assertEqual(self.post("family_create_code", self.guardian).status_code, 409)
-        self.assertEqual(self.post("family_redeem_code", self.child, code=self.code(self.other)).status_code, 400)
+        self.assertEqual(self.post("family_create_code", self.guardian).status_code, 403)
+        self.assertEqual(self.post("family_redeem_code", self.child, code=self.code(self.other)).status_code, 403)
 
     def test_expired_code_and_request_rejected(self):
         code = self.code()

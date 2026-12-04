@@ -5,6 +5,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .models import GuardianLink
+from .account_roles import account_role
 from .parent_reports import parent_enabled, parent_report, player_account
 
 
@@ -26,10 +27,10 @@ def parent_children(request):
         return error
     with transaction.atomic():
         user = get_user_model().objects.select_for_update().filter(pk=request.user.pk).first()
-        if not player_account(user):
+        if not player_account(user) or account_role(user) != "guardian":
             return JsonResponse({"error": "Parent access unavailable."}, status=403)
         links = GuardianLink.objects.filter(guardian=user, child__is_active=True, child__is_staff=False, child__is_superuser=False)
-        children = [{"id": pk, "username": name} for pk, name in links.order_by("child_id").values_list("child_id", "child__username")]
+        children = [{"id": row.child_id, "username": row.child.username} for row in links.select_related("child").order_by("child_id") if account_role(row.child) == "player"]
         return JsonResponse({"children": children})
 
 
@@ -45,8 +46,8 @@ def parent_progress(request, child_id):
         users = {u.pk: u for u in get_user_model().objects.select_for_update().filter(pk__in=[request.user.pk, child_id]).order_by("pk")}
         guardian = users.get(request.user.pk)
         child = users.get(child_id)
-        if not player_account(guardian):
+        if not player_account(guardian) or account_role(guardian) != "guardian":
             return JsonResponse({"error": "Parent access unavailable."}, status=403)
-        if not player_account(child) or not GuardianLink.objects.filter(guardian=guardian, child=child).exists():
+        if not player_account(child) or account_role(child) != "player" or not GuardianLink.objects.filter(guardian=guardian, child=child).exists():
             return JsonResponse({"error": "Child not found."}, status=404)
         return JsonResponse(parent_report(child))

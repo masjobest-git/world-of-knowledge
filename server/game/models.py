@@ -10,6 +10,7 @@ class PlayerProfile(models.Model):
         related_name="player_profile",
     )
     avatar = models.CharField(max_length=255, blank=True)
+    account_role = models.CharField(max_length=8, choices=[("player", "Player"), ("guardian", "Guardian")], default="player", editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

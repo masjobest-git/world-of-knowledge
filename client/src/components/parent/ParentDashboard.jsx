@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useState } from 'react'
+import logo from '../../assets/branding/logo.webp'
 import { BUILDINGS } from '../../constants/buildings.js'
 import { getParentChildren, getParentProgress } from '../../services/api.js'
 import {
@@ -9,6 +9,7 @@ import {
 import GameButton from '../ui/GameButton'
 import FamilyAccounts from './FamilyAccounts.jsx'
 import './ParentDashboard.css'
+import './ParentPortal.css'
 
 function Metric({ label, value, detail }) {
   return (
@@ -259,8 +260,8 @@ function ParentContent() {
       <div className="parent-report__section">
         <h3>Nema povezanih naloga</h3>
         <p>
-          Ovaj nalog nema odobren roditeljski pristup. Za povezivanje je
-          potrebna provjera ovlašćenja od strane administratora.
+          Otvorite karticu Moja porodica i unesite kod dječjeg naloga. Za
+          pristup je potrebna provjera ovlašćenja od strane administratora.
         </p>
       </div>
     )
@@ -287,87 +288,102 @@ function ParentContent() {
   )
 }
 
-export default function ParentDashboard({ onClose }) {
-  const dialog = useRef(null)
+export default function ParentDashboard({
+  username,
+  onLogout,
+  loggingOut,
+  error,
+}) {
   const [revision, setRevision] = useState(0)
   const [section, setSection] = useState('progress')
   useEffect(() => {
-    const element = dialog.current
-    element.showModal()
     const refresh = () => setRevision((value) => value + 1)
     window.addEventListener('focus', refresh)
-    return () => {
-      window.removeEventListener('focus', refresh)
-      element.close()
-    }
+    return () => window.removeEventListener('focus', refresh)
   }, [])
-  return createPortal(
-    <dialog
-      className="parent-report"
-      ref={dialog}
-      aria-labelledby="parent-report-title"
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-    >
-      <header className="parent-report__header">
+  return (
+    <main className="parent-portal">
+      <header className="parent-portal__brand">
+        <img src={logo} alt="Svijet znanja" />
         <div>
-          <p className="parent-report__eyebrow">Svijet znanja · Za roditelje</p>
-          <h2 id="parent-report-title">Pregled napretka</h2>
-          <p>Mali koraci prema velikom znanju.</p>
+          <p>Roditeljski portal</p>
+          <h1>Moja porodica</h1>
+          <span>Prijavljeni nalog: {username}</span>
         </div>
-        <button
-          type="button"
-          className="parent-report__close"
-          aria-label="Zatvori roditeljski pregled"
-          onClick={onClose}
+        <GameButton
+          variant="secondary"
+          size="small"
+          onClick={onLogout}
+          disabled={loggingOut}
         >
-          ×
-        </button>
+          {loggingOut ? 'Odjavljivanje...' : 'Odjavi se'}
+        </GameButton>
       </header>
-      <nav className="parent-report__tabs" aria-label="Roditeljski panel">
-        <button
-          type="button"
-          aria-pressed={section === 'progress'}
-          onClick={() => setSection('progress')}
-        >
-          Napredak
-        </button>
-        <button
-          type="button"
-          aria-pressed={section === 'family'}
-          onClick={() => setSection('family')}
-        >
-          Moja porodica
-        </button>
-      </nav>
-      {section === 'progress' ? (
-        <>
-          <div className="parent-report__toolbar">
-            <span>Samo za pregled</span>
-            <GameButton
-              variant="secondary"
-              size="small"
-              onClick={() => setRevision((value) => value + 1)}
-            >
-              Osvježi
-            </GameButton>
+      <section
+        className="parent-report parent-report--standalone"
+        aria-labelledby="parent-report-title"
+      >
+        <header className="parent-report__header">
+          <div>
+            <p className="parent-report__eyebrow">
+              Svijet znanja · Za roditelje
+            </p>
+            <h2 id="parent-report-title">
+              {section === 'progress'
+                ? 'Pregled napretka'
+                : 'Upravljanje porodičnim nalozima'}
+            </h2>
+            <p>Mali koraci prema velikom znanju.</p>
           </div>
-          <ParentContent key={revision} />
-        </>
-      ) : (
-        <FamilyAccounts
-          onProgress={() => {
-            setRevision((value) => value + 1)
-            setSection('progress')
-          }}
-        />
-      )}
-      <footer className="parent-report__footer">
-        Podaci se prikazuju samo za odobrene povezane naloge.
-      </footer>
-    </dialog>,
-    document.body,
+        </header>
+        {error && (
+          <p role="alert" className="parent-report__error">
+            {error}
+          </p>
+        )}
+        <nav className="parent-report__tabs" aria-label="Roditeljski panel">
+          <button
+            type="button"
+            aria-pressed={section === 'progress'}
+            onClick={() => setSection('progress')}
+          >
+            Napredak
+          </button>
+          <button
+            type="button"
+            aria-pressed={section === 'family'}
+            onClick={() => setSection('family')}
+          >
+            Moja porodica
+          </button>
+        </nav>
+        {section === 'progress' ? (
+          <>
+            <div className="parent-report__toolbar">
+              <span>Samo za pregled</span>
+              <GameButton
+                variant="secondary"
+                size="small"
+                onClick={() => setRevision((value) => value + 1)}
+              >
+                Osvježi
+              </GameButton>
+            </div>
+            <ParentContent key={revision} />
+          </>
+        ) : (
+          <FamilyAccounts
+            role="guardian"
+            onProgress={() => {
+              setRevision((value) => value + 1)
+              setSection('progress')
+            }}
+          />
+        )}
+        <footer className="parent-report__footer">
+          Podaci se prikazuju samo za odobrene povezane naloge.
+        </footer>
+      </section>
+    </main>
   )
 }

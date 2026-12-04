@@ -3,6 +3,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from game.models import GuardianLink
+from game.account_roles import account_role
 from game.parent_reports import player_account
 
 
@@ -30,6 +31,8 @@ class Command(BaseCommand):
             return
         if not player_account(guardian) or not player_account(child):
             raise CommandError("Both accounts must be active non-staff accounts.")
+        if account_role(guardian) != "guardian" or account_role(child) != "player":
+            raise CommandError("Guardian and player roles are required.")
         if GuardianLink.objects.filter(child=guardian).exists() or GuardianLink.objects.filter(guardian=child).exists():
             raise CommandError("A linked child cannot be a guardian, and a guardian cannot be a linked child.")
         _, created = GuardianLink.objects.get_or_create(guardian=guardian, child=child)

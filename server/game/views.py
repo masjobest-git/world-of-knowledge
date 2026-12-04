@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Count, Prefetch
 
 from .api_security import decode_json
+from .account_roles import account_role
 from .models import Answer, Location, Mission, PlayerProfile, Question
 from .auth_limits import limit_login_identity, limit_network
 from .validators import MAX_PASSWORD_LENGTH, validate_registration
@@ -67,11 +68,14 @@ def register_user(request):
     if limited is not None:
         return limited
 
-    data, error = read_auth_json(request, {"username", "password", "confirm_password"})
+    data, error = read_auth_json(request, {"username", "password", "confirm_password", "role"})
     if error is not None:
         return error
 
     errors = validate_registration(data)
+    role = data.get("role", "player")
+    if role not in ("player", "guardian"):
+        errors["role"] = "Invalid account role."
 
     if errors:
         return JsonResponse({
@@ -85,7 +89,7 @@ def register_user(request):
                 password=data["password"],
             )
 
-            PlayerProfile.objects.create(user=user)
+            PlayerProfile.objects.create(user=user, account_role=role)
 
     except IntegrityError:
         return JsonResponse({
@@ -97,6 +101,7 @@ def register_user(request):
         "user": {
             "id": user.id,
             "username": user.username,
+            "role": account_role(user),
         },
     }, status=201)
 
@@ -156,6 +161,7 @@ def login_user(request):
         "user": {
             "id": user.id,
             "username": user.username,
+            "role": account_role(user),
         },
     })
 
@@ -182,6 +188,7 @@ def current_user(request):
         "user": {
             "id": request.user.id,
             "username": request.user.username,
+            "role": account_role(request.user),
         },
     })
 

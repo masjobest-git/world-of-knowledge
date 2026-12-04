@@ -57,7 +57,7 @@ def export_player_data(request):
                 "dateJoined": user.date_joined,
                 "lastLogin": user.last_login,
             },
-            "profile": PlayerProfile.objects.filter(user=user).values("avatar", "created_at").first(),
+            "profile": PlayerProfile.objects.filter(user=user).values("avatar", "created_at", "account_role").first(),
             "avatarSelection": AvatarSelection.objects.filter(user=user).values("avatar", "companion").first(),
             "activityCompletions": list(ActivityCompletion.objects.filter(user=user).order_by("id").values("area", "quest_id", "completed_at")),
             "dailyChallenges": list(DailyChallenge.objects.filter(user=user).order_by("day").values("day", "market", "library", "garden", "bonus_coins", "claimed_at")),

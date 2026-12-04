@@ -53,7 +53,9 @@ export default function GameNavigation({
           <span>
             {dailyChallenges && item.id === 'missions'
               ? 'Dnevni izazovi'
-              : item.label}
+              : dailyChallenges && item.id === 'progress'
+                ? 'Moja porodica'
+                : item.label}
           </span>
         </button>
       ))}

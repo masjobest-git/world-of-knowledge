@@ -35,9 +35,9 @@ export default function LoginForm({ onRegister }) {
       <div className="auth-heading">
         <GameIcon name="book" size="xlarge" />
 
-        <h2>Avantura te čeka!</h2>
+        <h2>Dobro došli u Svijet znanja!</h2>
 
-        <p>Prijavi se i nastavi da gradiš svoj svijet.</p>
+        <p>Igrači nastavljaju avanturu, a roditelji ulaze u svoj portal.</p>
       </div>
 
       <form className="auth-form" onSubmit={handleSubmit}>
@@ -84,7 +84,7 @@ export default function LoginForm({ onRegister }) {
           disabled={loading}
           className="auth-submit"
         >
-          {loading ? 'Prijavljivanje...' : 'Započni avanturu'}
+          {loading ? 'Prijavljivanje...' : 'Prijavi se'}
           {!loading && <span aria-hidden="true">→</span>}
         </GameButton>
       </form>

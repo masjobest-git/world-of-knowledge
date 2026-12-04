@@ -70,7 +70,7 @@ function RelationshipList({ rows, pending, busy, onAction }) {
   )
 }
 
-export default function FamilyAccounts({ onProgress }) {
+export default function FamilyAccounts({ role, onProgress }) {
   const [overview, setOverview] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [revision, setRevision] = useState(0)
@@ -169,14 +169,15 @@ export default function FamilyAccounts({ onProgress }) {
     invitation &&
     overview?.openCode?.expiresAt === invitation.expiresAt &&
     overview.enabled
-  const hasGuardianRole = overview?.links.some((row) => row.role === 'guardian')
+  const hasGuardianRole = role === 'guardian'
   return (
     <div className="family-accounts">
       <section className="parent-report__section">
         <h3>Moja porodica</h3>
         <p>
-          Pratite učenje kroz odobrene porodične veze. Svako koristi svoj nalog
-          i svoju lozinku.
+          {hasGuardianRole
+            ? 'Pratite učenje kroz odobrene porodične veze. Svako koristi svoj nalog i svoju lozinku.'
+            : 'Ovdje možeš povezati svoj nalog sa roditeljem ili starateljem.'}
         </p>
         <GameButton
           variant="secondary"
@@ -223,7 +224,7 @@ export default function FamilyAccounts({ onProgress }) {
               busy={busy}
               onAction={choose}
             />
-            {overview.enabled && hasGuardianRole && (
+            {overview.enabled && hasGuardianRole && onProgress && (
               <GameButton
                 variant="success"
                 size="small"
@@ -246,8 +247,9 @@ export default function FamilyAccounts({ onProgress }) {
           <section className="parent-report__section">
             <h3>Povezivanje naloga</h3>
             <p>
-              Na dječjem nalogu generišite kod. Na roditeljskom nalogu unesite
-              taj kod. Za svako dijete pošaljite poseban zahtjev.
+              {hasGuardianRole
+                ? 'Unesite kod sa dječjeg naloga. Za svako dijete pošaljite poseban zahtjev.'
+                : 'Generiši kod i podijeli ga samo sa svojim roditeljem ili starateljem.'}
             </p>
             <p className="parent-report__muted">
               Kod važi 15 minuta i može se iskoristiti samo jednom.
@@ -255,24 +257,27 @@ export default function FamilyAccounts({ onProgress }) {
               prije odobravanja.
             </p>
             <div className="family-accounts__actions">
-              <GameButton
-                variant="success"
-                size="small"
-                disabled={busy || !overview.enabled || hasGuardianRole}
-                onClick={() => choose({ type: 'create' })}
-              >
-                Generiši kod
-              </GameButton>
-              <GameButton
-                variant="gold"
-                size="small"
-                disabled={busy || !overview.enabled}
-                onClick={() => choose({ type: 'redeem' })}
-              >
-                Unesi kod djeteta
-              </GameButton>
+              {hasGuardianRole ? (
+                <GameButton
+                  variant="gold"
+                  size="small"
+                  disabled={busy || !overview.enabled}
+                  onClick={() => choose({ type: 'redeem' })}
+                >
+                  Unesi kod djeteta
+                </GameButton>
+              ) : (
+                <GameButton
+                  variant="success"
+                  size="small"
+                  disabled={busy || !overview.enabled}
+                  onClick={() => choose({ type: 'create' })}
+                >
+                  Generiši kod
+                </GameButton>
+              )}
             </div>
-            {overview.openCode && (
+            {!hasGuardianRole && overview.openCode && (
               <div className="family-accounts__code">
                 <p>
                   {visibleCode

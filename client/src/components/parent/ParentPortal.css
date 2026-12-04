@@ -1,0 +1,44 @@
+.parent-portal {
+  min-height: 100dvh;
+  padding: clamp(16px, 3vw, 32px);
+  background: linear-gradient(150deg, #dfe9d0, #f6ead1 65%, #e5d2aa);
+  color: #54351f;
+  overflow-wrap: anywhere;
+}
+.parent-portal__brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 1000px);
+  margin: 0 auto 22px;
+  flex-wrap: wrap;
+}
+.parent-portal__brand img {
+  width: clamp(90px, 15vw, 170px);
+  height: auto;
+  object-fit: contain;
+}
+.parent-portal__brand div {
+  flex: 1;
+  min-width: 180px;
+}
+.parent-portal__brand h1 {
+  margin: 3px 0;
+  font-size: clamp(24px, 4vw, 38px);
+}
+.parent-portal__brand p,
+.parent-portal__brand span {
+  margin: 0;
+  color: #795735;
+  font-size: 14px;
+}
+.parent-report--standalone {
+  width: min(100%, 1000px);
+  max-height: none;
+  overflow: visible;
+  margin: 0 auto;
+}
+.parent-portal :focus-visible {
+  outline: 3px solid #91642c;
+  outline-offset: 3px;
+}

@@ -2,7 +2,7 @@ import AvatarProvider from '../avatars/AvatarProvider'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AudioControls from '../audio/AudioControls.jsx'
 import DailyChallenges from '../daily/DailyChallenges.jsx'
-import ParentDashboard from '../parent/ParentDashboard.jsx'
+import ChildFamilyDialog from '../parent/ChildFamilyDialog.jsx'
 import {
   recordGuestDaily,
   withGuestDaily,
@@ -511,7 +511,7 @@ function GameDashboardContent({
         />
       )}
       {parentOpen && !isGuest && playerId && (
-        <ParentDashboard onClose={() => setParentOpen(false)} />
+        <ChildFamilyDialog onClose={() => setParentOpen(false)} />
       )}
       <AudioControls />
 

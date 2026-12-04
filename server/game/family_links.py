@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import FamilyInvitation, GuardianLink
+from .account_roles import account_role
 from .parent_reports import parent_enabled, player_account
 
 
@@ -12,6 +13,7 @@ def lock_accounts(*ids):
 
 def valid_pair(guardian, child):
     return (player_account(guardian) and player_account(child) and guardian.pk != child.pk
+            and account_role(guardian) == "guardian" and account_role(child) == "player"
             and not GuardianLink.objects.filter(child=guardian).exists()
             and not GuardianLink.objects.filter(guardian=child).exists())
 

@@ -21,8 +21,15 @@ from .models import (
 
 @admin.register(PlayerProfile)
 class PlayerProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "avatar", "created_at")
+    list_display = ("user", "account_role", "avatar", "created_at")
+    readonly_fields = ("account_role",)
     search_fields = ("user__username",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("account_role", "user") if obj else ("account_role",)
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Location)
