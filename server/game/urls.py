@@ -1,11 +1,16 @@
 
 from django.urls import path
-from . import activity_views, building_views, daily_views, parent_views, reward_views, views
+from . import activity_views, building_views, daily_views, family_views, parent_views, reward_views, views
 from .account_deletion import delete_player_account
 from .avatar_views import avatar_selection
 from .privacy_views import export_player_data
 
 urlpatterns = [
+    path("family/", family_views.family_overview, name="family_overview"),
+    path("family/code/", family_views.family_create_code, name="family_create_code"),
+    path("family/redeem/", family_views.family_redeem_code, name="family_redeem_code"),
+    path("family/requests/<int:row_id>/cancel/", family_views.family_cancel_request, name="family_cancel_request"),
+    path("family/links/<int:row_id>/revoke/", family_views.family_revoke_link, name="family_revoke_link"),
     path("parent/children/", parent_views.parent_children, name="parent_children"),
     path("parent/children/<int:child_id>/progress/", parent_views.parent_progress, name="parent_progress"),
     path("player/daily-challenges/", daily_views.daily_challenges, name="daily_challenges"),

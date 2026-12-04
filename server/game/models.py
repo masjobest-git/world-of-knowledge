@@ -292,3 +292,19 @@ class LearningDay(models.Model):
             models.UniqueConstraint(fields=["user", "day", "area"], name="unique_user_learning_day_area"),
             models.CheckConstraint(condition=models.Q(area__in=["market", "library", "garden"]), name="valid_learning_day_area"),
         ]
+
+
+class FamilyInvitation(models.Model):
+    child = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="family_invitations")
+    guardian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="family_requests")
+    code_digest = models.CharField(max_length=64, unique=True, null=True, blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(models.Q(guardian__isnull=True, code_digest__isnull=False) | models.Q(guardian__isnull=False, code_digest__isnull=True)), name="family_invitation_state"),
+            models.CheckConstraint(condition=~models.Q(guardian=models.F("child")), name="family_invitation_distinct"),
+            models.UniqueConstraint(fields=["child"], condition=models.Q(guardian__isnull=True), name="unique_open_family_code"),
+            models.UniqueConstraint(fields=["guardian", "child"], condition=models.Q(guardian__isnull=False), name="unique_pending_family_pair"),
+        ]

@@ -1,8 +1,12 @@
 
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.utils import timezone
+
+from .family_links import approve_family_request
 from .models import (
     ActivityCompletion,
     BuildingUpgrade,
+    FamilyInvitation,
     PlayerProfile,
     Location,
     Mission,
@@ -151,3 +155,49 @@ class BuildingUpgradeAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(FamilyInvitation)
+class FamilyInvitationAdmin(admin.ModelAdmin):
+    list_display = ("guardian", "child", "created_at", "expires_at")
+    readonly_fields = list_display
+    fields = list_display
+    actions = ("approve_verified", "reject_requests")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(guardian__isnull=False, expires_at__gt=timezone.now()).select_related("guardian", "child")
+
+    def has_module_permission(self, request):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return self.has_module_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def has_review_permission(self, request):
+        return self.has_module_permission(request)
+
+    @admin.action(description="Approve ONE request after independently verifying guardian authority", permissions=["review"])
+    def approve_verified(self, request, queryset):
+        ids = list(queryset.values_list("pk", flat=True)[:2])
+        if not self.has_review_permission(request) or len(ids) != 1:
+            self.message_user(request, "Select exactly one independently reviewed relationship.", messages.ERROR)
+            return
+        if approve_family_request(ids[0]):
+            self.message_user(request, "Guardian access granted.", messages.SUCCESS)
+        else:
+            self.message_user(request, "Request expired, unavailable or incompatible with current relationships.", messages.ERROR)
+
+    @admin.action(description="Reject selected pending requests", permissions=["review"])
+    def reject_requests(self, request, queryset):
+        if self.has_review_permission(request):
+            queryset.delete()
+            self.message_user(request, "Pending requests removed.", messages.SUCCESS)
