@@ -7,6 +7,7 @@ import {
   learningSuggestion,
 } from '../../utils/parentDashboard.js'
 import GameButton from '../ui/GameButton'
+import FamilyAccounts from './FamilyAccounts.jsx'
 import './ParentDashboard.css'
 
 function Metric({ label, value, detail }) {
@@ -289,6 +290,7 @@ function ParentContent() {
 export default function ParentDashboard({ onClose }) {
   const dialog = useRef(null)
   const [revision, setRevision] = useState(0)
+  const [section, setSection] = useState('progress')
   useEffect(() => {
     const element = dialog.current
     element.showModal()
@@ -324,17 +326,44 @@ export default function ParentDashboard({ onClose }) {
           ×
         </button>
       </header>
-      <div className="parent-report__toolbar">
-        <span>Samo za pregled</span>
-        <GameButton
-          variant="secondary"
-          size="small"
-          onClick={() => setRevision((value) => value + 1)}
+      <nav className="parent-report__tabs" aria-label="Roditeljski panel">
+        <button
+          type="button"
+          aria-pressed={section === 'progress'}
+          onClick={() => setSection('progress')}
         >
-          Osvježi
-        </GameButton>
-      </div>
-      <ParentContent key={revision} />
+          Napredak
+        </button>
+        <button
+          type="button"
+          aria-pressed={section === 'family'}
+          onClick={() => setSection('family')}
+        >
+          Moja porodica
+        </button>
+      </nav>
+      {section === 'progress' ? (
+        <>
+          <div className="parent-report__toolbar">
+            <span>Samo za pregled</span>
+            <GameButton
+              variant="secondary"
+              size="small"
+              onClick={() => setRevision((value) => value + 1)}
+            >
+              Osvježi
+            </GameButton>
+          </div>
+          <ParentContent key={revision} />
+        </>
+      ) : (
+        <FamilyAccounts
+          onProgress={() => {
+            setRevision((value) => value + 1)
+            setSection('progress')
+          }}
+        />
+      )}
       <footer className="parent-report__footer">
         Podaci se prikazuju samo za odobrene povezane naloge.
       </footer>

@@ -1,4 +1,11 @@
 import {
+  isFamilyId,
+  isFamilyCode,
+  isFamilyPassword,
+  readFamilyOverview,
+  readFamilyCode,
+} from '../utils/familyAccounts.js'
+import {
   isChildId,
   readParentChildren,
   readParentReport,
@@ -218,4 +225,43 @@ export async function getParentProgress(childId, signal) {
     }),
     childId,
   )
+}
+
+export async function getFamilyOverview(signal) {
+  return readFamilyOverview(
+    await request('/family/', { signal, cache: 'no-store' }),
+  )
+}
+
+export async function createFamilyCode(password) {
+  if (!isFamilyPassword(password)) throw new Error('Invalid password.')
+  return readFamilyCode(await post('/family/code/', { password }))
+}
+
+export async function redeemFamilyCode(code, password) {
+  if (!isFamilyCode(code) || !isFamilyPassword(password))
+    throw new Error('Invalid family credentials.')
+  const result = await post('/family/redeem/', { code, password })
+  if (result?.status !== 'pending_review')
+    throw new Error('Invalid family request.')
+  return result.status
+}
+
+async function removeFamilyRelationship(kind, id, password) {
+  if (!isFamilyId(id) || !isFamilyPassword(password))
+    throw new Error('Invalid family relationship.')
+  const result = await post(
+    `/family/${kind === 'request' ? 'requests' : 'links'}/${id}/${kind === 'request' ? 'cancel' : 'revoke'}/`,
+    { password },
+  )
+  if (result?.removed !== true) throw new Error('Invalid family response.')
+  return true
+}
+
+export function cancelFamilyRequest(id, password) {
+  return removeFamilyRelationship('request', id, password)
+}
+
+export function revokeFamilyLink(id, password) {
+  return removeFamilyRelationship('link', id, password)
 }
