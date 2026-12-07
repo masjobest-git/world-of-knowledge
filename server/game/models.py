@@ -295,6 +295,34 @@ class LearningDay(models.Model):
         ]
 
 
+class TopicLearningDay(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="topic_learning_days",
+    )
+    day = models.DateField()
+    area = models.SlugField(max_length=40)
+    topic = models.SlugField(max_length=40)
+    correct = models.PositiveIntegerField(default=0)
+    incorrect = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "day", "area", "topic"],
+                name="unique_user_topic_learning_day",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(area__in=["market", "library", "garden"]),
+                name="valid_topic_learning_area",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.area}/{self.topic} - {self.day}"
+
+
 class FamilyInvitation(models.Model):
     child = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="family_invitations")
     guardian = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="family_requests")

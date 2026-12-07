@@ -11,6 +11,7 @@ from .api_security import decode_json
 from .activity_rules import (
     ACTIVITY_CATALOGS,
     LIBRARY_ENTRIES,
+    activity_topic,
     can_attempt,
     is_correct_answer,
     ordered_completed_ids,
@@ -83,7 +84,7 @@ def complete_activity(request, quest_id, area="market"):
             return JsonResponse({"error": "Activity is locked."}, status=409)
 
         correct = is_correct_answer(activity, answer)
-        record_learning_answer(user, area, correct)
+        record_learning_answer(user, area, activity_topic(area, quest_id), correct)
         created = False
         if correct:
             _, created = ActivityCompletion.objects.get_or_create(

@@ -25,6 +25,49 @@ ACTIVITY_CATALOGS = {
     "garden": GARDEN_ACTIVITIES,
 }
 
+MARKET_TOPICS = {quest_id: quest_id.rsplit("-", 1)[0] for quest_id in MARKET_ACTIVITIES}
+LIBRARY_TOPICS = {entry["id"]: entry["topic"] for entry in LIBRARY_ENTRIES}
+GARDEN_TOPICS = {
+    entry["id"]: entry["topic"]
+    for entry in GARDEN_ENTRIES
+    if entry["topic"] in GARDEN_ACTIVE_TOPICS
+}
+ACTIVITY_TOPICS = {
+    "market": MARKET_TOPICS,
+    "library": LIBRARY_TOPICS,
+    "garden": GARDEN_TOPICS,
+}
+TOPIC_LABELS = {
+    "market": {
+        "counting": "Brojanje",
+        "addition": "Sabiranje",
+        "subtraction": "Oduzimanje",
+        "multiplication": "Množenje",
+        "division": "Dijeljenje",
+        "money": "Novac",
+    },
+    "library": {
+        "alphabet": "Abeceda",
+        "numbers": "Brojevi",
+        "colors-shapes": "Boje i oblici",
+        "animals": "Životinje",
+        "everyday-objects": "Predmeti iz svakodnevnog života",
+        "simple-sentences": "Jednostavne rečenice",
+    },
+    "garden": {
+        "plants": "Biljke",
+        "animals": "Životinje",
+        "water": "Voda",
+        "weather": "Vrijeme",
+        "seasons": "Godišnja doba",
+        "ecology": "Zaštita prirode",
+    },
+}
+
+
+def activity_topic(area, quest_id):
+    return ACTIVITY_TOPICS.get(area, {}).get(quest_id)
+
 
 def expected_result(activity):
     kind = activity["type"]

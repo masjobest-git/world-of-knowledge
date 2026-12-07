@@ -226,3 +226,49 @@
     padding: 10px;
   }
 }
+
+.parent-report__topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.parent-report__topic-group {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #dfc99f;
+  border-radius: 12px;
+  background: #fff8e9;
+}
+.parent-report__topic-group h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.parent-report__topic {
+  margin-top: 9px;
+}
+.parent-report__topic > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.parent-report__topic strong {
+  overflow-wrap: anywhere;
+}
+.parent-report__topic span {
+  flex: 0 0 auto;
+  color: #795735;
+  text-align: right;
+}
+.parent-report__topic progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 5px;
+  accent-color: #669440;
+}
+@media (max-width: 640px) {
+  .parent-report__topics {
+    grid-template-columns: 1fr;
+  }
+}

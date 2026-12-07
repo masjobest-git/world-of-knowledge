@@ -1,7 +1,10 @@
 from unittest import TestCase
 
 from .activity_rules import (
+    ACTIVITY_CATALOGS,
+    ACTIVITY_TOPICS,
     MARKET_ACTIVITIES,
+    activity_topic,
     can_attempt,
     expected_result,
     is_correct_answer,
@@ -45,3 +48,14 @@ class ActivityRulesTests(TestCase):
             ordered_completed_ids(["counting-2", "unknown", "counting-1", "counting-2"]),
             ["counting-1", "counting-2"],
         )
+
+    def test_every_activity_has_a_server_defined_topic(self):
+        for area, activities in ACTIVITY_CATALOGS.items():
+            self.assertEqual(set(ACTIVITY_TOPICS[area]), set(activities))
+            for quest_id in activities:
+                self.assertEqual(
+                    activity_topic(area, quest_id), ACTIVITY_TOPICS[area][quest_id]
+                )
+        self.assertEqual(activity_topic("market", "money-1"), "money")
+        self.assertIsNone(activity_topic("market", "unknown-1"))
+        self.assertIsNone(activity_topic("unknown", "counting-1"))

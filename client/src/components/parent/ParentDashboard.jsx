@@ -90,6 +90,51 @@ function WeeklyActivity({ week }) {
   )
 }
 
+function topicAnswerLabel(topic) {
+  return `${topic.answers.correct}/${topic.answers.total} tačnih · ${topic.answers.accuracy}%`
+}
+
+function TopicPerformance({ topics }) {
+  const areas = [
+    ['market', 'Pijaca'],
+    ['library', 'Biblioteka'],
+    ['garden', 'Bašta'],
+  ]
+  return (
+    <section className="parent-report__section">
+      <h3>Uspješnost po temama</h3>
+      <p className="parent-report__muted">
+        Rezultati obuhvataju odgovore koje je server provjerio, uključujući
+        ponavljanje zadataka.
+      </p>
+      <div className="parent-report__topics">
+        {areas.map(([area, label]) => (
+          <div className="parent-report__topic-group" key={area}>
+            <h4>{label}</h4>
+            {topics[area].map((topic) => (
+              <div className="parent-report__topic" key={topic.id}>
+                <div>
+                  <strong>{topic.label}</strong>
+                  <span>
+                    {topic.answers.total === 0
+                      ? 'Nema podataka'
+                      : topicAnswerLabel(topic)}
+                  </span>
+                </div>
+                <progress
+                  max="100"
+                  value={topic.answers.accuracy ?? 0}
+                  aria-label={`Uspješnost: ${topic.label}`}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function LearningReport({ report }) {
   const accuracy =
     report.answers.accuracy === null
@@ -151,6 +196,7 @@ function LearningReport({ report }) {
           )
         })}
       </section>
+      <TopicPerformance topics={report.topics} />
       <WeeklyActivity week={report.week} />
       <section className="parent-report__section">
         <h3>Odgovori i obuhvat statistike</h3>
@@ -162,9 +208,9 @@ function LearningReport({ report }) {
           {report.answers.firstRecordedDay
             ? `Evidencija od ${formatParentDate(report.answers.firstRecordedDay)} `
             : 'Još nema evidentiranih odgovora. '}
-          Prikazani su samo odgovori koje je server provjerio nakon povezivanja
-          naloga, uključujući ponavljanja. Pokušaji obrađeni samo u radionici
-          nijesu obuhvaćeni.
+          Prikazani su odgovori koje je server provjerio od uključivanja
+          evidencije, uključujući ponavljanja. Pokušaji obrađeni samo u
+          radionici nijesu obuhvaćeni.
         </p>
       </section>
       <section className="parent-report__section">
@@ -192,8 +238,8 @@ function LearningReport({ report }) {
         <h3>Ideja za dalje učenje</h3>
         <p>{learningSuggestion(report)}</p>
         <small>
-          Predlog se zasniva na završenim zadacima, ne na procjeni sposobnosti
-          djeteta.
+          Predlog se zasniva na najmanje tri provjerena odgovora po temi, a ne
+          na procjeni sposobnosti djeteta.
         </small>
       </section>
     </div>

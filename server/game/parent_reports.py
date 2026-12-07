@@ -5,9 +5,9 @@ from django.conf import settings
 from django.db.models import F
 from django.utils import timezone
 
-from .activity_rules import ACTIVITY_CATALOGS
+from .activity_rules import ACTIVITY_CATALOGS, ACTIVITY_TOPICS, TOPIC_LABELS
 from .daily_challenges import challenge_day, daily_status
-from .models import ActivityCompletion, DailyChallenge, GuardianLink, LearningDay
+from .models import ActivityCompletion, DailyChallenge, LearningDay, TopicLearningDay
 from .reward_views import user_reward_summary
 
 
@@ -19,14 +19,19 @@ def player_account(user):
     return user is not None and user.is_active and not user.is_staff and not user.is_superuser
 
 
-def record_learning_answer(user, area, correct):
-    if not parent_enabled() or not player_account(user) or area not in ACTIVITY_CATALOGS:
+def record_learning_answer(user, area, topic, correct):
+    if not player_account(user) or area not in ACTIVITY_CATALOGS:
         return
-    if not GuardianLink.objects.filter(child=user, guardian__is_active=True, guardian__is_staff=False, guardian__is_superuser=False).exists():
+    if topic not in ACTIVITY_TOPICS.get(area, {}).values():
         return
-    record, _ = LearningDay.objects.get_or_create(user=user, day=challenge_day(), area=area)
+    day = challenge_day()
     field = "correct" if correct else "incorrect"
+    record, _ = LearningDay.objects.get_or_create(user=user, day=day, area=area)
     LearningDay.objects.filter(pk=record.pk).update(**{field: F(field) + 1})
+    topic_record, _ = TopicLearningDay.objects.get_or_create(
+        user=user, day=day, area=area, topic=topic
+    )
+    TopicLearningDay.objects.filter(pk=topic_record.pk).update(**{field: F(field) + 1})
 
 
 def answer_summary(correct, incorrect):
@@ -63,6 +68,30 @@ def parent_report(user):
         if date in week:
             week[date]["correct"] += correct
             week[date]["incorrect"] += incorrect
+    topic_totals = {
+        area: {topic: [0, 0] for topic in topics.values()}
+        for area, topics in ACTIVITY_TOPICS.items()
+    }
+    for area, topic, correct, incorrect in TopicLearningDay.objects.filter(
+        user=user, day__lte=day
+    ).values_list("area", "topic", "correct", "incorrect"):
+        if area not in topic_totals or topic not in topic_totals[area]:
+            continue
+        topic_totals[area][topic][0] += correct
+        topic_totals[area][topic][1] += incorrect
+
+    topics = {
+        area: [
+            {
+                "id": topic,
+                "label": TOPIC_LABELS[area][topic],
+                "answers": answer_summary(*counts),
+            }
+            for topic, counts in topic_totals[area].items()
+        ]
+        for area in ACTIVITY_CATALOGS
+    }
+
     completed_days = 0
     for date, market, library, garden in DailyChallenge.objects.filter(user=user, day__lte=day).values_list("day", "market", "library", "garden"):
         count = sum((market, library, garden))
@@ -84,6 +113,7 @@ def parent_report(user):
         "child": {"id": user.pk, "username": user.username},
         "date": day.isoformat(),
         "areas": areas,
+        "topics": topics,
         "completed": sum(a["completed"] for a in areas.values()),
         "total": sum(a["total"] for a in areas.values()),
         "workshopsCompleted": sum(a["workshopsCompleted"] for a in areas.values()),

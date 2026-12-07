@@ -7,7 +7,20 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
 
 from .auth_limits import bucket_key, limit_request, network_identity
-from .models import ActivityCompletion, AvatarSelection, BuildingUpgrade, DailyChallenge, FamilyInvitation, GuardianLink, LearningDay, MissionAttempt, PlayerAnswer, PlayerProfile, PlayerReward
+from .models import (
+    ActivityCompletion,
+    AvatarSelection,
+    BuildingUpgrade,
+    DailyChallenge,
+    FamilyInvitation,
+    GuardianLink,
+    LearningDay,
+    MissionAttempt,
+    PlayerAnswer,
+    PlayerProfile,
+    PlayerReward,
+    TopicLearningDay,
+)
 from .validators import MAX_PASSWORD_LENGTH
 from .views import read_auth_json
 
@@ -62,6 +75,7 @@ def export_player_data(request):
             "activityCompletions": list(ActivityCompletion.objects.filter(user=user).order_by("id").values("area", "quest_id", "completed_at")),
             "dailyChallenges": list(DailyChallenge.objects.filter(user=user).order_by("day").values("day", "market", "library", "garden", "bonus_coins", "claimed_at")),
             "learningDays": list(LearningDay.objects.filter(user=user).order_by("day", "area").values("day", "area", "correct", "incorrect")),
+            "topicLearningDays": list(TopicLearningDay.objects.filter(user=user).order_by("day", "area", "topic").values("day", "area", "topic", "correct", "incorrect")),
             "guardianLinks": {
                 "asGuardian": list(GuardianLink.objects.filter(guardian=user).order_by("child_id").values("child_id", "created_at")),
                 "asChild": list(GuardianLink.objects.filter(child=user).order_by("guardian_id").values("guardian_id", "created_at")),

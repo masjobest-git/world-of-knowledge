@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  PARENT_TOPICS,
   readParentChildren,
   readParentReport,
   learningSuggestion,
@@ -31,6 +32,16 @@ function emptyReport() {
     workshopsTotal: 18,
     learningDays: 0,
     areas,
+    topics: Object.fromEntries(
+      Object.entries(PARENT_TOPICS).map(([area, ids]) => [
+        area,
+        ids.map((id) => ({
+          id,
+          label: id,
+          answers: { ...answers },
+        })),
+      ]),
+    ),
     answers: {
       ...answers,
       firstRecordedDay: null,
@@ -101,11 +112,21 @@ test('historical completions do not fabricate answer statistics', () => {
   assert.equal(readParentReport(report, 7).answers.accuracy, null)
 })
 
+test('older area-only answer records remain valid without topic history', () => {
+  const report = emptyReport()
+  const answers = { correct: 2, incorrect: 1, total: 3, accuracy: 66.7 }
+  Object.assign(report.answers, answers, { firstRecordedDay: '2026-12-03' })
+  Object.assign(report.areas.market.answers, answers)
+  assert.equal(readParentReport(report, 7).answers.accuracy, 66.7)
+  assert.equal(report.topics.market[0].answers.total, 0)
+})
+
 test('recorded accuracy includes only validated submissions', () => {
   const report = emptyReport()
   const answers = { correct: 2, incorrect: 1, total: 3, accuracy: 66.7 }
   Object.assign(report.answers, answers, { firstRecordedDay: '2026-12-03' })
   Object.assign(report.areas.market.answers, answers)
+  report.topics.market[0].answers = { ...answers }
   report.week[6].correct = 2
   report.week[6].incorrect = 1
   assert.equal(readParentReport(report, 7).answers.accuracy, 66.7)
@@ -144,14 +165,27 @@ test('report rejects incomplete week, invalid date, and impossible rewards', () 
   }
 })
 
-test('learning suggestions use completion ratios and avoid ability labels', () => {
+test('learning suggestions prioritize topics with repeated incorrect answers', () => {
   const report = emptyReport()
   report.completed = 40
   report.areas.market.completed = 20
   report.areas.library.completed = 19
   report.areas.garden.completed = 1
   assert.match(learningSuggestion(report), /prirodi/)
+  report.topics.garden[0].answers = {
+    correct: 1,
+    incorrect: 3,
+    total: 4,
+    accuracy: 25,
+  }
+  assert.match(learningSuggestion(report), /plants/)
   report.completed = report.total
+  report.topics.garden[0].answers = {
+    correct: 0,
+    incorrect: 0,
+    total: 0,
+    accuracy: null,
+  }
   assert.match(learningSuggestion(report), /Sve oblasti su završene/)
 })
 
@@ -195,4 +229,18 @@ test('denied or revoked parental access never becomes empty or successful data',
     await assert.rejects(getParentChildren(), { status })
     mock.mock.restore()
   }
+})
+
+test('report rejects missing or inconsistent topic statistics', () => {
+  const report = emptyReport()
+  report.topics.market.pop()
+  assert.throws(() => readParentReport(report, 7))
+  const inconsistent = emptyReport()
+  inconsistent.topics.library[0].answers = {
+    correct: 1,
+    incorrect: 0,
+    total: 1,
+    accuracy: 100,
+  }
+  assert.throws(() => readParentReport(inconsistent, 7))
 })

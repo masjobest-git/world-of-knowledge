@@ -10,7 +10,14 @@ from django.urls import reverse
 
 from .activity_rules import ACTIVITY_CATALOGS, expected_result
 from .daily_challenges import challenge_day
-from .models import ActivityCompletion, DailyChallenge, GuardianLink, LearningDay, PlayerProfile
+from .models import (
+    ActivityCompletion,
+    DailyChallenge,
+    GuardianLink,
+    LearningDay,
+    PlayerProfile,
+    TopicLearningDay,
+)
 
 
 @override_settings(PARENT_DASHBOARD_ENABLED=True)
@@ -49,11 +56,12 @@ class ParentDashboardTests(TestCase):
         self.assertEqual(self.client.get(self.report_url).status_code, 401)
 
     @override_settings(PARENT_DASHBOARD_ENABLED=False)
-    def test_disabled_denies_and_does_not_record(self):
+    def test_disabled_parent_dashboard_still_records_learning_data(self):
         self.assertEqual(self.client.get(self.report_url).status_code, 403)
         self.client.force_login(self.child)
         self.assertTrue(self.submit().json()["correct"])
-        self.assertFalse(LearningDay.objects.exists())
+        self.assertEqual(LearningDay.objects.get(user=self.child).correct, 1)
+        self.assertEqual(TopicLearningDay.objects.get(user=self.child).topic, "counting")
 
     def test_unrelated_and_self_denied(self):
         self.assertEqual(self.client.get(reverse("parent_progress", args=[self.other.pk])).status_code, 404)
@@ -116,18 +124,45 @@ class ParentDashboardTests(TestCase):
         self.assertEqual(data["answers"]["incorrect"], 1)
         self.assertEqual(data["answers"]["accuracy"], 66.7)
         self.assertEqual(data["week"][-1]["correct"], 2)
+        counting = data["topics"]["market"][0]["answers"]
+        self.assertEqual((counting["correct"], counting["incorrect"]), (2, 1))
 
-    def test_unlinked_player_not_tracked(self):
+    def test_topic_mapping_records_answers_in_all_three_worlds(self):
+        self.client.force_login(self.child)
+        for area in ("market", "library", "garden"):
+            response = self.submit(area=area)
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.json()["correct"])
+        records = {
+            (record.area, record.topic): record.correct
+            for record in TopicLearningDay.objects.filter(user=self.child)
+        }
+        self.assertEqual(
+            records,
+            {
+                ("market", "counting"): 1,
+                ("library", "alphabet"): 1,
+                ("garden", "plants"): 1,
+            },
+        )
+        report = self.report()
+        self.assertEqual(report["topics"]["market"][0]["answers"]["correct"], 1)
+        self.assertEqual(report["topics"]["library"][0]["answers"]["correct"], 1)
+        self.assertEqual(report["topics"]["garden"][0]["answers"]["correct"], 1)
+
+    def test_unlinked_player_learning_is_tracked_for_future_adaptation(self):
         self.client.force_login(self.other)
         self.assertTrue(self.submit().json()["correct"])
-        self.assertFalse(LearningDay.objects.exists())
+        self.assertEqual(LearningDay.objects.get(user=self.other).correct, 1)
+        self.assertEqual(TopicLearningDay.objects.get(user=self.other).topic, "counting")
 
-    def test_revoke_prevents_access_and_new_tracking(self):
+    def test_revoke_prevents_parent_access_but_not_child_learning_tracking(self):
         call_command("manage_guardian_link", self.guardian.username, self.child.username, "--revoke", stdout=StringIO())
         self.assertEqual(self.client.get(self.report_url).status_code, 404)
         self.client.force_login(self.child)
         self.assertTrue(self.submit().json()["correct"])
-        self.assertFalse(LearningDay.objects.exists())
+        self.assertEqual(LearningDay.objects.get(user=self.child).correct, 1)
+        self.assertEqual(TopicLearningDay.objects.get(user=self.child).topic, "counting")
 
     def test_operator_grant_idempotent_and_invalid_roles_rejected(self):
         for _ in range(2):
@@ -148,8 +183,10 @@ class ParentDashboardTests(TestCase):
         response = self.client.post(reverse("export_player_data"), {"password": self.password}, content_type="application/json")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["learningDays"][0]["correct"], 1)
+        self.assertEqual(response.json()["topicLearningDays"][0]["topic"], "counting")
         self.assertEqual(response.json()["guardianLinks"]["asChild"][0]["guardian_id"], self.guardian.pk)
         self.child.delete()
         self.assertFalse(GuardianLink.objects.exists())
         self.assertFalse(LearningDay.objects.exists())
+        self.assertFalse(TopicLearningDay.objects.exists())
         self.assertTrue(get_user_model().objects.filter(pk=self.guardian.pk).exists())
