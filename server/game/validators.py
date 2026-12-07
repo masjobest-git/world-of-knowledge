@@ -4,6 +4,7 @@ from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import ValidationError
 
 User = get_user_model()
+MAX_PASSWORD_LENGTH = 4096
 
 
 def validate_registration(data):
@@ -28,11 +29,13 @@ def validate_registration(data):
         except ValidationError:
             errors["username"] = "Username contains invalid characters."
 
-        if User.objects.filter(username=username).exists():
+        if "username" not in errors and User.objects.filter(username=username).exists():
             errors["username"] = "Username already exists."
 
     if not isinstance(password, str) or not password:
         errors["password"] = "Password is required."
+    elif len(password) > MAX_PASSWORD_LENGTH:
+        errors["password"] = "Password is too long."
     else:
         try:
             validate_password(password, User(username=username))

@@ -1,18 +1,41 @@
-
-import json
-
 from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.db import connection, IntegrityError, transaction
 from django.db.utils import OperationalError
 from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Count, Prefetch
 
+from .api_security import decode_json
+from .account_roles import account_role
 from .models import Answer, Location, Mission, PlayerProfile, Question
-from .validators import validate_registration
+from .auth_limits import limit_login_identity, limit_network
+from .validators import MAX_PASSWORD_LENGTH, validate_registration
 
 User = get_user_model()
+
+def read_auth_json(request, fields):
+    if request.content_type != "application/json":
+        return None, JsonResponse({"error": "JSON required."}, status=415)
+    try:
+        body = request.body
+        if len(body) > 65536:
+            return None, JsonResponse({"error": "Request too large."}, status=413)
+        data = decode_json(body)
+        if not isinstance(data, dict) or set(data) - fields:
+            return None, JsonResponse({"error": "Invalid authentication data."}, status=400)
+        for value in data.values():
+            if isinstance(value, str):
+                value.encode("utf-8")
+    except RequestDataTooBig:
+        return None, JsonResponse({"error": "Request too large."}, status=413)
+    except (ValueError, RecursionError):
+        return None, JsonResponse({"error": "Invalid JSON data."}, status=400)
+    return data, None
+
 
 @require_GET
 def health_check(request):
@@ -31,6 +54,7 @@ def health_check(request):
     })
 
 @require_GET
+@never_cache
 @ensure_csrf_cookie
 def csrf_token(request):
     return JsonResponse({
@@ -38,20 +62,20 @@ def csrf_token(request):
     })
 
 @require_POST
+@never_cache
 def register_user(request):
-    try:
-        data = json.loads(request.body)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({
-            "error": "Invalid JSON data.",
-        }, status=400)
+    limited = limit_network(request, "register")
+    if limited is not None:
+        return limited
 
-    if not isinstance(data, dict):
-        return JsonResponse({
-            "error": "Invalid registration data.",
-        }, status=400)
+    data, error = read_auth_json(request, {"username", "password", "confirm_password", "role"})
+    if error is not None:
+        return error
 
     errors = validate_registration(data)
+    role = data.get("role", "player")
+    if role not in ("player", "guardian"):
+        errors["role"] = "Invalid account role."
 
     if errors:
         return JsonResponse({
@@ -65,7 +89,7 @@ def register_user(request):
                 password=data["password"],
             )
 
-            PlayerProfile.objects.create(user=user)
+            PlayerProfile.objects.create(user=user, account_role=role)
 
     except IntegrityError:
         return JsonResponse({
@@ -77,22 +101,20 @@ def register_user(request):
         "user": {
             "id": user.id,
             "username": user.username,
+            "role": account_role(user),
         },
     }, status=201)
 
 @require_POST
+@never_cache
 def login_user(request):
-    try:
-        data = json.loads(request.body)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        return JsonResponse({
-            "error": "Invalid JSON data.",
-        }, status=400)
+    limited = limit_network(request, "login")
+    if limited is not None:
+        return limited
 
-    if not isinstance(data, dict):
-        return JsonResponse({
-            "error": "Invalid login data.",
-        }, status=400)
+    data, error = read_auth_json(request, {"username", "password"})
+    if error is not None:
+        return error
 
     username = data.get("username", "")
     password = data.get("password", "")
@@ -108,6 +130,18 @@ def login_user(request):
         return JsonResponse({
             "error": "Username and password are required.",
         }, status=400)
+
+    if len(username) > 150 or len(password) > MAX_PASSWORD_LENGTH:
+        return JsonResponse({"error": "Invalid login data."}, status=400)
+
+    try:
+        UnicodeUsernameValidator()(username)
+    except ValidationError:
+        return JsonResponse({"error": "Invalid username or password."}, status=401)
+
+    limited = limit_login_identity(request, username)
+    if limited is not None:
+        return limited
 
     user = authenticate(
         request,
@@ -127,10 +161,12 @@ def login_user(request):
         "user": {
             "id": user.id,
             "username": user.username,
+            "role": account_role(user),
         },
     })
 
 @require_POST
+@never_cache
 def logout_user(request):
     logout(request)
 
@@ -139,6 +175,7 @@ def logout_user(request):
     })
 
 @require_GET
+@never_cache
 def current_user(request):
     if not request.user.is_authenticated:
         return JsonResponse({
@@ -151,10 +188,12 @@ def current_user(request):
         "user": {
             "id": request.user.id,
             "username": request.user.username,
+            "role": account_role(request.user),
         },
     })
 
 @require_GET
+@never_cache
 def player_profile(request):
     if not request.user.is_authenticated:
         return JsonResponse({

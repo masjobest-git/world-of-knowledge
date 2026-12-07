@@ -1,0 +1,28 @@
+.game-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgba(78, 45, 17, 0.25))
+    drop-shadow(0 3px 3px rgba(63, 37, 15, 0.16));
+}
+
+.game-icon--small {
+  width: 22px;
+  height: 22px;
+}
+
+.game-icon--medium {
+  width: 32px;
+  height: 32px;
+}
+
+.game-icon--large {
+  width: 48px;
+  height: 48px;
+}
+
+.game-icon--xlarge {
+  width: 64px;
+  height: 64px;
+}

@@ -1,0 +1,145 @@
+.dashboard-layout {
+  position: relative;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #a4e1f5, transparent 60%),
+    linear-gradient(180deg, #159ed5, #71c6db 55%, #528e47);
+}
+
+.dashboard-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  flex: 1;
+  gap: 24px;
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 24px 20px 20px;
+}
+
+.dashboard-world {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard-footer {
+  padding: 12px 20px 20px;
+  color: #fff7dc;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-error {
+  width: min(600px, calc(100% - 40px));
+  margin: 12px auto;
+  padding: 14px;
+  border: 1px solid #d89378;
+  border-radius: 12px;
+  background: #fff0e4;
+  color: #a23725;
+  text-align: center;
+}
+
+@media (min-width: 1600px) {
+  .dashboard-main {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dashboard-main {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 20px;
+    padding: 24px 16px 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-main {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 16px 12px;
+  }
+
+  .dashboard-main .adventure-panel,
+  .dashboard-main .building-panel {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+.dashboard-layout:has(.dashboard-world > div:not([hidden]) .activity-scene)
+  :is(.game-navigation, .player-bar, .dashboard-footer) {
+  display: none;
+}
+
+@media (min-width: 769px) and (min-height: 500px) {
+  .dashboard-layout:has(.dashboard-world > div:not([hidden]) .activity-scene) {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .dashboard-layout:has(.dashboard-world > div:not([hidden]) .activity-scene)
+    > .game-layout__content {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .activity-scene) {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 18vw, 300px);
+    align-items: stretch;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .dashboard-world:has(> div:not([hidden]) .activity-scene),
+  .dashboard-world > div:not([hidden]):has(.activity-scene) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .activity-scene)
+    > .adventure-panel {
+    min-height: 0;
+    overflow: auto;
+    padding: 20px 4px 12px;
+  }
+}
+
+@media (max-width: 768px), (max-height: 499px) {
+  .dashboard-main:has(.dashboard-world > div:not([hidden]) .activity-scene) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 8px;
+  }
+}
+
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world
+      > div:not([hidden])
+      .market-scene:not(.library-scene)
+      > .activity-scene
+  ) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world
+      > div:not([hidden])
+      .market-scene:not(.library-scene)
+      > .activity-scene
+  )
+  > .adventure-panel {
+  display: none;
+}

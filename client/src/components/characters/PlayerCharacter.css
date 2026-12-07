@@ -1,0 +1,79 @@
+.player-character {
+  position: absolute;
+  z-index: 8;
+  top: var(--character-y);
+  left: var(--character-x);
+  width: 5%;
+  max-width: 85px;
+  min-width: 32px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.player-character__image {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+  transform-origin: center bottom;
+}
+
+.player-character__image.is-facing-left {
+  scale: -1 1;
+}
+
+.player-character__shadow {
+  position: absolute;
+  right: 15%;
+  bottom: 0;
+  left: 15%;
+  height: 12%;
+  border-radius: 50%;
+  background: rgba(33, 44, 20, 0.3);
+  filter: blur(3px);
+}
+
+.player-character__marker {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff6c7;
+  border-radius: 3px;
+  background: #ffd044;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 0 8px rgba(255, 214, 63, 0.8);
+}
+
+.player-character.is-moving .player-character__image {
+  animation: player-walk 320ms ease-in-out infinite;
+}
+
+@keyframes player-walk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-character.is-moving .player-character__image {
+    animation: none;
+  }
+}
+
+.player-character__image[src*='explorer-boy'],
+.player-character__image[src*='explorer-girl-full'] {
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  object-position: center bottom;
+}

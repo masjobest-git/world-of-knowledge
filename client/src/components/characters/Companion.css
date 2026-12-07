@@ -1,0 +1,65 @@
+.companion {
+  position: absolute;
+  z-index: 7;
+  top: calc(var(--companion-y) + 1.2%);
+  left: calc(var(--companion-x) - 4.5%);
+  width: 3.2%;
+  min-width: 20px;
+  max-width: 48px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.companion__image {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.companion__image.is-facing-left {
+  scale: -1 1;
+}
+
+.companion__shadow {
+  position: absolute;
+  right: 15%;
+  bottom: 0;
+  left: 15%;
+  height: 15%;
+  border-radius: 50%;
+  background: rgba(33, 44, 20, 0.25);
+  filter: blur(2px);
+}
+
+.companion.is-moving .companion__image {
+  animation: companion-walk 250ms ease-in-out infinite;
+}
+
+@keyframes companion-walk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-2px) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion.is-moving .companion__image {
+    animation: none;
+  }
+}
+
+.companion__image[src*='black-cat'] {
+  aspect-ratio: 207 / 260;
+  object-fit: contain;
+  object-position: center bottom;
+}

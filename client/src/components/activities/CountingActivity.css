@@ -1,0 +1,119 @@
+.counting-activity {
+  width: 100%;
+  min-width: 0;
+  color: #57331e;
+}
+.counting-activity__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 2cqw;
+  min-height: 28cqw;
+}
+.counting-activity__basket {
+  position: relative;
+  min-width: 0;
+  padding-left: 9%;
+  padding-bottom: 0;
+}
+.counting-activity__supplies {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 27cqw;
+  min-height: 190px;
+  padding: 1.2cqw;
+  border: 3px solid #edc88c;
+  border-radius: 2.5cqw;
+  background: linear-gradient(#fff6da, #ffe3af);
+  box-shadow:
+    0 6px 12px #57331e40,
+    inset 0 0 0 2px #fff;
+}
+.counting-activity__supplies h3 {
+  margin: 0 0 0.6cqw;
+  font-size: clamp(15px, 1.8cqw, 22px);
+  text-align: center;
+}
+.counting-activity__items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 0.6cqw;
+  height: calc(100% - 2.8cqw);
+}
+.counting-activity__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(23%, 8cqw);
+  aspect-ratio: 1;
+  padding: 0.3cqw;
+  border: 2px solid #e6c18b;
+  border-radius: 1.2cqw;
+  background: #fff5da80;
+  cursor: pointer;
+}
+.counting-activity__item .activity-item {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.counting-activity__items .counting-activity__item:not(:disabled):hover {
+  background: #fff9e8;
+}
+.counting-activity__item:disabled {
+  cursor: default;
+}
+.counting-activity__item:focus-visible {
+  outline: 3px solid #159ed5;
+  outline-offset: 2px;
+}
+.counting-activity__feedback {
+  color: #a23725;
+  font-weight: 800;
+  text-align: center;
+}
+.counting-activity__feedback.is-correct {
+  color: #397821;
+}
+.counting-activity__help {
+  margin: 6px 0;
+  padding: 10px;
+  border: 2px solid #dfba76;
+  border-radius: 18px;
+  background: #fff5cc;
+  font-weight: 700;
+  text-align: center;
+}
+.counting-activity__actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 14px;
+}
+@container (max-width: 620px) {
+  .counting-activity__workspace {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .counting-activity__basket {
+    width: 100%;
+    max-width: 350px;
+    padding: 0;
+    margin: auto;
+  }
+  .counting-activity__supplies {
+    height: 220px;
+    padding: 10px;
+  }
+  .counting-activity__items {
+    height: 175px;
+    gap: 5px;
+  }
+  .counting-activity__items .counting-activity__item {
+    width: min(22%, 55px);
+  }
+}

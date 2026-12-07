@@ -1,0 +1,563 @@
+.activity-scene {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  --scene-unit: 1cqw;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: clip;
+  border: 3px solid #c69a59;
+  border-radius: 24px;
+  background: #9e5534;
+}
+
+.activity-scene__background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.activity-scene__environment {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 66.6667cqw;
+  padding: 1.5cqw;
+  box-sizing: border-box;
+}
+
+.activity-scene__header {
+  display: flex;
+  position: relative;
+  z-index: 5;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1cqw;
+}
+
+.activity-scene__task-number,
+.activity-scene__progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.5cqw;
+  padding: 0.8cqw 1.8cqw;
+  border: 2px solid #dfae70;
+  border-radius: 999px;
+  background: linear-gradient(#fffdf3, #ffe4b4);
+  box-shadow:
+    0 4px 0 #95612e,
+    inset 0 0 0 2px #fff;
+}
+
+.activity-scene__task-number {
+  font-size: clamp(14px, 2cqw, 25px);
+  font-weight: 900;
+  color: #302014;
+  white-space: nowrap;
+}
+
+.activity-scene__progress {
+  gap: 0.45cqw;
+}
+
+.activity-scene__progress-step {
+  display: grid;
+  place-items: center;
+  width: clamp(12px, 2.5cqw, 32px);
+  aspect-ratio: 1;
+  border: 2px solid #c59a63;
+  border-radius: 50%;
+  background: #fff2d7;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.activity-scene__progress-step.is-current {
+  background: linear-gradient(#ffe97b, #ffc900);
+  border-color: #df9200;
+}
+.activity-scene__progress-step.is-completed {
+  background: linear-gradient(#9adf44, #438e18);
+  border-color: #40851c;
+}
+.activity-scene__progress-step svg {
+  max-width: 90%;
+  max-height: 90%;
+}
+
+.activity-scene__conversation {
+  position: relative;
+  min-height: 19cqw;
+  padding-top: 1cqw;
+}
+.activity-scene__npc {
+  position: absolute;
+  z-index: 1;
+  top: 1cqw;
+  left: 2%;
+  width: 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.activity-scene__npc img {
+  display: block;
+  width: 100%;
+  height: 32cqw;
+  object-fit: contain;
+  object-position: top center;
+}
+.activity-scene__npc.is-portrait img {
+  width: 70%;
+  height: 16cqw;
+  object-fit: cover;
+  border: 4px solid #f3d6a2;
+  border-radius: 25%;
+}
+.activity-scene__npc > span {
+  font-size: 14cqw;
+  line-height: 32cqw;
+}
+.activity-scene__npc strong {
+  font-size: clamp(12px, 1.4cqw, 17px);
+  border: 2px solid #cb9958;
+  border-radius: 999px;
+  background: #fff4d9;
+  padding: 3px 8px;
+  color: #57331e;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.activity-scene__speech {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  box-sizing: border-box;
+  width: 67%;
+  min-height: 12cqw;
+  margin-left: 31%;
+  padding: 1.8cqw;
+  border: 3px solid #e0b47c;
+  border-radius: 3cqw;
+  background: linear-gradient(#fffdf6, #ffebc8);
+  box-shadow:
+    0 5px 12px #57331e35,
+    inset 0 0 0 2px #fff;
+}
+
+.activity-scene__speech::before {
+  position: absolute;
+  bottom: 0;
+  left: -2cqw;
+  width: 3cqw;
+  height: 3cqw;
+  background: #ffebc8;
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  content: '';
+}
+
+.activity-scene__speech p {
+  margin: 0;
+  color: #24170e;
+  font-size: clamp(16px, 2.6cqw, 34px);
+  font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.activity-scene__speaker {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(40px, 6.5cqw, 82px);
+  aspect-ratio: 1;
+  padding: clamp(7px, 1cqw, 12px);
+  border: 3px solid #367e16;
+  border-radius: 50%;
+  background: linear-gradient(#91d936, #469b12);
+  box-shadow:
+    0 4px 0 #286411,
+    inset 0 0 0 2px #c5ed86;
+  color: white;
+  cursor: pointer;
+}
+.activity-scene__speaker svg {
+  width: 100%;
+  height: auto;
+}
+.activity-scene__speaker:focus-visible {
+  outline: 3px solid #159ed5;
+  outline-offset: 4px;
+}
+.activity-scene__audio-message {
+  position: relative;
+  z-index: 5;
+  margin: 5px 0 0 33%;
+  padding: 5px;
+  border-radius: 10px;
+  background: #fff4d9;
+  color: #57331e;
+  font-size: 13px;
+}
+.activity-scene__table {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.activity-scene__table
+  > :is(.counting-activity, .arithmetic-practice, .money-activity) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  gap: 0.5cqw;
+}
+
+.activity-scene
+  :is(
+    .counting-activity__workspace,
+    .arithmetic-practice__workspace,
+    .money-activity__workspace
+  ) {
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+  padding: 4px 4px 8px;
+  align-items: center;
+}
+
+.activity-scene
+  :is(
+    .counting-activity__actions,
+    .arithmetic-practice__actions,
+    .money-activity__actions
+  ) {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1.5cqw;
+  margin-top: auto;
+  padding: 4px 0 7px;
+}
+
+.activity-scene
+  :is(
+    .counting-activity__actions,
+    .arithmetic-practice__actions,
+    .money-activity__actions
+  )
+  button {
+  min-width: 0;
+  height: clamp(44px, 6cqw, 75px);
+  min-height: 0;
+  padding: 6px 8px;
+  font-size: clamp(14px, 2cqw, 25px);
+  font-weight: 900;
+}
+
+.activity-scene
+  :is(
+    .counting-activity__actions,
+    .arithmetic-practice__actions,
+    .money-activity__actions
+  )
+  button:nth-child(2) {
+  height: clamp(50px, 7cqw, 85px);
+  font-size: clamp(18px, 3cqw, 38px);
+}
+
+.activity-scene
+  :is(
+    .counting-activity__feedback,
+    .arithmetic-practice__feedback,
+    .money-activity__feedback
+  ) {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font-size: clamp(13px, 1.6cqw, 18px);
+  text-align: center;
+}
+
+.activity-scene
+  :is(
+    .counting-activity__feedback,
+    .arithmetic-practice__feedback,
+    .money-activity__feedback
+  ):not(:empty) {
+  padding: 4px 8px;
+  border: 2px solid #d4af77;
+  background: #fff7df;
+}
+
+.activity-scene :is(.counting-activity__help, .money-activity__help) {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: clamp(13px, 1.4cqw, 17px);
+}
+
+@media (min-width: 769px) and (min-height: 500px) {
+  .activity-scene {
+    container-type: size;
+    --scene-unit: min(1cqw, 1.5cqh);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .activity-scene__environment {
+    height: 100%;
+    min-height: 0;
+    padding: clamp(8px, var(--scene-unit), 16px);
+    grid-template-rows: auto minmax(0, 24cqh) minmax(0, 1fr);
+  }
+
+  .activity-scene__conversation {
+    min-height: 0;
+    padding-top: 1cqh;
+  }
+
+  .activity-scene__npc {
+    top: 0;
+    left: 1%;
+    width: 34%;
+  }
+
+  .activity-scene__npc img {
+    height: min(34cqw, 44cqh);
+  }
+
+  .activity-scene__npc.is-portrait img {
+    height: min(16cqw, 25cqh);
+  }
+
+  .activity-scene__speech {
+    min-height: min(12cqw, 19cqh);
+    padding: clamp(10px, 1.6cqh, 22px);
+    gap: 1cqw;
+  }
+
+  .activity-scene__speech p {
+    font-size: clamp(17px, calc(2.6 * var(--scene-unit)), 34px);
+  }
+
+  .activity-scene__speaker {
+    width: clamp(44px, 9cqh, 78px);
+    padding: 8px;
+  }
+
+  .activity-scene__task-number,
+  .activity-scene__progress {
+    min-height: 0;
+    padding: 5px 14px;
+  }
+
+  .activity-scene__task-number {
+    font-size: clamp(14px, calc(2 * var(--scene-unit)), 24px);
+  }
+
+  .activity-scene__progress-step {
+    width: clamp(12px, 3.4cqh, 30px);
+  }
+
+  .activity-scene
+    :is(
+      .counting-activity__workspace,
+      .arithmetic-practice__workspace,
+      .money-activity__workspace
+    ) {
+    overflow: auto;
+    align-items: safe center;
+    scrollbar-width: thin;
+  }
+
+  .activity-scene
+    :is(
+      .counting-activity__actions,
+      .arithmetic-practice__actions,
+      .money-activity__actions
+    )
+    button {
+    height: clamp(44px, 8cqh, 75px);
+    font-size: clamp(15px, calc(2 * var(--scene-unit)), 25px);
+  }
+
+  .activity-scene
+    :is(
+      .counting-activity__actions,
+      .arithmetic-practice__actions,
+      .money-activity__actions
+    )
+    button:nth-child(2) {
+    height: clamp(48px, 9cqh, 85px);
+    font-size: clamp(19px, calc(3 * var(--scene-unit)), 36px);
+  }
+
+  .activity-scene .counting-activity__basket {
+    padding-left: 0;
+  }
+
+  .activity-scene .counting-activity__basket .activity-basket {
+    max-width: min(43cqw, 61cqh);
+  }
+
+  .activity-scene .counting-activity__supplies {
+    height: min(27cqw, 40cqh);
+    min-height: 0;
+  }
+
+  .activity-scene .counting-activity__items {
+    height: calc(100% - 30px);
+  }
+
+  .activity-scene .counting-activity__items .counting-activity__item {
+    width: min(23%, 8cqw, 10cqh);
+  }
+}
+
+@media (max-width: 768px), (max-height: 499px) {
+  .activity-scene__environment {
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .activity-scene__conversation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 0;
+  }
+
+  .activity-scene__npc {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .activity-scene__npc img {
+    height: auto;
+  }
+
+  .activity-scene__speech {
+    width: 100%;
+    margin: 0;
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .activity-scene__audio-message {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .activity-scene
+    :is(
+      .counting-activity__actions,
+      .arithmetic-practice__actions,
+      .money-activity__actions
+    ) {
+    position: sticky;
+    z-index: 6;
+    bottom: 0;
+    background: #f5d69c;
+    border-radius: 12px;
+    padding: 6px;
+  }
+}
+
+@container (max-width: 620px) {
+  .activity-scene__header {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .activity-scene__speech {
+    gap: 8px;
+    flex-direction: column;
+    border-radius: 18px;
+  }
+
+  .activity-scene__speech p {
+    font-size: 15px;
+  }
+
+  .activity-scene__progress-step {
+    width: clamp(12px, 4cqw, 24px);
+  }
+
+  .activity-scene
+    :is(
+      .counting-activity__actions,
+      .arithmetic-practice__actions,
+      .money-activity__actions
+    )
+    button {
+    height: auto;
+    min-height: 44px;
+    padding: 6px;
+    font-size: 13px;
+  }
+
+  .activity-scene
+    :is(
+      .counting-activity__actions,
+      .arithmetic-practice__actions,
+      .money-activity__actions
+    )
+    button:nth-child(2) {
+    height: auto;
+    min-height: 48px;
+    font-size: 16px;
+    gap: 4px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 499px) {
+  .activity-scene__npc img {
+    max-height: 120px;
+    object-fit: contain;
+  }
+
+  .activity-scene__task-number,
+  .activity-scene__progress {
+    min-height: 0;
+    padding: 4px 10px;
+  }
+
+  .activity-scene__progress-step {
+    width: 18px;
+  }
+
+  .activity-scene__speech p {
+    font-size: 17px;
+  }
+
+  .activity-scene__speaker {
+    width: 44px;
+  }
+}

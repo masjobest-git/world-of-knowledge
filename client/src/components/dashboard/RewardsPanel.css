@@ -1,0 +1,54 @@
+.rewards-panel {
+  margin-top: 24px;
+}
+
+.rewards-panel__summary,
+.rewards-panel__note {
+  margin: 12px 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.rewards-panel__summary {
+  font-weight: 800;
+}
+
+.rewards-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+}
+
+.rewards-panel__achievement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 12px;
+  border: 2px solid #d2b585;
+  border-radius: 16px;
+  background: #fff6e0;
+  text-align: center;
+}
+
+.rewards-panel__achievement.is-earned {
+  border-color: #86b34b;
+  background: #edf7d7;
+}
+
+.rewards-panel__achievement h3,
+.rewards-panel__achievement p {
+  margin: 0;
+}
+
+.rewards-panel__achievement strong {
+  color: #57331e;
+}
+
+.rewards-panel__notice {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}

@@ -25,6 +25,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "game.api_security.api_security_headers",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -105,3 +106,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 
 CSRF_COOKIE_SECURE = not DEBUG
+
+CSRF_FAILURE_VIEW = "game.api_security.csrf_rejected"
+
+PARENT_DASHBOARD_ENABLED = os.environ.get("PARENT_DASHBOARD_ENABLED", "false").lower() == "true"

@@ -1,0 +1,23 @@
+.game-layout {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+  background: linear-gradient(180deg, #76c9ed 0%, #b8e5f4 35%, #e8f2c5 100%);
+}
+
+.game-layout__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .game-layout__content {
+    min-width: 0;
+  }
+}

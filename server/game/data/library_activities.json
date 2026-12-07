@@ -1,0 +1,936 @@
+[
+  {
+    "id": "alphabet-1",
+    "topic": "alphabet",
+    "position": 1,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "APPLE",
+      "translation": "Jabuka",
+      "picture": "apple",
+      "tiles": [
+        "P",
+        "E",
+        "A",
+        "L",
+        "P"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-2",
+    "topic": "alphabet",
+    "position": 2,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "BALL",
+      "translation": "Lopta",
+      "picture": "ball",
+      "tiles": [
+        "L",
+        "A",
+        "B",
+        "L"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-3",
+    "topic": "alphabet",
+    "position": 3,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "CAT",
+      "translation": "Mačka",
+      "picture": "cat",
+      "tiles": [
+        "T",
+        "C",
+        "A"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-4",
+    "topic": "alphabet",
+    "position": 4,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "DOG",
+      "translation": "Pas",
+      "picture": "dog",
+      "tiles": [
+        "G",
+        "D",
+        "O"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-5",
+    "topic": "alphabet",
+    "position": 5,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "EGG",
+      "translation": "Jaje",
+      "picture": "egg",
+      "tiles": [
+        "G",
+        "G",
+        "E"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-6",
+    "topic": "alphabet",
+    "position": 6,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "FISH",
+      "translation": "Riba",
+      "picture": "fish",
+      "tiles": [
+        "S",
+        "H",
+        "F",
+        "I"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-7",
+    "topic": "alphabet",
+    "position": 7,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "GIRL",
+      "translation": "Djevojčica",
+      "picture": "girl",
+      "tiles": [
+        "L",
+        "G",
+        "I",
+        "R"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-8",
+    "topic": "alphabet",
+    "position": 8,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "HOUSE",
+      "translation": "Kuća",
+      "picture": "house",
+      "tiles": [
+        "U",
+        "O",
+        "H",
+        "E",
+        "S"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-9",
+    "topic": "alphabet",
+    "position": 9,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "ICE CREAM",
+      "translation": "Sladoled",
+      "picture": "ice-cream",
+      "tiles": [
+        "C",
+        "R",
+        "E",
+        "M",
+        "I",
+        "E",
+        "A",
+        "C"
+      ]
+    }
+  },
+  {
+    "id": "alphabet-10",
+    "topic": "alphabet",
+    "position": 10,
+    "prompt": "Poslušaj riječ i složi slova!",
+    "activity": {
+      "type": "spelling",
+      "word": "JUICE",
+      "translation": "Sok",
+      "picture": "juice",
+      "tiles": [
+        "U",
+        "E",
+        "J",
+        "C",
+        "I"
+      ]
+    }
+  },
+  {
+    "id": "numbers-1",
+    "topic": "numbers",
+    "position": 1,
+    "prompt": "Kako se na engleskom kaže broj 1?",
+    "options": [
+      "one",
+      "two",
+      "three"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "numbers-2",
+    "topic": "numbers",
+    "position": 2,
+    "prompt": "Koji broj znači two?",
+    "options": [
+      "1",
+      "2",
+      "3"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "numbers-3",
+    "topic": "numbers",
+    "position": 3,
+    "prompt": "Kako se na engleskom kaže broj 3?",
+    "options": [
+      "four",
+      "three",
+      "five"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "numbers-4",
+    "topic": "numbers",
+    "position": 4,
+    "prompt": "Koji broj znači four?",
+    "options": [
+      "3",
+      "4",
+      "5"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "numbers-5",
+    "topic": "numbers",
+    "position": 5,
+    "prompt": "Kako se na engleskom kaže broj 5?",
+    "options": [
+      "five",
+      "six",
+      "seven"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "numbers-6",
+    "topic": "numbers",
+    "position": 6,
+    "prompt": "Koji broj znači six?",
+    "options": [
+      "6",
+      "7",
+      "8"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "numbers-7",
+    "topic": "numbers",
+    "position": 7,
+    "prompt": "Kako se na engleskom kaže broj 7?",
+    "options": [
+      "seven",
+      "six",
+      "eight"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "numbers-8",
+    "topic": "numbers",
+    "position": 8,
+    "prompt": "Koji broj znači eight?",
+    "options": [
+      "7",
+      "9",
+      "8"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "numbers-9",
+    "topic": "numbers",
+    "position": 9,
+    "prompt": "Kako se na engleskom kaže broj 9?",
+    "options": [
+      "eight",
+      "ten",
+      "nine"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "numbers-10",
+    "topic": "numbers",
+    "position": 10,
+    "prompt": "Koji broj znači ten?",
+    "options": [
+      "9",
+      "11",
+      "10"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "colors-shapes-1",
+    "topic": "colors-shapes",
+    "position": 1,
+    "prompt": "Koja riječ znači crvena?",
+    "options": [
+      "blue",
+      "green",
+      "red"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "colors-shapes-2",
+    "topic": "colors-shapes",
+    "position": 2,
+    "prompt": "Koja riječ znači plava?",
+    "options": [
+      "blue",
+      "yellow",
+      "red"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "colors-shapes-3",
+    "topic": "colors-shapes",
+    "position": 3,
+    "prompt": "Koja riječ znači zelena?",
+    "options": [
+      "black",
+      "green",
+      "blue"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "colors-shapes-4",
+    "topic": "colors-shapes",
+    "position": 4,
+    "prompt": "Koja riječ znači žuta?",
+    "options": [
+      "yellow",
+      "white",
+      "green"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "colors-shapes-5",
+    "topic": "colors-shapes",
+    "position": 5,
+    "prompt": "Koja riječ znači bijela?",
+    "options": [
+      "black",
+      "red",
+      "white"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "colors-shapes-6",
+    "topic": "colors-shapes",
+    "position": 6,
+    "prompt": "Koja riječ znači crna?",
+    "options": [
+      "white",
+      "black",
+      "pink"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "colors-shapes-7",
+    "topic": "colors-shapes",
+    "position": 7,
+    "prompt": "Kako se na engleskom kaže krug?",
+    "options": [
+      "square",
+      "circle",
+      "triangle"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "colors-shapes-8",
+    "topic": "colors-shapes",
+    "position": 8,
+    "prompt": "Kako se na engleskom kaže kvadrat?",
+    "options": [
+      "circle",
+      "square",
+      "rectangle"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "colors-shapes-9",
+    "topic": "colors-shapes",
+    "position": 9,
+    "prompt": "Kako se na engleskom kaže trougao?",
+    "options": [
+      "circle",
+      "triangle",
+      "square"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "colors-shapes-10",
+    "topic": "colors-shapes",
+    "position": 10,
+    "prompt": "Kako se na engleskom kaže pravougaonik?",
+    "options": [
+      "triangle",
+      "rectangle",
+      "circle"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "animals-1",
+    "topic": "animals",
+    "position": 1,
+    "prompt": "Kako se na engleskom kaže pas?",
+    "options": [
+      "cat",
+      "dog",
+      "bird"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "animals-2",
+    "topic": "animals",
+    "position": 2,
+    "prompt": "Kako se na engleskom kaže mačka?",
+    "options": [
+      "cat",
+      "dog",
+      "fish"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "animals-3",
+    "topic": "animals",
+    "position": 3,
+    "prompt": "Koja riječ znači ptica?",
+    "options": [
+      "rabbit",
+      "bird",
+      "horse"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "animals-4",
+    "topic": "animals",
+    "position": 4,
+    "prompt": "Koja riječ znači riba?",
+    "options": [
+      "bird",
+      "frog",
+      "fish"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "animals-5",
+    "topic": "animals",
+    "position": 5,
+    "prompt": "Kako se na engleskom kaže zec?",
+    "options": [
+      "rabbit",
+      "bear",
+      "cat"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "animals-6",
+    "topic": "animals",
+    "position": 6,
+    "prompt": "Kako se na engleskom kaže konj?",
+    "options": [
+      "cow",
+      "horse",
+      "sheep"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "animals-7",
+    "topic": "animals",
+    "position": 7,
+    "prompt": "Koja riječ znači krava?",
+    "options": [
+      "horse",
+      "cow",
+      "duck"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "animals-8",
+    "topic": "animals",
+    "position": 8,
+    "prompt": "Koja riječ znači medvjed?",
+    "options": [
+      "rabbit",
+      "bear",
+      "dog"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "animals-9",
+    "topic": "animals",
+    "position": 9,
+    "prompt": "Kako se na engleskom kaže žaba?",
+    "options": [
+      "fish",
+      "bird",
+      "frog"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "animals-10",
+    "topic": "animals",
+    "position": 10,
+    "prompt": "Kako se na engleskom kaže patka?",
+    "options": [
+      "duck",
+      "cat",
+      "cow"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "everyday-objects-1",
+    "topic": "everyday-objects",
+    "position": 1,
+    "prompt": "Koja riječ znači knjiga?",
+    "options": [
+      "book",
+      "pen",
+      "bag"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "everyday-objects-2",
+    "topic": "everyday-objects",
+    "position": 2,
+    "prompt": "Koja riječ znači olovka?",
+    "options": [
+      "pencil",
+      "chair",
+      "book"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "everyday-objects-3",
+    "topic": "everyday-objects",
+    "position": 3,
+    "prompt": "Kako se na engleskom kaže stolica?",
+    "options": [
+      "table",
+      "chair",
+      "door"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "everyday-objects-4",
+    "topic": "everyday-objects",
+    "position": 4,
+    "prompt": "Kako se na engleskom kaže sto?",
+    "options": [
+      "chair",
+      "bed",
+      "table"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "everyday-objects-5",
+    "topic": "everyday-objects",
+    "position": 5,
+    "prompt": "Koja riječ znači vrata?",
+    "options": [
+      "door",
+      "window",
+      "bag"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "everyday-objects-6",
+    "topic": "everyday-objects",
+    "position": 6,
+    "prompt": "Koja riječ znači prozor?",
+    "options": [
+      "door",
+      "window",
+      "book"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "everyday-objects-7",
+    "topic": "everyday-objects",
+    "position": 7,
+    "prompt": "Kako se na engleskom kaže torba?",
+    "options": [
+      "cup",
+      "bag",
+      "pencil"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "everyday-objects-8",
+    "topic": "everyday-objects",
+    "position": 8,
+    "prompt": "Kako se na engleskom kaže šolja?",
+    "options": [
+      "book",
+      "bed",
+      "cup"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "everyday-objects-9",
+    "topic": "everyday-objects",
+    "position": 9,
+    "prompt": "Koja riječ znači lopta?",
+    "options": [
+      "ball",
+      "bag",
+      "chair"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "everyday-objects-10",
+    "topic": "everyday-objects",
+    "position": 10,
+    "prompt": "Koja riječ znači krevet?",
+    "options": [
+      "bed",
+      "table",
+      "door"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "simple-sentences-1",
+    "topic": "simple-sentences",
+    "position": 1,
+    "prompt": "Kako pozdravljamo nekoga na engleskom?",
+    "options": [
+      "Goodbye!",
+      "Thank you!",
+      "Hello!"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "simple-sentences-2",
+    "topic": "simple-sentences",
+    "position": 2,
+    "prompt": "Kako kažemo Hvala?",
+    "options": [
+      "Thank you!",
+      "Hello!",
+      "Good night!"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "simple-sentences-3",
+    "topic": "simple-sentences",
+    "position": 3,
+    "prompt": "Kako kažemo Dobro jutro?",
+    "options": [
+      "Good morning!",
+      "Good night!",
+      "Goodbye!"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "simple-sentences-4",
+    "topic": "simple-sentences",
+    "position": 4,
+    "prompt": "Kako kažemo Doviđenja?",
+    "options": [
+      "Hello!",
+      "Goodbye!",
+      "Please!"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "simple-sentences-5",
+    "topic": "simple-sentences",
+    "position": 5,
+    "prompt": "Dopuni: I __ a book.",
+    "options": [
+      "am",
+      "is",
+      "have"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "simple-sentences-6",
+    "topic": "simple-sentences",
+    "position": 6,
+    "prompt": "Dopuni: I __ happy.",
+    "options": [
+      "have",
+      "are",
+      "am"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "simple-sentences-7",
+    "topic": "simple-sentences",
+    "position": 7,
+    "prompt": "Dopuni: This __ a cat.",
+    "options": [
+      "am",
+      "are",
+      "is"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "simple-sentences-8",
+    "topic": "simple-sentences",
+    "position": 8,
+    "prompt": "Kako kažemo Volim jabuke?",
+    "options": [
+      "I like books.",
+      "I have apples.",
+      "I like apples."
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "simple-sentences-9",
+    "topic": "simple-sentences",
+    "position": 9,
+    "prompt": "Kako pitamo Kako si?",
+    "options": [
+      "What is this?",
+      "How old are you?",
+      "How are you?"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "simple-sentences-10",
+    "topic": "simple-sentences",
+    "position": 10,
+    "prompt": "Kako kažemo Laku noć?",
+    "options": [
+      "Good morning!",
+      "Good afternoon!",
+      "Good night!"
+    ],
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  }
+]

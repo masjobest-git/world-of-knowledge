@@ -1,7 +1,10 @@
-
 import { useState } from 'react'
 
 import { useAuth } from '../../context/AuthContext'
+import GamePanel from '../ui/GamePanel'
+import GameButton from '../ui/GameButton'
+import GameIcon from '../ui/GameIcon'
+
 import './Auth.css'
 
 export default function LoginForm({ onRegister }) {
@@ -28,57 +31,85 @@ export default function LoginForm({ onRegister }) {
   }
 
   return (
-    <section className="auth-card">
-      <h2>Welcome back!</h2>
-      <p>Log in to continue your adventure.</p>
+    <GamePanel title="Prijava" className="auth-card">
+      <div className="auth-heading">
+        <GameIcon name="book" size="xlarge" />
+
+        <h2>Dobro došli u Svijet znanja!</h2>
+
+        <p>Igrači nastavljaju avanturu, a roditelji ulaze u svoj portal.</p>
+      </div>
 
       <form className="auth-form" onSubmit={handleSubmit}>
         {error && (
-          <p className="auth-error" role="alert">{error}</p>
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
         )}
 
-        <label htmlFor="login-username">Username</label>
+        <div className="auth-field">
+          <label htmlFor="login-username">Korisničko ime</label>
 
-        <input
-          id="login-username"
-          type="text"
-          autoComplete="username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          required
-        />
+          <input
+            id="login-username"
+            type="text"
+            autoComplete="username"
+            placeholder="Unesi korisničko ime"
+            maxLength={150}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            required
+            disabled={loading}
+          />
+        </div>
 
-        <label htmlFor="login-password">Password</label>
+        <div className="auth-field">
+          <label htmlFor="login-password">Lozinka</label>
 
-        <input
-          id="login-password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-        />
+          <input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Unesi lozinku"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            disabled={loading}
+          />
+        </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Logging in...' : 'Log In'}
-        </button>
+        <GameButton
+          type="submit"
+          variant="success"
+          disabled={loading}
+          className="auth-submit"
+        >
+          {loading ? 'Prijavljivanje...' : 'Prijavi se'}
+          {!loading && <span aria-hidden="true">→</span>}
+        </GameButton>
       </form>
 
-      <button
-        className="auth-link"
-        onClick={onRegister}
-        disabled={loading}
-      >
-        Create an account
-      </button>
+      <div className="auth-divider">
+        <span>ili</span>
+      </div>
 
-      <button
-        className="auth-secondary"
-        onClick={continueAsGuest}
-        disabled={loading}
-      >
-        Continue as Guest
-      </button>
-    </section>
+      <div className="auth-actions">
+        <GameButton variant="gold" onClick={onRegister} disabled={loading}>
+          Kreiraj svoj nalog
+        </GameButton>
+
+        <GameButton
+          variant="secondary"
+          onClick={continueAsGuest}
+          disabled={loading}
+        >
+          Istraži kao gost
+        </GameButton>
+      </div>
+
+      <p className="auth-note">
+        Tvoj grad i osvojene nagrade čuvaju se kada igraš sa svojim nalogom.
+      </p>
+    </GamePanel>
   )
 }

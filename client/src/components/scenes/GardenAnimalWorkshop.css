@@ -1,0 +1,914 @@
+.garden-animal-workshop {
+  position: fixed;
+  inset: 8px;
+  z-index: 10000;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  container-type: inline-size;
+  border: 4px double #f5d184;
+  border-radius: 22px;
+  background: #fff0c7;
+  box-shadow:
+    0 3px 0 #86602c,
+    0 8px 18px #22472255;
+  outline: 8px solid #299fbd;
+  overflow: hidden;
+  color: #56321b;
+  padding: 7px;
+}
+.garden-animal-workshop__header {
+  position: absolute;
+  inset: 1.5% 1.3% auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 4.4fr) 1fr;
+  align-items: start;
+  gap: 1cqw;
+  z-index: 3;
+  pointer-events: none;
+}
+.garden-animal-workshop__title {
+  justify-self: center;
+  width: 68%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.8cqh 0.8cqw;
+  text-align: center;
+  font:
+    bold clamp(20px, 4.3cqh, 42px)/1.13 Georgia,
+    serif;
+  color: #fff4d9;
+  text-shadow: 0 2px 2px #44210d;
+  border: 3px solid #e4b66a;
+  border-radius: 20% / 27%;
+  background:
+    repeating-linear-gradient(2deg, #ffffff07 0 1px, transparent 1px 7px),
+    linear-gradient(#a66b37, #69401f);
+  box-shadow:
+    inset 0 0 0 2px #f7cf8a55,
+    0 4px 0 #663611,
+    0 6px 12px #40210f66;
+}
+.garden-animal-workshop__stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  container-type: size;
+  border: 1px solid #d7a45b;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.garden-animal-workshop__garden {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.garden-animal-workshop__background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+.garden-animal-workshop__button,
+.garden-animal-workshop__tool {
+  border: 2px solid #c28d44;
+  border-radius: 18px;
+  background: linear-gradient(#fff9e5, #ffe6b0);
+  box-shadow:
+    inset 0 0 0 2px #fff6d8,
+    0 3px 0 #926027,
+    0 4px 7px #4a291c33;
+  color: #56321b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+.garden-animal-workshop__button {
+  padding: 0.54em 0.85em;
+  font-size: clamp(12px, 2.2cqh, 19px);
+  line-height: 1.2;
+}
+.garden-animal-workshop__back {
+  justify-self: start;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.garden-animal-workshop__score {
+  justify-self: end;
+  padding: 0.53em 0.8em;
+  background: linear-gradient(#b87935, #8b4c1f);
+  color: #fff4d4;
+  border: 2px solid #efc775;
+  border-radius: 999px;
+  font-size: clamp(12px, 2.5cqh, 21px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.garden-animal-workshop__instruction {
+  position: absolute;
+  box-sizing: border-box;
+  top: 10%;
+  left: 19%;
+  width: 28%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45cqh;
+  padding: 1.35cqh 1.1cqw;
+  border: 2px solid #ce964d;
+  border-radius: 16% / 28%;
+  background: linear-gradient(#fffaf0, #fce5b5);
+  box-shadow:
+    0 3px #98642f,
+    0 5px 12px #43260f44;
+  z-index: 2;
+}
+.garden-animal-workshop__instruction span {
+  font-size: clamp(11px, 1.5cqh, 15px);
+  color: #795532;
+  font-weight: 800;
+}
+.garden-animal-workshop__instruction h3 {
+  margin: 0;
+  font-size: clamp(16px, 3.2cqh, 30px);
+  line-height: 1.1;
+}
+.garden-animal-workshop__instruction p {
+  margin: 0;
+  font-size: clamp(13px, 2.45cqh, 22px);
+  line-height: 1.2;
+}
+.garden-animal-workshop__instruction small {
+  font-size: 11px;
+}
+.garden-animal-workshop__listen {
+  padding: 0.35em 1em;
+  border: 1px solid #b1e4f9;
+  border-radius: 999px;
+  background: linear-gradient(#4fb0dc, #096990);
+  color: white;
+  box-shadow: 0 2px 0 #05496a;
+  font: inherit;
+  font-size: clamp(13px, 2.2cqh, 20px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.garden-animal-workshop__display {
+  position: absolute;
+  top: 29%;
+  left: 28%;
+  width: 47%;
+  height: 38%;
+  display: grid;
+  place-items: center;
+}
+
+.garden-animal-workshop__target {
+  position: absolute;
+  inset: 52% 0 3%;
+  background: transparent;
+  border: 0;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  cursor: pointer;
+}
+.garden-animal-workshop__target:disabled {
+  cursor: default;
+}
+.garden-animal-workshop__target:not(:disabled):hover,
+.garden-animal-workshop__target:not(:disabled):focus-visible {
+  background: #ffe18a35;
+  box-shadow: inset 0 0 0 3px #fff2a5;
+  outline: none;
+}
+.garden-animal-workshop__tools {
+  position: absolute;
+  left: 26%;
+  top: 67%;
+  width: 48%;
+  height: 17.5%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8cqw;
+}
+.garden-animal-workshop__tool {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2cqh;
+  padding: 0.45cqh 0.4cqw;
+  font-size: clamp(12px, 2.45cqh, 23px);
+  line-height: 1.12;
+  text-align: center;
+}
+.garden-animal-workshop__tool span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.garden-animal-workshop__icon {
+  display: block;
+  width: 100%;
+  height: min(11cqh, 112px);
+  object-fit: contain;
+  flex-shrink: 1;
+  min-height: 0;
+  filter: drop-shadow(0 3px 2px #61391b44);
+  transform: none;
+}
+.garden-animal-workshop__tool.is-selected {
+  background: linear-gradient(#efffcd, #b7df76);
+  border-color: #4b8d2b;
+}
+.garden-animal-workshop__tool.is-guided {
+  outline: 3px solid #fff085;
+  outline-offset: 2px;
+  box-shadow: 0 0 15px #ffdc63;
+}
+.garden-animal-workshop__button:focus-visible,
+.garden-animal-workshop__tool:focus-visible,
+.garden-animal-workshop__listen:focus-visible {
+  outline: 3px solid #fff085;
+  outline-offset: 3px;
+}
+.garden-animal-workshop__button:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.garden-animal-workshop__tool:disabled {
+  cursor: default;
+}
+.garden-animal-workshop__tool:not(:disabled):hover,
+.garden-animal-workshop__button:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+.garden-animal-workshop__footer {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 86%;
+  bottom: 1.5%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.7cqh 1cqw;
+  align-items: center;
+}
+.garden-animal-workshop__actions {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6cqw;
+}
+.garden-animal-workshop__actions .garden-animal-workshop__button {
+  font-size: clamp(12px, 1.85cqh, 19px);
+  white-space: nowrap;
+}
+.garden-animal-workshop__primary {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: 48%;
+  min-width: max-content;
+  box-sizing: border-box;
+  white-space: nowrap;
+  font-size: clamp(13px, 2.5cqh, 24px);
+  padding: 0.38em 1.4em;
+  border-radius: 999px;
+  background: linear-gradient(#b6ea79, #579f30);
+  border-color: #4f892e;
+  color: #fff;
+  text-shadow: 0 1px 2px #2e641d;
+}
+.garden-animal-workshop__help {
+  background: linear-gradient(#efffc8, #d0e68f);
+  border-color: #96b257;
+}
+.garden-animal-workshop__progress {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  width: 80%;
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.45cqw;
+  justify-content: center;
+  align-items: center;
+  padding: 0.45cqh;
+  border: 2px solid #c58b43;
+  border-radius: 999px;
+  background: linear-gradient(#fff9e5, #f3d397);
+  box-shadow: 0 3px #94602b;
+}
+.garden-animal-workshop__progress span {
+  display: grid;
+  place-items: center;
+  width: 3.25cqh;
+  aspect-ratio: 1;
+  border: 1px solid #b48948;
+  border-radius: 50%;
+  background: #fff8e5;
+  font-size: clamp(11px, 2cqh, 19px);
+  font-weight: 800;
+}
+.garden-animal-workshop__progress .is-current {
+  background: #ffcf56;
+  outline: 2px solid #ffdc75;
+  outline-offset: 1px;
+}
+.garden-animal-workshop__progress .is-done {
+  background: linear-gradient(#91cd55, #478828);
+  color: white;
+}
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world > div:not([hidden]) .garden-animal-workshop
+  ) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world > div:not([hidden]) .garden-animal-workshop
+  )
+  > .adventure-panel {
+  display: none;
+}
+.garden-animal-workshop__audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55cqw;
+  flex-wrap: wrap;
+}
+.garden-animal-workshop__auto {
+  border: 1px solid #d4a85f;
+  border-radius: 999px;
+  background: #fff2d5;
+  color: #674522;
+  font: inherit;
+  font-size: clamp(11px, 1.5cqh, 14px);
+  font-weight: 700;
+  padding: 0.3em 0.65em;
+  cursor: pointer;
+}
+.garden-animal-workshop__auto[aria-pressed='false'] {
+  opacity: 0.75;
+}
+.garden-animal-workshop__feedback {
+  position: absolute;
+  left: 29%;
+  top: 61.5%;
+  width: 42%;
+  min-height: 4.5%;
+  margin: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 0.35em 0.7em;
+  background: #61391bf0;
+  border: 1px solid #efc576;
+  border-radius: 999px;
+  color: #fff7da;
+  font-size: clamp(12px, 2.25cqh, 22px);
+  line-height: 1.1;
+  font-weight: 750;
+}
+body:has(.dashboard-world > div:not([hidden]) .garden-animal-workshop) {
+  overflow: hidden;
+}
+.dashboard-layout:has(
+  .dashboard-world > div:not([hidden]) .garden-animal-workshop
+) {
+  isolation: auto;
+}
+@media (max-width: 768px), (max-height: 499px), (max-aspect-ratio: 5/4) {
+  .garden-animal-workshop {
+    inset: 4px;
+    max-width: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .garden-animal-workshop__header {
+    position: relative;
+    inset: auto;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    pointer-events: auto;
+  }
+  .garden-animal-workshop__title {
+    grid-row: 2;
+    grid-column: 1/-1;
+    font-size: 22px;
+    padding: 9px 4px;
+    width: 100%;
+  }
+  .garden-animal-workshop__score {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .garden-animal-workshop__stage {
+    height: auto;
+    aspect-ratio: auto;
+    min-height: 100%;
+    box-sizing: border-box;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px;
+    background: linear-gradient(#fff9e8, #ffedc8);
+  }
+  .garden-animal-workshop__garden {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1672 / 941;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  .garden-animal-workshop__instruction,
+  .garden-animal-workshop__feedback,
+  .garden-animal-workshop__tools,
+  .garden-animal-workshop__footer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .garden-animal-workshop__instruction {
+    padding: 10px 7px;
+    border-radius: 13px;
+    max-height: none;
+  }
+  .garden-animal-workshop__instruction h3 {
+    font-size: 20px;
+  }
+  .garden-animal-workshop__instruction p {
+    font-size: 15px;
+  }
+  .garden-animal-workshop__feedback {
+    font-size: 13px;
+    min-height: 0;
+    border-radius: 12px;
+  }
+  .garden-animal-workshop__tools {
+    gap: 6px;
+  }
+  .garden-animal-workshop__tool {
+    min-height: 105px;
+    padding: 4px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  .garden-animal-workshop__icon {
+    height: 66px;
+    transform: none;
+  }
+  .garden-animal-workshop__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .garden-animal-workshop__footer .garden-animal-workshop__primary {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .garden-animal-workshop__actions {
+    order: 0;
+    justify-content: center;
+  }
+  .garden-animal-workshop__progress {
+    order: 1;
+  }
+  .garden-animal-workshop__actions {
+    width: 100%;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .garden-animal-workshop__actions .garden-animal-workshop__button {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  .garden-animal-workshop__progress {
+    width: 100%;
+    gap: 4px;
+    padding: 6px;
+  }
+  .garden-animal-workshop__progress span {
+    width: min(8%, 27px);
+    font-size: 12px;
+  }
+}
+@media (min-width: 769px) and (min-height: 500px) and (max-height: 720px) and (min-aspect-ratio: 5/4) {
+  .garden-animal-workshop__feedback {
+    font-size: clamp(11px, 1.85cqh, 15px);
+    padding: 0.25em 0.6em;
+  }
+  .garden-animal-workshop__primary {
+    font-size: clamp(12px, 2.4cqh, 18px);
+    padding: 0.28em 1em;
+  }
+  .garden-animal-workshop__progress span {
+    width: 3cqh;
+  }
+  .garden-animal-workshop__progress {
+    padding: 0.25cqh;
+  }
+}
+
+.garden-animal-workshop__title {
+  width: 90%;
+  font-size: clamp(19px, 3.75cqh, 38px);
+}
+.garden-animal-workshop__instruction {
+  left: 28%;
+  width: 44%;
+  top: 11%;
+}
+.garden-animal-workshop__instruction h3 {
+  font-size: clamp(15px, 2.8cqh, 26px);
+}
+.garden-animal-workshop__instruction p {
+  font-size: clamp(13px, 2.4cqh, 22px);
+}
+.garden-animal-workshop__display {
+  left: 36%;
+  width: 28%;
+  top: 32%;
+  height: 28%;
+  display: grid;
+  place-items: center;
+}
+.garden-animal-workshop__target {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  clip-path: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5cqh;
+  border: 3px dashed #fff3bb;
+  border-radius: 25px;
+  background: #294e2770;
+  color: #fff8d7;
+  text-shadow: 0 2px 3px #28431b;
+  font: inherit;
+  font-size: clamp(13px, 2.5cqh, 23px);
+  font-weight: 800;
+  padding: 0.8cqh 0.8cqw;
+}
+.garden-animal-workshop__target img {
+  width: 65%;
+  height: 75%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #254c1b88);
+}
+.garden-animal-workshop__target .garden-animal-workshop__paw {
+  font-size: clamp(30px, 7cqh, 68px);
+}
+.garden-animal-workshop__display.is-solved .garden-animal-workshop__target {
+  border-style: solid;
+  border-color: #ddf8a0;
+  background: #2e741b55;
+}
+.garden-animal-workshop__feedback {
+  top: 61%;
+  left: 28%;
+  width: 44%;
+}
+.garden-animal-workshop__tools {
+  left: 25%;
+  width: 50%;
+  top: 67%;
+  height: 17.5%;
+}
+.garden-animal-workshop__icon {
+  width: 82%;
+  height: min(11cqh, 108px);
+}
+.garden-animal-workshop__tool.is-correct {
+  background: linear-gradient(#efffc8, #a8df65);
+  border-color: #4e902b;
+}
+.garden-animal-workshop__tool.is-wrong {
+  background: linear-gradient(#fff2d2, #ffd5b5);
+  border-color: #b77536;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden-animal-workshop__display.is-solved img {
+    animation: garden-animal-celebrate 0.65s ease-out both;
+  }
+  @keyframes garden-animal-celebrate {
+    0% {
+      transform: scale(0.78);
+    }
+    55% {
+      transform: scale(1.09) translateY(-5%);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+@media (max-width: 768px), (max-height: 499px), (max-aspect-ratio: 5/4) {
+  .garden-animal-workshop__title {
+    width: 100%;
+    font-size: 20px;
+  }
+  .garden-animal-workshop__instruction,
+  .garden-animal-workshop__feedback,
+  .garden-animal-workshop__tools {
+    position: relative;
+    inset: auto;
+    width: 100%;
+  }
+  .garden-animal-workshop__display {
+    left: 34%;
+    top: 29%;
+    width: 40%;
+    height: 61%;
+  }
+  .garden-animal-workshop__target {
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  .garden-animal-workshop__target img {
+    height: 65%;
+  }
+  .garden-animal-workshop__tools {
+    height: auto;
+  }
+  .garden-animal-workshop__icon {
+    height: 63px;
+  }
+}
+
+.garden-animal-workshop__target {
+  background: transparent;
+  border: 2px dashed #fff5c6bb;
+  box-shadow: none;
+  user-select: none;
+}
+.garden-animal-workshop__target > * {
+  pointer-events: none;
+}
+.garden-animal-workshop__target:not(:disabled):hover,
+.garden-animal-workshop__target:not(:disabled):focus-visible,
+.garden-animal-workshop__target.is-drag-over {
+  background: #f5dc6430;
+  border-color: #fff4a2;
+  box-shadow: 0 0 15px #ffdc63;
+}
+.garden-animal-workshop__target .garden-animal-workshop__paw {
+  color: #fff8db;
+  filter: drop-shadow(0 2px 3px #203d1e);
+  opacity: 0.9;
+}
+.garden-animal-workshop__target-label {
+  max-width: 100%;
+  padding: 0.3em 0.7em;
+  border-radius: 999px;
+  background: #56321bdb;
+  color: #fff7da;
+  text-shadow: none;
+  line-height: 1.15;
+}
+.garden-animal-workshop__target img {
+  width: 78%;
+  height: 72%;
+  object-fit: contain;
+}
+.garden-animal-workshop__display.is-solved .garden-animal-workshop__target {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.garden-animal-workshop__tool:not(:disabled) {
+  cursor: grab;
+  user-select: none;
+}
+.garden-animal-workshop__tool:not(:disabled):active {
+  cursor: grabbing;
+}
+.garden-animal-workshop__tool img,
+.garden-animal-workshop__tool span {
+  pointer-events: none;
+}
+@media (min-width: 769px) and (min-height: 500px) and (min-aspect-ratio: 5/4) {
+  .garden-animal-workshop__display[data-habitat='pond'] {
+    left: 72%;
+    width: 25%;
+    top: 35%;
+    height: 25%;
+  }
+}
+
+.garden-animal-workshop__display[data-habitat] {
+  --habitat-x: 57%;
+  --habitat-y: 48%;
+  --habitat-w: 20%;
+  --habitat-h: 24%;
+  left: var(--habitat-x);
+  top: var(--habitat-y);
+  width: var(--habitat-w);
+  height: var(--habitat-h);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.garden-animal-workshop__display[data-habitat='tree'] {
+  --habitat-x: 21%;
+  --habitat-y: 17%;
+  --habitat-w: 13%;
+  --habitat-h: 22%;
+}
+.garden-animal-workshop__display[data-habitat='pond'] {
+  --habitat-x: 84%;
+  --habitat-y: 52%;
+  --habitat-w: 22%;
+  --habitat-h: 17%;
+}
+.garden-animal-workshop__display[data-habitat='bank'] {
+  --habitat-x: 70%;
+  --habitat-y: 52%;
+  --habitat-w: 14%;
+  --habitat-h: 20%;
+}
+.garden-animal-workshop__display[data-habitat='flowers'] {
+  --habitat-x: 31%;
+  --habitat-y: 40%;
+  --habitat-w: 18%;
+  --habitat-h: 20%;
+}
+.garden-animal-workshop__display[data-habitat='action'] {
+  --habitat-x: 50%;
+  --habitat-y: 45%;
+  --habitat-w: 24%;
+  --habitat-h: 28%;
+}
+.garden-animal-workshop__display .garden-animal-workshop__target {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  pointer-events: auto;
+  overflow: visible;
+  text-shadow: none;
+}
+.garden-animal-workshop__display
+  .garden-animal-workshop__target:not(:disabled):hover,
+.garden-animal-workshop__display.is-dragging .garden-animal-workshop__target,
+.garden-animal-workshop__display .garden-animal-workshop__target:focus-visible {
+  background: radial-gradient(
+    ellipse,
+    #fff6bf35 0%,
+    #fff6bf10 55%,
+    transparent 73%
+  );
+  box-shadow: none;
+  outline: 2px dashed #fff4bd;
+  outline-offset: -5px;
+}
+.garden-animal-workshop__display .garden-animal-workshop__target.is-drag-over {
+  background: radial-gradient(
+    ellipse,
+    #e2ff9960 0%,
+    #d3fa6b20 60%,
+    transparent 75%
+  );
+  outline: 3px dashed #f1ff9f;
+  box-shadow: 0 0 18px #f8f3a580;
+}
+.garden-animal-workshop__marker {
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 5.3cqh, 46px);
+  aspect-ratio: 1;
+  border: 2px dashed #fff7d6;
+  border-radius: 50%;
+  background: #45622a85;
+  color: #fff9db;
+  font-size: clamp(20px, 3.7cqh, 32px);
+  line-height: 1;
+  box-shadow: 0 2px 7px #31471b60;
+}
+.garden-animal-workshop__target .garden-animal-workshop__target-label {
+  max-width: 100%;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.7cqh, 15px);
+  background: #56321bcc;
+  padding: 0.28em 0.65em;
+}
+.garden-animal-workshop__target .garden-animal-workshop__placed {
+  display: block;
+  width: 82%;
+  height: 86%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px #253f2255);
+}
+.garden-animal-workshop__display[data-habitat='pond']
+  .garden-animal-workshop__placed {
+  width: 59%;
+  height: 85%;
+}
+.garden-animal-workshop__display[data-habitat='meadow']
+  .garden-animal-workshop__placed,
+.garden-animal-workshop__display[data-habitat='bank']
+  .garden-animal-workshop__placed {
+  align-self: center;
+  margin-top: 12%;
+  height: 72%;
+}
+.garden-animal-workshop__display[data-habitat='tree']
+  .garden-animal-workshop__placed,
+.garden-animal-workshop__display[data-habitat='flowers']
+  .garden-animal-workshop__placed {
+  width: 67%;
+  height: 77%;
+}
+.garden-animal-workshop__display.is-solved .garden-animal-workshop__target {
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+.garden-animal-workshop__success {
+  position: absolute;
+  top: 4%;
+  right: 15%;
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 3.5cqh, 32px);
+  aspect-ratio: 1;
+  border: 2px solid #ecffd4;
+  border-radius: 50%;
+  background: #438622;
+  color: white;
+  font-size: clamp(12px, 2.3cqh, 20px);
+}
+.garden-animal-workshop__icon {
+  width: 86%;
+  height: min(11.2cqh, 106px);
+  filter: drop-shadow(0 3px 2px #61391b32);
+}
+.garden-animal-workshop__primary:not(:disabled) {
+  background: linear-gradient(#90d839, #408817);
+  border-color: #e0f6a7;
+  box-shadow:
+    inset 0 0 0 1px #fff7c5,
+    0 3px 0 #356719,
+    0 5px 8px #28491e44;
+  opacity: 1;
+}
+.garden-animal-workshop__primary:disabled {
+  background: linear-gradient(#a6bd80, #728d56);
+  opacity: 0.72;
+}
+.garden-animal-workshop__actions {
+  gap: 1cqw;
+  padding-right: 0.5cqw;
+}
+@media (max-width: 768px), (max-height: 499px), (max-aspect-ratio: 5/4) {
+  .garden-animal-workshop__display .garden-animal-workshop__target-label {
+    display: none;
+  }
+  .garden-animal-workshop__marker {
+    width: 24px;
+    font-size: 17px;
+  }
+  .garden-animal-workshop__icon {
+    height: 63px;
+  }
+  .garden-animal-workshop__actions {
+    gap: 10px;
+    padding-right: 0;
+  }
+}

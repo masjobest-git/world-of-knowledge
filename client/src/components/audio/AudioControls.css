@@ -1,0 +1,86 @@
+.audio-controls__trigger {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 10010;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff0c8;
+  border-radius: 50%;
+  background: #83522c;
+  color: #fff6da;
+  box-shadow: 0 3px 8px #0005;
+  cursor: pointer;
+}
+
+.audio-controls__trigger svg {
+  width: 24px;
+  height: 24px;
+}
+
+.audio-controls__dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 20px;
+  border: 3px solid #c79552;
+  border-radius: 20px;
+  background: #fff4dc;
+  color: #54351f;
+  box-shadow: 0 10px 35px #0005;
+}
+
+.audio-controls__dialog::backdrop {
+  background: #0007;
+}
+
+.audio-controls__dialog h2 {
+  margin: 0 0 12px;
+}
+
+.audio-controls__dialog label {
+  display: block;
+  margin: 9px 0;
+  font-weight: 700;
+}
+
+.audio-controls__dialog input[type='checkbox'] {
+  accent-color: #83522c;
+  margin-right: 6px;
+}
+
+.audio-controls__dialog input[type='range'],
+.audio-controls__dialog select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  accent-color: #83522c;
+}
+
+.audio-controls__dialog button {
+  display: inline-block;
+  margin: 4px 6px 4px 0;
+  padding: 8px 12px;
+  border: 1px solid #a97639;
+  border-radius: 10px;
+  background: #f4d69a;
+  color: #54351f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.audio-controls__note {
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.audio-controls__trigger:focus-visible,
+.audio-controls__dialog :focus-visible {
+  outline: 3px solid #159ed5;
+  outline-offset: 3px;
+}

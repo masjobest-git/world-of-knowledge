@@ -1,0 +1,113 @@
+.activity-basket {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 580px;
+  aspect-ratio: 1184 / 783;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 5px #48250e50);
+}
+
+.activity-basket__graphic,
+.activity-basket__front {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.activity-basket__graphic {
+  z-index: 0;
+}
+
+.activity-basket__front {
+  z-index: 3;
+}
+
+.activity-basket__contents {
+  position: absolute;
+  z-index: 2;
+  top: 10%;
+  right: 17%;
+  bottom: 41%;
+  left: 17%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+}
+
+.activity-basket__contents .counting-activity__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 31%;
+  max-width: 115px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: basket-item-appear 300ms ease-out;
+}
+
+.activity-basket__contents .activity-item {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  filter: drop-shadow(0 3px 2px #48250e45);
+  pointer-events: none;
+}
+
+.activity-basket__contents:has(> :nth-child(4)) .counting-activity__item {
+  width: 24%;
+  max-width: 92px;
+}
+
+.activity-basket__contents:has(> :nth-child(9)) .counting-activity__item {
+  width: 16%;
+  max-width: 64px;
+}
+
+.activity-basket__contents .counting-activity__item:not(:disabled):hover {
+  background: transparent;
+  box-shadow: none;
+  filter: brightness(1.08);
+}
+
+.activity-basket__contents .counting-activity__item:focus-visible {
+  outline: 3px solid #159ed5;
+  outline-offset: 2px;
+}
+
+@keyframes basket-item-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(-55px) rotate(-12deg) scale(0.8);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(4px) rotate(3deg) scale(1.05);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-basket__contents .counting-activity__item {
+    animation: none;
+  }
+}

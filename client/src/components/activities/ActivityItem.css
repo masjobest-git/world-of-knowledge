@@ -1,0 +1,38 @@
+.activity-item {
+  display: inline-block;
+  width: clamp(36px, 5vw, 64px);
+  height: auto;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  vertical-align: middle;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #57331e26);
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+button:not(:disabled):hover .activity-item {
+  transform: translateY(-4px) scale(1.08);
+  filter: drop-shadow(0 5px 3px #57331e40);
+}
+
+button:not(:disabled):active .activity-item {
+  transform: scale(0.88);
+}
+
+.activity-item--basket {
+  width: clamp(110px, 18vw, 220px);
+  max-width: 100%;
+}
+
+.activity-item--small {
+  width: clamp(25px, 3vw, 40px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-item {
+    transition: none;
+  }
+}

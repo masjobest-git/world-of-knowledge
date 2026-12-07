@@ -1,0 +1,738 @@
+.garden-weather-workshop {
+  position: fixed;
+  inset: 8px;
+  z-index: 10000;
+  box-sizing: border-box;
+  padding: clamp(8px, 1.2vh, 14px) clamp(10px, 2vw, 32px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto minmax(92px, 17%) auto;
+  gap: clamp(4px, 0.8vh, 10px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 5px double #f5d184;
+  border-radius: 22px;
+  outline: 8px solid #299fbd;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    #e6f8cb,
+    #8ad4e7 70%,
+    #449bab
+  );
+  color: #56321b;
+  font-family: inherit;
+  isolation: isolate;
+}
+.garden-weather-workshop * {
+  box-sizing: border-box;
+}
+.garden-weather-workshop button {
+  cursor: pointer;
+  color: #56321b;
+  font: inherit;
+  font-weight: 800;
+  border: 2px solid #c28d44;
+  border-radius: 999px;
+  padding: 0.42em 0.9em;
+  background: linear-gradient(#fffaf0, #ffe6b0);
+  box-shadow: 0 3px #926027;
+}
+.garden-weather-workshop button:disabled {
+  cursor: default;
+}
+.garden-weather-workshop button:focus-visible {
+  outline: 3px solid #ffde67;
+  outline-offset: 3px;
+}
+.garden-weather-workshop__header {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 5fr) 1fr;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+}
+.garden-weather-workshop__header button {
+  justify-self: start;
+  white-space: nowrap;
+  font-size: clamp(12px, 1.8vh, 19px);
+}
+.garden-weather-workshop__header h2 {
+  margin: 0;
+  padding: 0.24em 0.5em;
+  border: 3px solid #e4b66a;
+  border-radius: 24% / 35%;
+  font:
+    bold clamp(19px, 3.6vh, 38px)/1.12 Georgia,
+    serif;
+  color: #fff4d9;
+  text-shadow: 0 2px #44210d;
+  background: linear-gradient(#a66b37, #69401f);
+  box-shadow: 0 3px #663611;
+}
+.garden-weather-workshop__header > span {
+  justify-self: end;
+  background: #8b4c1f;
+  border: 2px solid #efc775;
+  border-radius: 99px;
+  padding: 0.4em 0.8em;
+  color: #fff4d4;
+  font-size: clamp(12px, 2vh, 20px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.garden-weather-workshop__instruction {
+  justify-self: center;
+  width: min(760px, 80%);
+  text-align: center;
+  background: linear-gradient(#fffaf0, #fce5b5);
+  border: 2px solid #ce964d;
+  border-radius: 28px;
+  padding: 6px 14px 8px;
+  box-shadow: 0 3px #98642f;
+}
+.garden-weather-workshop__instruction h3 {
+  font-size: clamp(16px, 2.8vh, 29px);
+  line-height: 1.1;
+  margin: 2px 0;
+}
+.garden-weather-workshop__instruction p {
+  font-size: clamp(14px, 2.1vh, 22px);
+  line-height: 1.2;
+  margin: 2px 0 5px;
+}
+.garden-weather-workshop__instruction small {
+  font-size: clamp(11px, 1.45vh, 14px);
+  font-weight: 700;
+}
+.garden-weather-workshop__audio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.garden-weather-workshop__audio button:first-child {
+  background: linear-gradient(#4fb0dc, #096990);
+  color: white;
+  border-color: #b1e4f9;
+  box-shadow: 0 2px #05496a;
+}
+.garden-weather-workshop__audio button:last-child {
+  font-size: 12px;
+}
+.garden-weather-workshop__audio button[aria-pressed='false'] {
+  opacity: 0.7;
+}
+.garden-weather-workshop__scene {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(#68ccec, #b1e77c);
+  border: 2px solid #c28d44;
+}
+.garden-weather-workshop__landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+.garden-weather-workshop .garden-weather-workshop__target {
+  position: absolute;
+  inset: 12% 34% 9%;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0;
+}
+.garden-weather-workshop__target > * {
+  pointer-events: none;
+}
+.garden-weather-workshop .garden-weather-workshop__target.is-drag-over {
+  outline: 4px dashed #ffec92;
+  background: #ffed9933;
+}
+.garden-weather-workshop__marker {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px dashed #fff1b0;
+  border-radius: 50%;
+  background: #285a67c7;
+  color: #fff;
+  font-size: 28px;
+}
+.garden-weather-workshop__target-label {
+  background: #57361fe8;
+  color: #fff7df;
+  border-radius: 99px;
+  padding: 5px 12px;
+  margin-top: 8px;
+  font-size: clamp(11px, 1.8vh, 18px);
+}
+.garden-weather-workshop__target img {
+  width: 75%;
+  height: 84%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px #143f4c88);
+}
+.garden-weather-workshop__success {
+  position: absolute;
+  bottom: 0;
+  right: 4%;
+  border: 2px solid #e1ffbc;
+  border-radius: 50%;
+  padding: 4px 10px;
+  background: #418a2a;
+  color: white;
+  font-size: clamp(18px, 3vh, 30px);
+}
+.garden-weather-workshop__feedback {
+  margin: 0;
+  justify-self: center;
+  width: min(820px, 100%);
+  padding: 6px 14px;
+  text-align: center;
+  color: #fff7da;
+  font-size: clamp(13px, 1.9vh, 20px);
+  font-weight: 750;
+  background: #61391bf2;
+  border: 1px solid #efc576;
+  border-radius: 999px;
+}
+.garden-weather-workshop__cards {
+  width: min(980px, 78%);
+  min-height: 0;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.garden-weather-workshop .garden-weather-workshop__card {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 6px;
+  border-radius: 15px;
+  font-size: clamp(12px, 2vh, 20px);
+  line-height: 1.12;
+  text-align: center;
+}
+.garden-weather-workshop__card img {
+  flex: 1 1 0;
+  min-height: 0;
+  width: min(90%, 140px);
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #61391b44);
+  pointer-events: none;
+}
+.garden-weather-workshop__card span {
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.garden-weather-workshop__card.is-selected,
+.garden-weather-workshop__card.is-correct {
+  background: linear-gradient(#efffcd, #b7df76);
+  border-color: #4b8d2b;
+}
+.garden-weather-workshop__card.is-wrong {
+  background: linear-gradient(#fff0db, #f8c6b7);
+  border-color: #b94835;
+}
+.garden-weather-workshop__card.is-guided {
+  outline: 3px solid #fff085;
+  outline-offset: 2px;
+}
+.garden-weather-workshop__footer {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2fr) 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.garden-weather-workshop .garden-weather-workshop__primary {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: min(100%, 400px);
+  color: white;
+  background: linear-gradient(#94d849, #438c21);
+  border-color: #e6f8c3;
+  box-shadow: 0 3px #39721e;
+  text-shadow: 0 1px #2e641d;
+  font-size: clamp(14px, 2.1vh, 23px);
+}
+.garden-weather-workshop__primary:disabled {
+  opacity: 0.55;
+}
+.garden-weather-workshop__actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  gap: 10px;
+}
+.garden-weather-workshop__actions button {
+  font-size: clamp(11px, 1.7vh, 17px);
+  white-space: nowrap;
+}
+.garden-weather-workshop__actions button:disabled {
+  opacity: 0.55;
+}
+.garden-weather-workshop__progress {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(3px, 0.5vw, 8px);
+  padding: 5px;
+  border: 2px solid #c58b43;
+  border-radius: 99px;
+  background: linear-gradient(#fff9e5, #f3d397);
+}
+.garden-weather-workshop__progress span {
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 3vh, 31px);
+  aspect-ratio: 1;
+  border: 1px solid #b48948;
+  border-radius: 50%;
+  background: #fff8e5;
+  font-size: clamp(11px, 1.8vh, 17px);
+  font-weight: 800;
+}
+.garden-weather-workshop__progress .is-current {
+  outline: 2px solid #ffc443;
+  background: #ffcf56;
+}
+.garden-weather-workshop__progress .is-done {
+  background: #549d32;
+  color: white;
+}
+body:has(.dashboard-world > div:not([hidden]) .garden-weather-workshop) {
+  overflow: hidden;
+}
+.dashboard-layout:has(
+  .dashboard-world > div:not([hidden]) .garden-weather-workshop
+) {
+  isolation: auto;
+}
+.garden-weather-workshop {
+  inset: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0;
+  background: linear-gradient(#279bc0, #518c45);
+  overflow: auto;
+}
+.garden-weather-workshop__stage {
+  position: relative;
+  width: min(calc(100vw - 16px), calc((100dvh - 16px) * 1.7768332));
+  aspect-ratio: 1672 / 941;
+  border: 5px double #f5d184;
+  border-radius: 20px;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  background: url('../../assets/scenes/garden/weather/station.webp') center /
+    contain no-repeat #76c6a2;
+  box-shadow:
+    0 3px 0 #875a2f,
+    0 6px 18px #26522966;
+}
+.garden-weather-workshop__header {
+  position: absolute;
+  z-index: 2;
+  top: 2%;
+  left: 1.5%;
+  right: 1.5%;
+  grid-template-columns: 1fr 5fr 1fr;
+  gap: 1cqw;
+}
+.garden-weather-workshop__header h2 {
+  font-size: clamp(17px, 4cqh, 39px);
+}
+.garden-weather-workshop__header button {
+  font-size: clamp(12px, 2.1cqh, 20px);
+}
+.garden-weather-workshop__header > span {
+  font-size: clamp(12px, 2.2cqh, 21px);
+}
+.garden-weather-workshop__instruction {
+  position: absolute;
+  z-index: 2;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 53%;
+  padding: 0.8cqh 1.2cqw;
+  border-radius: 18% / 27%;
+}
+.garden-weather-workshop__instruction h3 {
+  font-size: clamp(15px, 3cqh, 30px);
+}
+.garden-weather-workshop__instruction p {
+  font-size: clamp(12px, 2.3cqh, 22px);
+}
+.garden-weather-workshop__instruction small {
+  font-size: clamp(10px, 1.5cqh, 14px);
+}
+.garden-weather-workshop__audio button {
+  font-size: clamp(11px, 1.9cqh, 18px);
+}
+.garden-weather-workshop__audio button:last-child {
+  font-size: clamp(10px, 1.5cqh, 13px);
+}
+.garden-weather-workshop__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.garden-weather-workshop__landscape {
+  opacity: 0;
+}
+.garden-weather-workshop .garden-weather-workshop__target {
+  inset: 31% 29% 44% 31%;
+  border-radius: 20px;
+  pointer-events: auto;
+  justify-content: flex-end;
+  padding: 0 0 0.4cqh;
+}
+.garden-weather-workshop .garden-weather-workshop__target.is-drag-over {
+  outline: 3px dashed #ffec92;
+  background: #ffed991b;
+}
+.garden-weather-workshop__target .garden-weather-workshop__sample {
+  width: 60%;
+  height: 75%;
+  min-height: 0;
+  object-fit: contain;
+}
+.garden-weather-workshop__marker {
+  width: 4.8cqh;
+  height: 4.8cqh;
+  font-size: 2.8cqh;
+  opacity: 0.8;
+}
+.garden-weather-workshop__target-label {
+  font-size: clamp(11px, 1.7cqh, 16px);
+  margin-top: 0.4cqh;
+  padding: 0.3em 0.75em;
+}
+.garden-weather-workshop__experiment {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.garden-weather-workshop__experiment svg {
+  display: block;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px #264f5366);
+}
+.garden-weather-workshop__experiment > span {
+  display: block;
+  max-width: 100%;
+  padding: 0.22em 0.6em;
+  border-radius: 99px;
+  background: #fff5d8;
+  border: 1px solid #d8b16e;
+  font-size: clamp(10px, 1.7cqh, 16px);
+  color: #56321b;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+}
+.garden-weather-workshop__feedback {
+  position: absolute;
+  top: 59%;
+  left: 28%;
+  width: 48%;
+  min-height: 4.2%;
+  display: grid;
+  place-items: center;
+  padding: 0.4em 0.65em;
+  font-size: clamp(11px, 1.9cqh, 19px);
+  line-height: 1.15;
+}
+.garden-weather-workshop__cards {
+  position: absolute;
+  left: 25%;
+  top: 65%;
+  width: 54%;
+  height: 18%;
+  gap: 1cqw;
+}
+.garden-weather-workshop .garden-weather-workshop__card {
+  padding: 0.6cqh 0.5cqw;
+  font-size: clamp(11px, 2.35cqh, 22px);
+}
+.garden-weather-workshop__card img {
+  width: min(85%, 148px);
+}
+.garden-weather-workshop__footer {
+  position: absolute;
+  inset: 85% 2% 1.5%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 0.8cqh 1cqw;
+}
+.garden-weather-workshop .garden-weather-workshop__primary {
+  font-size: clamp(12px, 2.4cqh, 24px);
+  width: min(100%, 440px);
+  padding: 0.36em 1em;
+}
+.garden-weather-workshop__actions {
+  gap: 0.8cqw;
+}
+.garden-weather-workshop__actions button {
+  font-size: clamp(10px, 1.7cqh, 17px);
+}
+.garden-weather-workshop__progress {
+  width: 100%;
+  justify-self: center;
+  gap: 0.55cqw;
+  padding: 0.5cqh;
+}
+.garden-weather-workshop__progress span {
+  width: clamp(16px, 3.1cqh, 30px);
+  font-size: clamp(10px, 1.8cqh, 17px);
+}
+@media (max-width: 768px), (max-height: 499px), (max-aspect-ratio: 5/4) {
+  .garden-weather-workshop {
+    display: block;
+    padding: 4px;
+  }
+  .garden-weather-workshop__stage {
+    width: 100%;
+    aspect-ratio: auto;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px;
+    background: linear-gradient(#fff9e8, #ffedc8);
+    overflow: visible;
+  }
+  .garden-weather-workshop__header,
+  .garden-weather-workshop__instruction,
+  .garden-weather-workshop__scene,
+  .garden-weather-workshop__feedback,
+  .garden-weather-workshop__cards,
+  .garden-weather-workshop__footer {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    transform: none;
+  }
+  .garden-weather-workshop__header {
+    grid-template-columns: 1fr 1fr;
+  }
+  .garden-weather-workshop__header h2 {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 21px;
+  }
+  .garden-weather-workshop__header > span {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 13px;
+  }
+  .garden-weather-workshop__header button {
+    font-size: 13px;
+  }
+  .garden-weather-workshop__instruction {
+    padding: 9px;
+    border-radius: 14px;
+  }
+  .garden-weather-workshop__instruction h3 {
+    font-size: 20px;
+  }
+  .garden-weather-workshop__instruction p {
+    font-size: 15px;
+  }
+  .garden-weather-workshop__instruction small {
+    font-size: 12px;
+  }
+  .garden-weather-workshop__audio button {
+    font-size: 14px;
+  }
+  .garden-weather-workshop__audio button:last-child {
+    font-size: 12px;
+  }
+  .garden-weather-workshop__scene {
+    aspect-ratio: 1672 / 941;
+    flex: 0 0 auto;
+    min-height: 0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .garden-weather-workshop__landscape {
+    opacity: 1;
+  }
+  .garden-weather-workshop .garden-weather-workshop__target {
+    inset: 15% 26% 43% 27%;
+  }
+  .garden-weather-workshop__target-label,
+  .garden-weather-workshop__experiment > span {
+    font-size: 10px;
+  }
+  .garden-weather-workshop__marker {
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+  }
+  .garden-weather-workshop__feedback {
+    font-size: 13px;
+    border-radius: 12px;
+  }
+  .garden-weather-workshop__cards {
+    gap: 6px;
+  }
+  .garden-weather-workshop .garden-weather-workshop__card {
+    min-height: 105px;
+    padding: 5px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+  .garden-weather-workshop__card img {
+    flex: none;
+    height: 60px;
+    width: 85%;
+  }
+  .garden-weather-workshop__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .garden-weather-workshop .garden-weather-workshop__primary {
+    font-size: 16px;
+    min-height: 44px;
+    width: 100%;
+  }
+  .garden-weather-workshop__actions button {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .garden-weather-workshop__progress {
+    width: 100%;
+    gap: 4px;
+    padding: 5px;
+  }
+  .garden-weather-workshop__progress span {
+    width: min(8%, 28px);
+    font-size: 12px;
+  }
+}
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world > div:not([hidden]) .garden-weather-workshop
+  ) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-layout
+  .dashboard-main:has(
+    .dashboard-world > div:not([hidden]) .garden-weather-workshop
+  )
+  > .adventure-panel {
+  display: none;
+}
+
+.garden-weather-workshop__experiment .weather-drift {
+  transform: translateX(10px);
+}
+.garden-weather-workshop__experiment .weather-fall {
+  opacity: 1;
+}
+.garden-weather-workshop__experiment .weather-rise {
+  transform: scaleY(1);
+  transform-origin: center bottom;
+  transform-box: fill-box;
+}
+.garden-weather-workshop__experiment .weather-reveal {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden-weather-workshop__experiment .weather-drift {
+    animation: weather-drift 1.2s ease-in-out infinite alternate;
+  }
+  .garden-weather-workshop__experiment .weather-fall {
+    animation: weather-fall 1.6s linear infinite;
+  }
+  .garden-weather-workshop__experiment .weather-rise {
+    animation: weather-rise 1.8s ease-out both;
+  }
+  .garden-weather-workshop__experiment .weather-reveal {
+    animation: weather-reveal 1.4s ease-out both;
+  }
+  @keyframes weather-drift {
+    from {
+      transform: translateX(-10px);
+    }
+    to {
+      transform: translateX(10px);
+    }
+  }
+  @keyframes weather-fall {
+    0% {
+      transform: translateY(-10px);
+      opacity: 0;
+    }
+    25%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+  }
+  @keyframes weather-rise {
+    from {
+      transform: scaleY(0.15);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes weather-reveal {
+    from {
+      opacity: 0.12;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

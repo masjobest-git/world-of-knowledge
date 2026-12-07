@@ -1,0 +1,962 @@
+[
+  {
+    "id": "garden-plants-1",
+    "topic": "plants",
+    "position": 1,
+    "prompt": "Koji alat usitnjava grudvice i poravnava zemlju u gredici?",
+    "options": [
+      "Kanta za zalivanje",
+      "Korpa",
+      "Grabuljice"
+    ],
+    "fact": "Grabuljicama usitnjavamo grudvice i poravnavamo zemlju prije sjetve.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-plants-2",
+    "topic": "plants",
+    "position": 2,
+    "prompt": "Šta treba posijati da izraste nova biljka paradajza?",
+    "options": [
+      "Zemlju",
+      "Sjeme paradajza",
+      "List"
+    ],
+    "fact": "Iz sjemena paradajza može izrasti nova biljka.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-plants-3",
+    "topic": "plants",
+    "position": 3,
+    "prompt": "Čime ćemo prekriti posijano sjeme?",
+    "options": [
+      "Tankim slojem zemlje",
+      "Korijenjem",
+      "Listovima"
+    ],
+    "fact": "Sjeme paradajza prekrivamo tankim slojem zemlje.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-plants-4",
+    "topic": "plants",
+    "position": 4,
+    "prompt": "Zemlja je suva. Šta sada treba da dodamo?",
+    "options": [
+      "Još sjemena",
+      "Ručni kultivator",
+      "Malo vode"
+    ],
+    "fact": "Voda pomaže sjemenu da proklija. Zemlja treba da bude vlažna, ne natopljena.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-plants-5",
+    "topic": "plants",
+    "position": 5,
+    "prompt": "Biljka je proklijala. Šta joj treba da pomoću listova stvara hranu?",
+    "options": [
+      "Korpa",
+      "Sunčeva svjetlost",
+      "Lopatica"
+    ],
+    "fact": "Zelene biljke koriste sunčevu svjetlost za stvaranje hrane.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-plants-6",
+    "topic": "plants",
+    "position": 6,
+    "prompt": "Koji dio biljke upija vodu i mineralne materije iz zemlje?",
+    "options": [
+      "Korijen",
+      "List",
+      "Plod"
+    ],
+    "fact": "Korijen upija vodu i mineralne materije iz zemlje.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-plants-7",
+    "topic": "plants",
+    "position": 7,
+    "prompt": "Koji zeleni dio biljke najčešće koristi svjetlost za stvaranje hrane?",
+    "options": [
+      "Korijen",
+      "Sjeme",
+      "List"
+    ],
+    "fact": "Listovi koriste svjetlost, vodu i ugljen-dioksid za stvaranje hrane.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-plants-8",
+    "topic": "plants",
+    "position": 8,
+    "prompt": "Ko može prenijeti polen sa jednog cvijeta na drugi?",
+    "options": [
+      "Grabuljice",
+      "Pčela",
+      "Korpa"
+    ],
+    "fact": "Pčele mogu prenijeti polen između cvjetova.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-plants-9",
+    "topic": "plants",
+    "position": 9,
+    "prompt": "Paradajz je još zelen. Šta treba da uradimo?",
+    "options": [
+      "Sačekamo da sazri",
+      "Otrgnemo listove",
+      "Iščupamo korijen"
+    ],
+    "fact": "Paradajzu treba vrijeme i redovna njega da sazri.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-plants-10",
+    "topic": "plants",
+    "position": 10,
+    "prompt": "Paradajz je sazrio. Kako ćemo ga ubrati?",
+    "options": [
+      "Iščupamo biljku",
+      "Raskopamo zemlju",
+      "Pažljivo uberemo plod"
+    ],
+    "fact": "Pažljivom berbom čuvamo biljku i preostale plodove.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-animals-1",
+    "topic": "animals",
+    "position": 1,
+    "prompt": "Koja životinja pravi gnijezdo na drvetu?",
+    "options": [
+      "Žaba",
+      "Ptica",
+      "Riba"
+    ],
+    "fact": "Mnoge ptice prave gnijezda na drveću.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-animals-2",
+    "topic": "animals",
+    "position": 2,
+    "prompt": "Koja životinja živi u vodi i diše škrgama?",
+    "options": [
+      "Riba",
+      "Zec",
+      "Vjeverica"
+    ],
+    "fact": "Ribe dišu pomoću škrga.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-animals-3",
+    "topic": "animals",
+    "position": 3,
+    "prompt": "Ko sakuplja nektar iz cvijeća?",
+    "options": [
+      "Kornjača",
+      "Jelen",
+      "Pčela"
+    ],
+    "fact": "Pčele sakupljaju nektar i polen.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-animals-4",
+    "topic": "animals",
+    "position": 4,
+    "prompt": "Ko nosi kućicu na leđima?",
+    "options": [
+      "Vrana",
+      "Puž",
+      "Leptir"
+    ],
+    "fact": "Puž se može povući u svoju ljušturu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-animals-5",
+    "topic": "animals",
+    "position": 5,
+    "prompt": "Koja životinja se razvija iz gusjenice?",
+    "options": [
+      "Leptir",
+      "Jež",
+      "Pas"
+    ],
+    "fact": "Gusjenica se preobražava u leptira.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-animals-6",
+    "topic": "animals",
+    "position": 6,
+    "prompt": "Koja životinja skače i često živi blizu bare?",
+    "options": [
+      "Mačka",
+      "Kokoška",
+      "Žaba"
+    ],
+    "fact": "Žabe često borave uz vodu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-animals-7",
+    "topic": "animals",
+    "position": 7,
+    "prompt": "Ko sakuplja orašaste plodove na drveću?",
+    "options": [
+      "Riba",
+      "Vjeverica",
+      "Patka"
+    ],
+    "fact": "Vjeverice sakupljaju i skrivaju hranu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-animals-8",
+    "topic": "animals",
+    "position": 8,
+    "prompt": "Koja životinja ima bodlje kao zaštitu?",
+    "options": [
+      "Jež",
+      "Zec",
+      "Jelen"
+    ],
+    "fact": "Jež se može sklupčati i zaštititi bodljama.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-animals-9",
+    "topic": "animals",
+    "position": 9,
+    "prompt": "Šta treba uraditi kada vidimo divlju životinju?",
+    "options": [
+      "Juriti je",
+      "Dirati joj mladunce",
+      "Posmatrati je iz daljine"
+    ],
+    "fact": "Divlje životinje treba posmatrati bez uznemiravanja.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-animals-10",
+    "topic": "animals",
+    "position": 10,
+    "prompt": "Šta životinjama pomaže da prežive?",
+    "options": [
+      "Dim",
+      "Hrana, voda i sigurno stanište",
+      "Plastični otpad"
+    ],
+    "fact": "Životinjama su potrebni hrana, voda i odgovarajuće stanište.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-water-1",
+    "topic": "water",
+    "position": 1,
+    "prompt": "Šta pijemo kada smo žedni?",
+    "options": [
+      "Čistu pitku vodu",
+      "Vodu iz bare",
+      "Morsku vodu"
+    ],
+    "fact": "Za piće koristimo bezbjednu pitku vodu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-water-2",
+    "topic": "water",
+    "position": 2,
+    "prompt": "U šta se voda pretvara kada se zaledi?",
+    "options": [
+      "Pijesak",
+      "Zemlju",
+      "Led"
+    ],
+    "fact": "Zaleđena voda je led.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-water-3",
+    "topic": "water",
+    "position": 3,
+    "prompt": "Šta nastaje kada se led otopi?",
+    "options": [
+      "So",
+      "Tečna voda",
+      "Kamen"
+    ],
+    "fact": "Topljenjem leda nastaje tečna voda.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-water-4",
+    "topic": "water",
+    "position": 4,
+    "prompt": "Šta se dešava sa vodom iz lokve na suncu?",
+    "options": [
+      "Isparava",
+      "Pretvara se u kamen",
+      "Postaje pijesak"
+    ],
+    "fact": "Voda može ispariti u vazduh.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-water-5",
+    "topic": "water",
+    "position": 5,
+    "prompt": "Odakle pada kiša?",
+    "options": [
+      "Iz zemlje",
+      "Iz drveća",
+      "Iz oblaka"
+    ],
+    "fact": "Kiša pada iz oblaka.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-water-6",
+    "topic": "water",
+    "position": 6,
+    "prompt": "Kuda voda najčešće teče?",
+    "options": [
+      "Uvijek uvis",
+      "Niz padinu",
+      "Uz padinu bez pumpe"
+    ],
+    "fact": "Gravitacija vodi vodu prema nižim mjestima.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-water-7",
+    "topic": "water",
+    "position": 7,
+    "prompt": "Šta treba zatvoriti dok peremo zube?",
+    "options": [
+      "Slavinu",
+      "Prozor",
+      "Knjigu"
+    ],
+    "fact": "Zatvaranjem slavine štedimo vodu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-water-8",
+    "topic": "water",
+    "position": 8,
+    "prompt": "Šta ne smijemo bacati u rijeku?",
+    "options": [
+      "Pogled",
+      "Sjenku",
+      "Otpad"
+    ],
+    "fact": "Otpad zagađuje rijeke.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-water-9",
+    "topic": "water",
+    "position": 9,
+    "prompt": "Zašto biljke zalivamo?",
+    "options": [
+      "Da zemlja postane staklo",
+      "Da dobiju vodu",
+      "Da promijene boju saksije"
+    ],
+    "fact": "Biljkama je voda potrebna za život.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-water-10",
+    "topic": "water",
+    "position": 10,
+    "prompt": "Gdje se nalazi slana voda?",
+    "options": [
+      "U moru",
+      "U kišnici",
+      "U čaši pitke vode"
+    ],
+    "fact": "Morska voda sadrži rastvorene soli.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-weather-1",
+    "topic": "weather",
+    "position": 1,
+    "prompt": "Šta nam Sunce daje?",
+    "options": [
+      "Maglu",
+      "Svjetlost i toplotu",
+      "Snijeg"
+    ],
+    "fact": "Sunce osvjetljava i zagrijava Zemlju.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-weather-2",
+    "topic": "weather",
+    "position": 2,
+    "prompt": "Šta koristimo kada pada kiša?",
+    "options": [
+      "Kišobran",
+      "Naočare za plivanje",
+      "Rukavice za rernu"
+    ],
+    "fact": "Kišobran nas štiti od kiše.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-weather-3",
+    "topic": "weather",
+    "position": 3,
+    "prompt": "Šta pokazuje termometar?",
+    "options": [
+      "Vrijeme na satu",
+      "Dužinu",
+      "Temperaturu"
+    ],
+    "fact": "Termometar mjeri temperaturu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-weather-4",
+    "topic": "weather",
+    "position": 4,
+    "prompt": "Šta pomjera zastavu?",
+    "options": [
+      "Tišina",
+      "Vjetar",
+      "Sjenka"
+    ],
+    "fact": "Vjetar je kretanje vazduha.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-weather-5",
+    "topic": "weather",
+    "position": 5,
+    "prompt": "Šta je magla?",
+    "options": [
+      "Sitne kapljice vode blizu tla",
+      "Dim iz svake kuće",
+      "Pijesak na putu"
+    ],
+    "fact": "Maglu čine sitne kapljice vode ili kristali leda.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-weather-6",
+    "topic": "weather",
+    "position": 6,
+    "prompt": "Šta može pasti iz oblaka kada je dovoljno hladno?",
+    "options": [
+      "Lišće",
+      "Pijesak",
+      "Snijeg"
+    ],
+    "fact": "Snijeg nastaje od kristala leda.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-weather-7",
+    "topic": "weather",
+    "position": 7,
+    "prompt": "Gdje smo bezbjedniji tokom grmljavine?",
+    "options": [
+      "U vodi",
+      "U čvrstoj zatvorenoj zgradi",
+      "Pod usamljenim drvetom"
+    ],
+    "fact": "Tokom grmljavine potražimo bezbjedno sklonište.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-weather-8",
+    "topic": "weather",
+    "position": 8,
+    "prompt": "Kada vidimo dugu?",
+    "options": [
+      "Kada sunčeva svjetlost obasja kapljice vode",
+      "Samo noću bez svjetlosti",
+      "Samo pod zemljom"
+    ],
+    "fact": "Duga nastaje kada svjetlost prolazi kroz kapljice vode.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-weather-9",
+    "topic": "weather",
+    "position": 9,
+    "prompt": "Kako se oblačimo kada je napolju hladno?",
+    "options": [
+      "Samo u kupaći kostim",
+      "Bosonogi",
+      "Toplo, u slojevima"
+    ],
+    "fact": "Topla odjeća pomaže tijelu da zadrži toplotu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-weather-10",
+    "topic": "weather",
+    "position": 10,
+    "prompt": "Šta nam pomaže da planiramo izlet?",
+    "options": [
+      "Boja olovke",
+      "Vremenska prognoza",
+      "Broj cipela"
+    ],
+    "fact": "Prognoza daje procjenu budućih vremenskih uslova.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-seasons-1",
+    "topic": "seasons",
+    "position": 1,
+    "prompt": "U kojem godišnjem dobu mnoge biljke počinju da cvjetaju?",
+    "options": [
+      "Jesen",
+      "Proljeće",
+      "Zima"
+    ],
+    "fact": "U proljeće se mnoge biljke bude i cvjetaju.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-seasons-2",
+    "topic": "seasons",
+    "position": 2,
+    "prompt": "Koje je obično najtoplije godišnje doba kod nas?",
+    "options": [
+      "Ljeto",
+      "Zima",
+      "Jesen"
+    ],
+    "fact": "Ljeto je obično najtoplije godišnje doba.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-seasons-3",
+    "topic": "seasons",
+    "position": 3,
+    "prompt": "Kada mnogom listopadnom drveću opada lišće?",
+    "options": [
+      "Proljeće",
+      "Ljeto",
+      "Jesen"
+    ],
+    "fact": "U jesen mnoge listopadne biljke odbacuju lišće.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-seasons-4",
+    "topic": "seasons",
+    "position": 4,
+    "prompt": "Koje je obično najhladnije godišnje doba kod nas?",
+    "options": [
+      "Proljeće",
+      "Zima",
+      "Ljeto"
+    ],
+    "fact": "Zima je obično najhladnije godišnje doba.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-seasons-5",
+    "topic": "seasons",
+    "position": 5,
+    "prompt": "Koje godišnje doba dolazi poslije zime?",
+    "options": [
+      "Proljeće",
+      "Jesen",
+      "Ljeto"
+    ],
+    "fact": "Poslije zime dolazi proljeće.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-seasons-6",
+    "topic": "seasons",
+    "position": 6,
+    "prompt": "Lana sprema kupaći kostim, šešir i kremu za sunce. Za koje godišnje doba?",
+    "options": [
+      "Zima",
+      "Jesen",
+      "Ljeto"
+    ],
+    "fact": "Ljeti su dani često topli. Šešir i krema za sunce pomažu da zaštitimo kožu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-seasons-7",
+    "topic": "seasons",
+    "position": 7,
+    "prompt": "Kada u prirodi često sakupljamo kestenje i žirove?",
+    "options": [
+      "Zima",
+      "Jesen",
+      "Proljeće"
+    ],
+    "fact": "U jesen sazrijevaju mnogi šumski plodovi, poput kestena i žira.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-seasons-8",
+    "topic": "seasons",
+    "position": 8,
+    "prompt": "Lana želi da napravi Snješka od snijega. Koje je doba najbolje za to?",
+    "options": [
+      "Zima",
+      "Ljeto",
+      "Proljeće"
+    ],
+    "fact": "Zimi je hladnije, pa u mnogim krajevima tada češće pada snijeg.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-seasons-9",
+    "topic": "seasons",
+    "position": 9,
+    "prompt": "Kada su dani kod nas najduži?",
+    "options": [
+      "Oko početka zime",
+      "Jednako tokom cijele godine",
+      "Oko početka ljeta"
+    ],
+    "fact": "Oko ljetnje dugodnevnice dani su najduži.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-seasons-10",
+    "topic": "seasons",
+    "position": 10,
+    "prompt": "Koliko godišnjih doba razlikujemo kod nas?",
+    "options": [
+      "Deset",
+      "Četiri",
+      "Dva"
+    ],
+    "fact": "Proljeće, ljeto, jesen i zima.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-ecology-1",
+    "topic": "ecology",
+    "position": 1,
+    "prompt": "Gdje odlažemo smeće?",
+    "options": [
+      "Na livadu",
+      "U odgovarajuću kantu",
+      "U rijeku"
+    ],
+    "fact": "Otpad odlažemo na predviđena mjesta.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-ecology-2",
+    "topic": "ecology",
+    "position": 2,
+    "prompt": "Šta možemo ponovo koristiti?",
+    "options": [
+      "Platnenu torbu",
+      "Dim",
+      "Prljavu otpadnu vodu za piće"
+    ],
+    "fact": "Torbu za kupovinu možemo koristiti više puta.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-ecology-3",
+    "topic": "ecology",
+    "position": 3,
+    "prompt": "Šta od ovoga može ići u kompost?",
+    "options": [
+      "Staklena flaša",
+      "Baterija",
+      "Kora banane"
+    ],
+    "fact": "Mnogi biljni kuhinjski ostaci mogu se kompostirati.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-ecology-4",
+    "topic": "ecology",
+    "position": 4,
+    "prompt": "Šta radimo kada izađemo iz prazne sobe?",
+    "options": [
+      "Ostavimo slavinu otvorenu",
+      "Ugasimo nepotrebno svjetlo",
+      "Upalimo sva svjetla"
+    ],
+    "fact": "Gašenjem nepotrebnih svjetala štedimo energiju.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-ecology-5",
+    "topic": "ecology",
+    "position": 5,
+    "prompt": "Kako čuvamo cvijeće u prirodi?",
+    "options": [
+      "Posmatramo ga bez branja",
+      "Čupamo ga iz korijena",
+      "Gazimo ga"
+    ],
+    "fact": "Biljke u prirodi ostavljamo da rastu.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-ecology-6",
+    "topic": "ecology",
+    "position": 6,
+    "prompt": "Kako pomažemo čistom vazduhu na kratkom putu?",
+    "options": [
+      "Palimo otpad",
+      "Ostavljamo auto da radi bez potrebe",
+      "Hodamo kada je bezbjedno"
+    ],
+    "fact": "Hodanje ne stvara izduvne gasove.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-ecology-7",
+    "topic": "ecology",
+    "position": 7,
+    "prompt": "Gdje nosimo stare baterije?",
+    "options": [
+      "U kompost",
+      "Na mjesto za prikupljanje baterija",
+      "U rijeku"
+    ],
+    "fact": "Baterije se odlažu odvojeno na odgovarajuća mjesta.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  },
+  {
+    "id": "garden-ecology-8",
+    "topic": "ecology",
+    "position": 8,
+    "prompt": "Šta radimo sa otpadom poslije izleta?",
+    "options": [
+      "Ponesemo ga do odgovarajuće kante",
+      "Zakopamo ga",
+      "Ostavimo ga životinjama"
+    ],
+    "fact": "Prirodu ostavljamo čistom.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 0
+    }
+  },
+  {
+    "id": "garden-ecology-9",
+    "topic": "ecology",
+    "position": 9,
+    "prompt": "Zašto čuvamo šume?",
+    "options": [
+      "Jer u njima treba bacati otpad",
+      "Jer drveće ne treba vodu",
+      "One su stanište mnogih živih bića"
+    ],
+    "fact": "Šume pružaju stanište brojnim vrstama.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 2
+    }
+  },
+  {
+    "id": "garden-ecology-10",
+    "topic": "ecology",
+    "position": 10,
+    "prompt": "Kako pomažemo našoj Bašti svakog dana?",
+    "options": [
+      "Lomimo biljke",
+      "Štedimo vodu i čuvamo živa bića",
+      "Bacamo smeće"
+    ],
+    "fact": "Male odgovorne radnje pomažu prirodi.",
+    "activity": {
+      "type": "choice",
+      "correctIndex": 1
+    }
+  }
+]

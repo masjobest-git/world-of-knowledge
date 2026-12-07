@@ -1,0 +1,368 @@
+.arithmetic-practice {
+  color: #57331e;
+  min-width: 0;
+}
+
+.arithmetic-practice__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2cqw;
+  align-items: center;
+  min-height: 0;
+}
+
+.arithmetic-practice__visual {
+  min-width: 0;
+  padding-left: 3%;
+}
+
+.arithmetic-practice__visual > .activity-basket {
+  width: 100%;
+  max-width: min(500px, 36cqw);
+  margin: 0 auto;
+}
+
+.arithmetic-practice__answer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqw;
+  min-width: 0;
+  min-height: 28cqw;
+  padding: 1.5cqw;
+  border: 3px solid #edc88c;
+  border-radius: 2.5cqw;
+  background: linear-gradient(#fff6da, #ffe3af);
+  box-shadow:
+    0 6px 12px #57331e40,
+    inset 0 0 0 2px #fff;
+  text-align: center;
+}
+
+.arithmetic-practice__answer h3 {
+  margin: 0;
+  font-size: clamp(16px, 2cqw, 25px);
+}
+
+.arithmetic-practice__equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.7cqw;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px auto 0;
+  padding: 6px 18px;
+  border: 3px solid #dfb779;
+  border-radius: 20px;
+  background: linear-gradient(#fffdf3, #ffe4b4);
+  box-shadow: 0 4px 0 #b98546;
+  font-size: clamp(24px, 3.5cqw, 46px);
+  font-weight: 900;
+}
+
+.arithmetic-practice__equation input {
+  box-sizing: border-box;
+  width: 3ch;
+  min-width: 64px;
+  padding: 0.2em 0.1em;
+  border: 3px solid #529323;
+  border-radius: 12px;
+  background: #fffdf4;
+  color: #294d17;
+  font: inherit;
+  text-align: center;
+}
+
+.arithmetic-practice__equation input:focus-visible,
+.arithmetic-practice__supplies button:focus-visible,
+.arithmetic-practice__group-controls button:focus-visible {
+  outline: 3px solid #159ed5;
+  outline-offset: 3px;
+}
+
+.arithmetic-practice__caption {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3em;
+  margin: 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff8e5;
+  font-size: clamp(13px, 1.3cqw, 18px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.arithmetic-practice__supplies {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 16cqw;
+}
+
+.arithmetic-practice__supplies > button,
+.arithmetic-practice__supplies > span {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 5.4cqw, 74px);
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 2px solid #dfb779;
+  border-radius: 12px;
+  background: #fff8e7;
+}
+
+.arithmetic-practice__supplies button {
+  cursor: pointer;
+}
+
+.arithmetic-practice__supplies button:disabled {
+  cursor: default;
+}
+
+.arithmetic-practice__supplies .activity-item {
+  width: 100%;
+  height: auto;
+}
+
+.arithmetic-practice .is-faded {
+  opacity: 0.3;
+  filter: grayscale(0.5);
+}
+
+.arithmetic-practice__supplies .is-guided {
+  border-color: #529323;
+  box-shadow: 0 0 0 2px #99ce69;
+}
+
+.arithmetic-practice__visual .is-guided .activity-item {
+  filter: drop-shadow(0 0 3px #a8e566) drop-shadow(0 0 2px #398022);
+}
+
+.arithmetic-practice__feedback {
+  min-height: 2.5em;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #a23725;
+  font-size: clamp(13px, 1.4cqw, 18px);
+  text-align: center;
+}
+
+.arithmetic-practice__feedback:not(:empty) {
+  background: #fff8e5;
+  border-radius: 12px;
+}
+
+.arithmetic-practice__feedback.is-correct {
+  color: #397821;
+}
+.arithmetic-practice__groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.arithmetic-practice__group {
+  flex: 0 0 calc((100% - 6px) / 2);
+  min-width: 0;
+  border: 2px solid #e0b47c;
+  border-radius: 14px;
+  background: #fff2d9ed;
+  padding: 3px;
+  text-align: center;
+  font-size: clamp(12px, 1.3cqw, 17px);
+}
+.arithmetic-practice__groups:has(> :nth-child(3):last-child)
+  > .arithmetic-practice__group,
+.arithmetic-practice__groups:has(> :nth-child(5))
+  > .arithmetic-practice__group {
+  flex-basis: calc((100% - 12px) / 3);
+}
+.arithmetic-practice__group > strong {
+  display: block;
+  position: relative;
+  z-index: 4;
+  margin-bottom: 7px;
+}
+.arithmetic-practice__groups + .arithmetic-practice__equation {
+  padding-block: 4px;
+  font-size: clamp(24px, 3.1cqw, 40px);
+}
+.arithmetic-practice__group .activity-basket {
+  max-width: min(17cqw, 190px);
+  margin: 0 auto;
+}
+.arithmetic-practice__groups:has(> :nth-child(4)) .activity-basket {
+  max-width: min(11.5cqw, 155px);
+}
+.arithmetic-practice__group .activity-basket__contents {
+  top: 0;
+  right: 9%;
+  bottom: 39%;
+  left: 9%;
+}
+.arithmetic-practice__group .activity-basket__contents .activity-item {
+  width: 37%;
+  height: auto;
+  margin-top: -12%;
+}
+.arithmetic-practice__group
+  .activity-basket__contents:has(> :nth-child(5))
+  .activity-item {
+  width: 31%;
+}
+.arithmetic-practice__group
+  .activity-basket__contents:has(> :nth-child(9))
+  .activity-item {
+  width: 24%;
+}
+.arithmetic-practice__group
+  .activity-basket__contents:has(> :nth-child(13))
+  .activity-item {
+  width: 18%;
+}
+.arithmetic-practice__group-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.arithmetic-practice__group-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid #b98545;
+  border-radius: 8px;
+  background: #fff6db;
+  font-size: 22px;
+  color: #57331e;
+  cursor: pointer;
+}
+.arithmetic-practice__group-controls.is-guided button:not(:disabled) {
+  border-color: #529323;
+  background: #e6f4ce;
+  box-shadow: 0 0 0 2px #99ce69;
+}
+.arithmetic-practice__group-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@container (max-width: 620px) {
+  .arithmetic-practice__workspace {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .arithmetic-practice__visual {
+    padding: 0;
+    max-width: 380px;
+    width: 100%;
+    margin: auto;
+  }
+  .arithmetic-practice__answer {
+    min-height: 180px;
+    padding: 12px;
+    border-radius: 18px;
+  }
+  .arithmetic-practice__supplies {
+    min-height: 90px;
+  }
+  .arithmetic-practice__equation {
+    font-size: 30px;
+  }
+  .arithmetic-practice__visual > .activity-basket {
+    max-width: 350px;
+  }
+  .arithmetic-practice__groups:has(> :nth-child(3):last-child)
+    > .arithmetic-practice__group,
+  .arithmetic-practice__groups:has(> :nth-child(5))
+    > .arithmetic-practice__group {
+    flex-basis: calc((100% - 6px) / 2);
+  }
+  .arithmetic-practice__group .activity-basket,
+  .arithmetic-practice__groups:has(> :nth-child(4)) .activity-basket {
+    max-width: 145px;
+  }
+}
+
+@media (min-width: 769px) and (min-height: 500px) {
+  .arithmetic-practice__workspace {
+    gap: 1cqw;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .arithmetic-practice__visual {
+    padding-left: 0;
+  }
+
+  .arithmetic-practice__visual > .activity-basket {
+    max-width: min(36cqw, 49cqh, 500px);
+  }
+
+  .arithmetic-practice__answer {
+    min-height: 0;
+    padding: clamp(8px, 1.5cqh, 18px);
+    gap: 6px;
+  }
+
+  .arithmetic-practice__supplies {
+    min-height: min(14cqw, 22cqh);
+    gap: 4px;
+  }
+
+  .arithmetic-practice__supplies > :is(button, span) {
+    width: clamp(36px, min(5.4cqw, 8cqh), 74px);
+  }
+
+  .arithmetic-practice__caption {
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .arithmetic-practice__groups {
+    gap: 4px;
+  }
+
+  .arithmetic-practice__group {
+    padding: 2px;
+    flex-basis: calc((100% - 4px) / 2);
+  }
+
+  .arithmetic-practice__groups:has(> :nth-child(3):last-child)
+    > .arithmetic-practice__group,
+  .arithmetic-practice__groups:has(> :nth-child(5))
+    > .arithmetic-practice__group {
+    flex-basis: calc((100% - 8px) / 3);
+  }
+
+  .arithmetic-practice__group .activity-basket {
+    max-width: min(17cqw, 23cqh, 190px);
+  }
+
+  .arithmetic-practice__groups:has(> :nth-child(4)) .activity-basket {
+    max-width: min(13cqw, 14cqh, 155px);
+  }
+
+  .arithmetic-practice__group-controls {
+    gap: 5px;
+  }
+
+  .arithmetic-practice__equation {
+    font-size: clamp(22px, 4.5cqh, 40px);
+    margin-top: 4px;
+    padding: 3px 12px;
+  }
+
+  .arithmetic-practice__equation input {
+    min-width: 52px;
+    padding: 0.05em;
+  }
+}

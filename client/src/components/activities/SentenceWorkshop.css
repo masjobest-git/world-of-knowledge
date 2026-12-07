@@ -1,0 +1,286 @@
+.activity-scene.word-workshop.sentence-workshop::before {
+  background-image: url('../../assets/scenes/library/sentences/sentence-workshop.webp');
+}
+.sentence-workshop__theatre {
+  position: absolute;
+  left: 33.5%;
+  top: 25%;
+  width: 33%;
+  height: 23%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5cqh;
+  padding: 0.3cqh 0.5cqw;
+  color: #fff5d4;
+}
+.sentence-workshop__cue {
+  max-width: 100%;
+  text-align: center;
+  padding: 0.35em 0.75em;
+  border: 1px solid #f4ca77;
+  border-radius: 12px;
+  background: #63351de8;
+  box-shadow: 0 3px 9px #38180777;
+  font-size: clamp(12px, 1.9cqh, 19px);
+  line-height: 1.25;
+}
+.sentence-workshop__cue strong {
+  display: block;
+  margin-top: 0.15em;
+  color: #ffdf89;
+  font-size: clamp(15px, 2.6cqh, 26px);
+}
+.sentence-workshop__actors {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.6cqw;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.sentence-workshop__actors img {
+  width: min(25%, 13cqh);
+  height: 96%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px #2d130a90);
+}
+.sentence-workshop__theatre--friends img,
+.sentence-workshop__theatre--morning img,
+.sentence-workshop__theatre--happy img,
+.sentence-workshop__theatre--book img:first-child,
+.sentence-workshop__theatre--night img:first-child {
+  border: 2px solid #efbd6a;
+  border-radius: 50%;
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.sentence-workshop__rack,
+.sentence-workshop__tray {
+  position: absolute;
+  left: 27%;
+  width: 46%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55cqw;
+}
+.sentence-workshop__rack {
+  top: 54.1%;
+  height: 11.4%;
+}
+.sentence-workshop__tray {
+  top: 68.8%;
+  height: 9.5%;
+  flex-wrap: wrap;
+  align-content: center;
+}
+.sentence-workshop__slot,
+.sentence-workshop__tile,
+.sentence-workshop__example {
+  min-width: 0;
+  border: 2px solid #c38c42;
+  border-radius: 10px;
+  padding: 0.36em 0.7em;
+  background: linear-gradient(145deg, #fff4cc, #edc17a 65%, #d39b50);
+  box-shadow:
+    0 3px #87451c,
+    inset 0 0 0 1px #fff7d9;
+  color: #57301a;
+  font: inherit;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sentence-workshop__example {
+  font-size: clamp(19px, 4.2cqh, 40px);
+  max-width: 100%;
+  white-space: normal;
+}
+.sentence-workshop__slot {
+  flex: 1 1 0;
+  min-height: 65%;
+  font-size: clamp(14px, 3.25cqh, 32px);
+  border-style: dashed;
+  border-color: #efc26e;
+  color: #f7d49d;
+  background: #4a2719b5;
+  box-shadow: inset 0 3px 8px #27140eb0;
+}
+.sentence-workshop__slot.is-filled {
+  flex: 1 1 auto;
+  border-style: solid;
+  color: #57301a;
+  background: linear-gradient(#fff4cc, #e6b871);
+  box-shadow:
+    0 3px #87451c,
+    inset 0 0 0 1px #fff7d9;
+}
+.sentence-workshop__tile {
+  font-size: clamp(13px, 2.7cqh, 27px);
+  min-height: 35%;
+}
+.sentence-workshop__tile.is-used {
+  opacity: 0.24;
+  box-shadow: none;
+}
+.sentence-workshop__tile.is-hinted {
+  outline: 3px solid #ffe957;
+  outline-offset: 2px;
+  box-shadow: 0 0 14px #ffe356;
+}
+.sentence-workshop__tile:not(:disabled):hover,
+.sentence-workshop__slot:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+.sentence-workshop__tile:disabled,
+.sentence-workshop__slot:disabled {
+  cursor: default;
+}
+.sentence-workshop__tray p {
+  margin: 0;
+  padding: 0.45em 0.75em;
+  border-radius: 12px;
+  background: #603019e8;
+  color: #fff1cd;
+  font-weight: 800;
+  font-size: clamp(13px, 2.3cqh, 23px);
+  text-align: center;
+}
+.sentence-workshop__feedback {
+  position: absolute;
+  left: 27%;
+  width: 46%;
+  top: 78.7%;
+  min-height: 2.4%;
+  text-align: center;
+  color: #fff4d8;
+  font-size: clamp(11px, 1.65cqh, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 2px 3px #32190d;
+}
+.sentence-workshop .word-workshop__collect svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: 0 0 1.2em;
+}
+@media (min-width: 769px) and (min-height: 500px) {
+  .sentence-workshop .word-workshop__stage {
+    width: 100%;
+    height: min(100cqh, 60cqw);
+    aspect-ratio: auto;
+  }
+  .sentence-workshop .word-workshop__background {
+    object-fit: fill;
+  }
+  .sentence-workshop .word-workshop__title {
+    top: 3%;
+    left: 30%;
+    width: 40%;
+    height: 8.1%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .sentence-workshop .word-workshop__instruction {
+    top: 8%;
+    left: 8%;
+    width: 20%;
+  }
+  .sentence-workshop .word-workshop__collection {
+    left: 79.4%;
+    top: 15.5%;
+    width: 15%;
+    height: 25%;
+  }
+  .sentence-workshop .word-workshop__collect {
+    font-size: clamp(10px, 1.7cqh, 17px);
+  }
+  .sentence-workshop .word-workshop__collect span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sentence-workshop .word-workshop__actions {
+    bottom: 7.2%;
+  }
+}
+@media (max-width: 768px), (max-height: 499px) {
+  .sentence-workshop__theatre,
+  .sentence-workshop__rack,
+  .sentence-workshop__tray,
+  .sentence-workshop__feedback {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+  }
+  .sentence-workshop__theatre {
+    min-height: 150px;
+    padding: 12px;
+    border: 2px solid #bd944d;
+    border-radius: 12px;
+    background: linear-gradient(#78401d, #a96b32);
+    gap: 8px;
+  }
+  .sentence-workshop__cue {
+    font-size: 14px;
+  }
+  .sentence-workshop__cue strong {
+    font-size: 20px;
+  }
+  .sentence-workshop__actors {
+    flex: 0 0 auto;
+    height: 90px;
+  }
+  .sentence-workshop__actors img {
+    width: 85px;
+    height: 85px;
+  }
+  .sentence-workshop__rack,
+  .sentence-workshop__tray {
+    flex-wrap: wrap;
+    min-height: 68px;
+    padding: 10px 8px;
+    gap: 7px;
+    border-radius: 12px;
+    border: 2px solid #bd944d;
+    background: #623920ef;
+  }
+  .sentence-workshop__tray {
+    background: #79241b;
+  }
+  .sentence-workshop__slot,
+  .sentence-workshop__tile,
+  .sentence-workshop__example {
+    min-height: 44px;
+    font-size: 18px;
+    padding: 8px 10px;
+  }
+  .sentence-workshop__slot {
+    flex: 1 1 50px;
+  }
+  .sentence-workshop__slot.is-filled {
+    flex: 1 1 auto;
+  }
+  .sentence-workshop__tray p {
+    font-size: 15px;
+  }
+  .sentence-workshop__feedback {
+    min-height: 24px;
+    padding: 4px;
+    background: #603019df;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+}

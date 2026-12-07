@@ -1,0 +1,97 @@
+.library-world__viewport {
+  overflow-x: auto;
+  border: 3px solid #bd8b45;
+  border-radius: 18px;
+  background: #57331e;
+}
+.library-world {
+  position: relative;
+  isolation: isolate;
+  min-width: 650px;
+  perspective: 900px;
+  overflow: hidden;
+}
+.library-world__terrain {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.library-corner {
+  position: absolute;
+  left: var(--corner-x);
+  top: var(--corner-y);
+  width: var(--corner-width);
+  height: var(--corner-height);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 5px 2px;
+  border: 2px solid transparent;
+  border-radius: 38% 38% 18% 18%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+.library-corner:not(:disabled):hover,
+.library-corner:focus-visible {
+  background: radial-gradient(
+    ellipse at center,
+    #fff5c322,
+    #ffc74532 65%,
+    transparent 78%
+  );
+  border-color: #ffe5a3;
+  transform: translate(-50%, -51%) translateZ(8px);
+  outline: none;
+}
+.library-corner__sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  max-width: 100%;
+  padding: 5px 12px;
+  border: 2px solid #ad773b;
+  border-radius: 15px;
+  background: var(--gradient-parchment);
+  color: #57331e;
+  box-shadow:
+    inset 0 0 0 2px #fff4d9,
+    0 5px 0 #80512d,
+    0 8px 12px #0005;
+  font: inherit;
+  font-size: clamp(12px, 1.2vw, 18px);
+  line-height: 1.1;
+}
+.library-corner__sign > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8em;
+  font-weight: 800;
+}
+.library-corner:not(:disabled):not(.is-completed) .library-corner__sign {
+  background: var(--gradient-gold);
+}
+.library-corner.is-completed .library-corner__sign {
+  background: #d8edb5;
+  border-color: #659c3c;
+}
+.library-corner:disabled {
+  cursor: default;
+}
+.library-corner:disabled .library-corner__sign {
+  background: #e4d5b9;
+  color: #574b3a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-corner {
+    transition: none;
+  }
+}

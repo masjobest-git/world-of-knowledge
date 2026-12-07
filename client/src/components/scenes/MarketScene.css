@@ -1,0 +1,139 @@
+.market-scene {
+  overflow: hidden;
+  padding: 18px;
+  border: 4px solid #f6d894;
+  border-radius: 24px;
+  background: var(--gradient-parchment);
+  box-shadow: var(--shadow-button);
+}
+
+.market-scene__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 18px;
+  color: var(--color-wood-dark);
+}
+
+.market-scene__header h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.market-scene__score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 2px solid #d4a05a;
+  border-radius: 999px;
+  background: var(--gradient-gold);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.market-scene__progress {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 24px;
+}
+
+.market-scene__progress span {
+  flex: 1;
+  height: 12px;
+  border: 1px solid #b58b4c;
+  border-radius: 999px;
+  background: #e5d2ae;
+}
+
+.market-scene__progress .is-current {
+  background: var(--gradient-gold);
+}
+
+.market-scene__progress .is-completed {
+  background: var(--gradient-success);
+}
+
+.market-scene__instruction {
+  margin: 18px 0 0;
+  color: var(--color-wood-dark);
+  font-weight: 800;
+  text-align: center;
+}
+
+.market-scene__completed {
+  padding: 30px 15px;
+  text-align: center;
+  color: var(--color-wood-dark);
+}
+
+@media (max-width: 640px) {
+  .market-scene {
+    padding: 12px;
+  }
+
+  .market-scene__header {
+    gap: 6px;
+  }
+
+  .market-scene__header h1 {
+    font-size: 22px;
+  }
+
+  .market-scene__score {
+    padding: 6px 10px;
+  }
+
+  .market-scene__progress {
+    gap: 4px;
+  }
+}
+
+.market-scene:has(> .activity-scene) {
+  overflow: clip;
+}
+
+.market-scene:has(> .activity-scene) > .market-scene__progress {
+  display: none;
+}
+
+@media (min-width: 769px) and (min-height: 500px) {
+  .market-scene:has(> .activity-scene) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 8px;
+  }
+
+  .market-scene:has(> .activity-scene) > .market-scene__header {
+    flex-shrink: 0;
+    padding: 0 4px 8px;
+  }
+
+  .market-scene:has(> .activity-scene) > .market-scene__header h1 {
+    font-size: clamp(18px, 2vw, 26px);
+  }
+
+  .market-scene:has(> .activity-scene) > .market-scene__header .game-button {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 768px), (max-height: 499px) {
+  .market-scene:has(> .activity-scene) {
+    padding: 6px;
+  }
+
+  .market-scene:has(> .activity-scene) > .market-scene__header {
+    padding: 0 0 8px;
+  }
+
+  .market-scene:has(> .activity-scene) > .market-scene__header .game-button {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+}
