@@ -2,7 +2,7 @@
 
 **Learn. Explore. Discover.**
 
-World of Knowledge is an interactive educational adventure game for children, developed as a General Assembly Software Engineering Capstone Project. Players explore an illustrated world, solve educational challenges, earn rewards and upgrade their city.
+World of Knowledge is an interactive educational adventure game for children, developed as a General Assembly Software Engineering Capstone Project. Players explore an illustrated world, complete educational activities, earn rewards and develop their virtual city.
 
 ## Educational world
 
@@ -13,22 +13,40 @@ World of Knowledge is an interactive educational adventure game for children, de
 | Garden | Nature and science | 6 | 60 |
 | Total | | 18 | 180 |
 
-Mathematics covers counting, addition, subtraction, multiplication, division and money. English covers first words, numbers, colors and shapes, animals, objects and sentences. Nature covers plants, animals, water, weather, seasons and ecology. Ecology includes twenty wrong-answer recovery paths with restoration activities.
+Mathematics covers counting, addition, subtraction, multiplication, division and money. English covers first words, numbers, colors and shapes, animals, objects and sentences. Nature covers plants, animals, water, weather, seasons and ecology. Ecology includes wrong-answer recovery paths with restoration activities.
 
 ## Implemented features
+
+### Game and learning
 
 - Guest play and registered player accounts with saved progress.
 - Interactive city and educational maps, animated movement and character selection.
 - Two avatars and two companions, with registered selections saved in PostgreSQL and guest selections in browser local storage.
-- Sequential activities, interactive answer types, hints, educational feedback and speech playback.
+- Sequential educational activities, interactive answer types, hints, educational feedback and speech playback.
 - Server-validated registered progression, rewards, replay protection and nine building upgrade steps.
+- Daily challenges and reward progression.
+- Educational worlds and activities covering mathematics, English, nature and science.
+
+### Parent dashboard and learning support
+
+- Separate parent dashboard with reports for an explicitly linked child account.
+- Family pairing and guardian approval workflow. A pairing code alone does not grant access to a child's reports.
+- Learning activity summaries by educational area and topic, recent activity and progress information.
+- Learning-support insights for repeated incorrect answers: three incorrect attempts on the same question or five incorrect attempts within the same topic can surface a support signal in the parent dashboard.
+- The parent view can show the question, submitted answer, correct answer, time of the attempt and a later successful completion of the same question.
+- Repeated errors are treated as a possible need for support, not as a diagnosis, grade or reason to penalize the child. The feature does not automatically change question difficulty.
+
+### Security and administration
+
 - Django administration and separate production security configuration.
 - Authentication input validation, CSRF protection, session security, persistent rate limiting and privacy maintenance.
-- Password-confirmed data export and a disabled-by-default account deletion endpoint. Guardian authorization and player-facing privacy controls remain pending.
+- Password-confirmed player data export.
+- Account deletion endpoint disabled by default pending guardian authorization and privacy review.
+- Parent reporting is restricted to authenticated accounts with an approved guardian-child relationship. Public deployment still requires the release checks described in the deployment and privacy documentation.
 
 ## Technology stack
 
-React 19, JavaScript, Vite 8, CSS and native Fetch API; Python, Django 5.2.20 LTS, Django ORM/Auth/Admin, PostgreSQL and Psycopg 3. Dependency versions are maintained in `client/package-lock.json` and `server/requirements.txt`.
+React, JavaScript, Vite, CSS and the native Fetch API; Python, Django, Django ORM/Auth/Admin, PostgreSQL and Psycopg. Exact dependency versions are maintained in `client/package-lock.json` and `server/requirements.txt`.
 
 ## Project structure
 
@@ -53,6 +71,7 @@ world-of-knowledge/
 │   ├── PRIVACY.md
 │   └── requirements.txt
 ├── CONVENTIONS.md
+├── FUTURE_UPGRADES.md
 └── README.md
 ```
 
@@ -104,25 +123,39 @@ Vite proxies `/api` to Django during local development. The Django root URL is n
 
 Frontend: run `npm run check` in `client` for formatting, lint, tests and production build. Run `npm run security` for dependency audits.
 
-Backend: load the local environment as above and run `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py migrate --check`, and `python manage.py test game` using local test-capable PostgreSQL credentials. Confirm the test database is separate from development and production before testing. Use synthetic accounts only.
+Backend: load the local environment as above and run:
 
-Stable reference: `v1.1.0-security-hardened` (`ed7049c`), verified on 3 December 2026: 180 frontend tests, 224 Django tests and 341 QA checks passed. The QA checks include program-test execution checks, so they are not an independent additive test count. No known dependency vulnerabilities were reported by the audits at that time. These are historical results, not a security certification.
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --check
+python manage.py test game
+```
 
-## Security and privacy
+Use local test-capable PostgreSQL credentials. Confirm the test database is separate from development and production before testing. Use synthetic accounts only. Include tests for guardian-child authorization, unrelated-account denial, repeated incorrect attempts, later successful recovery and data isolation.
 
-See [DEPLOYMENT.md](server/DEPLOYMENT.md) for production configuration and [PRIVACY.md](server/PRIVACY.md) for data inventory, retention, export and account deletion. Actual hosting, HTTPS, backup policy, guardian authorization, privacy notice and legal review remain release gates. Guest/offline activity logic is delivered to the browser; registered progression and rewards are validated on the server. The client is not a security boundary. Do not enable real account deletion before reviewing guardian authorization and concurrent authentication/session behavior.
+Stable reference: `v1.1.0-security-hardened` (`ed7049c`), verified on 3 December 2026: 180 frontend tests, 224 Django tests and 341 QA checks passed. The QA checks include program-test execution checks, so they are not an independent additive test count. No known dependency vulnerabilities were reported by the audits at that time. These are historical results, not a current test count, independent security audit or security certification.
 
-## Stretch goals and release status
+## Security, privacy and production
 
-Implemented: avatar customization, virtual world building and advanced question types. Partial: speech/audio (central sound controls and effects remain). Planned: daily challenges and parent dashboard. Deferred: difficulty levels, multilingual support, additional worlds and personalized learning.
+See [DEPLOYMENT.md](server/DEPLOYMENT.md) for production configuration and [PRIVACY.md](server/PRIVACY.md) for the data inventory, guardian relationship, learning-support records, retention, export and account deletion.
 
-Full responsive layout, accessibility, cross-browser testing and production deployment remain open. Current QA covers selected browser journeys and all activity API submissions, not every visual interaction on every device.
+A passing local check does not establish production readiness. Actual hosting, HTTPS, backups, monitoring, privacy notice, guardian verification, lawful basis and legal review must be completed for the real deployment. Guest activity logic is delivered to the browser; the client is not a security boundary. Registered progression and rewards are validated on the server. Do not enable real account deletion or public parent reporting until the required authorization and privacy reviews are complete.
+
+## Release status and future development
+
+The core educational game, virtual city building and upgrades, avatar and companion selection, daily challenges, parent dashboard, family linking and learning-support insights are implemented.
+
+The roadmap in [FUTURE_UPGRADES.md](FUTURE_UPGRADES.md) covers potential future work, including a fully interactive 3D world, native mobile applications, additional educational worlds, multilingual content, optional difficulty pathways, deeper learning analytics, expanded avatar and companion customization, richer missions and further audio improvements.
+
+Responsive behavior, accessibility, cross-browser coverage, production hosting and operational privacy controls must be verified against the actual release environment. Existing automated QA covers defined test cases and journeys; it does not guarantee every visual interaction on every device.
 
 ## Project management and conventions
 
 - [Trello board](https://trello.com/b/pA1HeQNu/world-of-knowledge-ga-capstone-project)
 - [Project conventions](CONVENTIONS.md)
-- [React](https://react.dev/), [Django 5.2](https://docs.djangoproject.com/en/5.2/), [PostgreSQL 16](https://www.postgresql.org/docs/16/), [Vite](https://vite.dev/guide/)
+- [Future updates roadmap](FUTURE_UPGRADES.md)
+- [React](https://react.dev/), [Django](https://docs.djangoproject.com/en/5.2/), [PostgreSQL](https://www.postgresql.org/docs/16/), [Vite](https://vite.dev/guide/)
 
 ## Author
 
