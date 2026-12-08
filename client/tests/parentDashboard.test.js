@@ -23,6 +23,7 @@ function emptyReport() {
       },
     ]),
   )
+
   return {
     child: { id: 7, username: 'demo-child' },
     date: '2026-12-03',
@@ -31,6 +32,11 @@ function emptyReport() {
     workshopsCompleted: 0,
     workshopsTotal: 18,
     learningDays: 0,
+    learningSupport: {
+      sameQuestionThreshold: 3,
+      sameTopicThreshold: 5,
+      items: [],
+    },
     areas,
     topics: Object.fromEntries(
       Object.entries(PARENT_TOPICS).map(([area, ids]) => [
@@ -81,6 +87,7 @@ test('parent list accepts only valid unique linked accounts and ignores extra fi
     [{ id: 7, username: 'child' }],
   )
   assert.deepEqual(readParentChildren({ children: [] }), [])
+
   for (const children of [
     [{ id: 0, username: 'x' }],
     [{ id: '7', username: 'x' }],
@@ -89,8 +96,9 @@ test('parent list accepts only valid unique linked accounts and ignores extra fi
       { id: 7, username: 'a' },
       { id: 7, username: 'b' },
     ],
-  ])
+  ]) {
     assert.throws(() => readParentChildren({ children }))
+  }
 })
 
 test('parent report preserves real zero progress and unknown accuracy', () => {
@@ -172,6 +180,7 @@ test('learning suggestions prioritize topics with repeated incorrect answers', (
   report.areas.library.completed = 19
   report.areas.garden.completed = 1
   assert.match(learningSuggestion(report), /prirodi/)
+
   report.topics.garden[0].answers = {
     correct: 1,
     incorrect: 3,
@@ -179,6 +188,7 @@ test('learning suggestions prioritize topics with repeated incorrect answers', (
     accuracy: 25,
   }
   assert.match(learningSuggestion(report), /plants/)
+
   report.completed = report.total
   report.topics.garden[0].answers = {
     correct: 0,
@@ -192,6 +202,7 @@ test('learning suggestions prioritize topics with repeated incorrect answers', (
 test('parent requests use read-only session scoped endpoints without caching', async (t) => {
   const controller = new AbortController()
   const calls = []
+
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push({ url, options })
     return new Response(
@@ -202,18 +213,21 @@ test('parent requests use read-only session scoped endpoints without caching', a
       ),
     )
   })
+
   assert.equal((await getParentChildren(controller.signal))[0].id, 7)
   assert.equal((await getParentProgress(7, controller.signal)).child.id, 7)
   assert.deepEqual(
     calls.map(({ url }) => url),
     ['/api/parent/children/', '/api/parent/children/7/progress/'],
   )
+
   for (const { options } of calls) {
     assert.equal(options.credentials, 'same-origin')
     assert.equal(options.cache, 'no-store')
     assert.equal(options.signal, controller.signal)
     assert.equal(options.method, undefined)
   }
+
   await assert.rejects(getParentProgress('../other', controller.signal))
   assert.equal(calls.length, 2)
 })
@@ -225,6 +239,7 @@ test('denied or revoked parental access never becomes empty or successful data',
       'fetch',
       async () => new Response(JSON.stringify({ error: 'Denied' }), { status }),
     )
+
     await assert.rejects(getParentProgress(7), { status })
     await assert.rejects(getParentChildren(), { status })
     mock.mock.restore()
@@ -235,6 +250,7 @@ test('report rejects missing or inconsistent topic statistics', () => {
   const report = emptyReport()
   report.topics.market.pop()
   assert.throws(() => readParentReport(report, 7))
+
   const inconsistent = emptyReport()
   inconsistent.topics.library[0].answers = {
     correct: 1,

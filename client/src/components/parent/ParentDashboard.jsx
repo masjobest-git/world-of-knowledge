@@ -165,8 +165,8 @@ function LearningSupport({ support }) {
     <section className="parent-report__section">
       <h3>Podrška pri učenju</h3>
       <p className="parent-report__muted">
-        Ovdje se prikazuju ponovljene greške, kao signal da djetetu možda
-        treba dodatna podrška. Greška nije ocjena niti procjena sposobnosti.
+        Ovdje se prikazuju ponovljene greške, kao signal da djetetu možda treba
+        dodatna podrška. Greška nije ocjena niti procjena sposobnosti.
       </p>
       {support.items.length === 0 ? (
         <p>Nema zadataka koji trenutno zahtijevaju dodatno ponavljanje.</p>
@@ -178,20 +178,27 @@ function LearningSupport({ support }) {
               key={`${item.area}-${item.questId}`}
             >
               <div className="parent-report__area-title">
-                <strong>{areaLabels[item.area]} · {topicLabels[item.topic] || item.topic}</strong>
+                <strong>
+                  {areaLabels[item.area]} ·{' '}
+                  {topicLabels[item.topic] || item.topic}
+                </strong>
                 <span>{item.incorrectCount} pogrešnih pokušaja</span>
               </div>
               <p>{item.prompt}</p>
-              <p><strong>Tačan odgovor:</strong> {item.correctAnswer}</p>
+              <p>
+                <strong>Tačan odgovor:</strong> {item.correctAnswer}
+              </p>
               <p className="parent-report__muted">
-                Posljednji pogrešan odgovor: {new Date(item.lastIncorrectAt).toLocaleString('sr-Latn-ME')}
+                Posljednji pogrešan odgovor:{' '}
+                {new Date(item.lastIncorrectAt).toLocaleString('sr-Latn-ME')}
               </p>
               <details className="parent-report__details">
                 <summary>Prikaži odgovore djeteta</summary>
                 <ul>
                   {item.recentAttempts.map((attempt, index) => (
                     <li key={`${attempt.createdAt}-${index}`}>
-                      {attempt.answer} — {attempt.isCorrect ? 'Tačno' : 'Netačno'} ·{' '}
+                      {attempt.answer} —{' '}
+                      {attempt.isCorrect ? 'Tačno' : 'Netačno'} ·{' '}
                       {new Date(attempt.createdAt).toLocaleString('sr-Latn-ME')}
                     </li>
                   ))}
@@ -199,8 +206,10 @@ function LearningSupport({ support }) {
               </details>
               {item.recovered && (
                 <p className="parent-report__recovered">
-                  <strong>Napredak:</strong> Dijete je kasnije uspješno riješilo ovaj zadatak.
-                  {item.recoveredAt && ` ${new Date(item.recoveredAt).toLocaleString('sr-Latn-ME')}`}
+                  <strong>Napredak:</strong> Dijete je kasnije uspješno riješilo
+                  ovaj zadatak.
+                  {item.recoveredAt &&
+                    ` ${new Date(item.recoveredAt).toLocaleString('sr-Latn-ME')}`}
                 </p>
               )}
             </article>
