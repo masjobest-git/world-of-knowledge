@@ -1,155 +1,162 @@
 # World of Knowledge – Future Updates Roadmap
 
-This document outlines planned improvements and future development opportunities for World of Knowledge. The current version represents the completed core game experience. The following features are planned for future versions and expansions.
+This document separates implemented capabilities from possible future development. Items in the roadmap are proposals, not promises of a scheduled release.
 
-## 1. 3D Interactive World and Gameplay
+## Implemented foundation
 
-Transform the existing educational game into a more immersive 3D interactive world.
+The current project already includes:
+
+- Educational activities across mathematics, English, nature and science.
+- Interactive educational locations and a virtual city with building upgrades.
+- Avatar and companion selection.
+- Sequential activities, hints, feedback and multiple interaction formats.
+- Registered-player progress and rewards validated by the Django backend.
+- Daily challenges and reward progression.
+- Parent dashboard for an explicitly linked child account.
+- Family pairing and guardian approval workflow.
+- Learning-support insights for repeated incorrect answers, including later successful completion of the same question.
+- Backend security controls, privacy maintenance and account data export.
+
+The parent learning-support feature does not diagnose a child, penalize mistakes or automatically alter question difficulty. It gives an authorized parent information that can help them review learning with the child.
+
+## 1. Fully interactive 3D world and gameplay
+
+Evolve the illustrated game world into a more immersive 3D environment.
 
 - Fully interactive 3D environments and locations.
-- Free exploration of the virtual world.
-- Interactive buildings, objects, characters, and surroundings.
-- More dynamic gameplay and player movement.
-- Animated characters, animals, and environmental elements.
-- Interactive missions, discoveries, and activities throughout the world.
-- More advanced visual effects, lighting, weather, and environmental animations.
-- Expanded interaction between the player, companion, and virtual environment.
+- Free exploration with richer movement and interaction.
+- Interactive buildings, objects, characters and surroundings.
+- More dynamic missions and discoveries throughout the world.
+- Animated characters, animals and environmental elements.
+- Advanced lighting, weather, effects and environmental animations.
+- Expanded interaction between the player, companion and virtual environment.
 
-## 2. Mobile Version
+## 2. Mobile applications
 
-Develop mobile versions of World of Knowledge for smartphones and tablets.
+Develop dedicated mobile experiences for smartphones and tablets.
 
 - Android application.
 - iOS application.
-- Touch-friendly controls and interface.
-- Responsive layouts adapted to different screen sizes.
-- Optimized graphics and performance for mobile devices.
-- Synchronization of player progress between supported devices.
+- Touch-friendly controls and layouts.
+- Graphics and performance optimized for mobile devices.
+- Secure synchronization of player progress across supported devices.
 - Mobile-friendly educational activities and gameplay.
 
-## 3. Additional Game Worlds
+## 3. Additional educational worlds
 
-Expand the educational universe with new themed worlds.
+Expand the educational universe with new themes and subject areas.
 
-- New environments and locations.
-- Additional educational subjects and learning areas.
-- New missions, activities, characters, and challenges.
+- New environments, locations and stories.
+- Additional school subjects and learning areas.
+- New missions, activities, characters and challenges.
 - More interactive objects and discoveries.
-- Progressive expansion of the virtual world.
+- Gradual expansion of the virtual world and educational content.
 
-## 4. Difficulty Levels
+## 4. Optional difficulty pathways
 
-Introduce different levels of difficulty based on age, knowledge, and learning progress.
+Introduce optional challenge levels without creating pressure or discouraging children.
 
-- Beginner, intermediate, and advanced levels.
-- Gradually increasing task complexity.
+- Beginner, intermediate and advanced activity variants.
 - Age-appropriate educational content.
-- Different challenge levels within learning activities.
-- More personalized progression through the game.
+- Clear options for parents or educators to choose suitable challenge levels.
+- More varied task complexity within learning activities.
+- Careful testing to ensure that difficulty settings remain supportive and inclusive.
 
-## 5. Multilingual Support
+## 5. Multilingual support
 
-Expand the game to support multiple languages.
+Prepare the game for additional languages and international use.
 
 - Multiple interface languages.
-- Translated questions, activities, and educational content.
+- Professionally reviewed translations of questions and activities.
 - Language selection in player settings.
-- Support for future international expansion.
+- Localization of audio, educational terminology and help content.
 
-## 6. Advanced Personalized and Adaptive Learning
+## 6. Deeper personalized learning
 
-Build on the topic-based learning foundation already implemented in the current version.
+Build on the existing topic-level progress and parent learning-support insights.
 
-- Automatic adjustment of task difficulty.
-- Personalized selection and ordering of activities.
-- Identification of topics that require additional practice.
-- Intelligent repetition of previously difficult questions.
-- Learning paths adapted to each child's progress.
-- Gradual adjustment of challenges as the child's knowledge improves.
+- Optional recommendations for additional practice.
+- More varied revision activities for topics that need reinforcement.
+- Learning paths that can be reviewed with a parent or educator.
+- Transparent recommendations that do not label or penalize the child.
+- Any future automatic adaptation should be separately designed, tested and approved before implementation.
 
-## 7. Advanced Learning Analytics and Parent Dashboard
+## 7. Expanded parent and educator insights
 
-Expand the existing parent dashboard with more detailed learning insights.
+Extend the current parent dashboard carefully and with privacy safeguards.
 
-- Long-term learning progress and performance trends.
-- Detailed topic mastery reports.
-- Identification of strengths and areas requiring improvement.
-- Personalized recommendations for parents.
-- Learning history and progress comparisons over time.
-- More detailed reports on completed missions and activities.
+- Longer-term progress trends and clearer topic summaries.
+- More detailed learning history and activity reports.
+- Additional supportive recommendations for parents.
+- Optional educator-facing reports, subject to a separate authorization and privacy design.
+- Clear controls for reviewing and ending guardian-child relationships.
+- Export and retention workflows aligned with the final privacy policy.
 
-## 8. Advanced Question Types and Educational Interactions
+## 8. More educational interactions
 
-Expand the variety of educational activities and ways children interact with learning content.
+Broaden the ways children learn through play.
 
-- Drag-and-drop activities.
-- Interactive puzzles and matching exercises.
-- Ordering and sequencing tasks.
-- More visual and practical learning challenges.
-- Interactive problem-solving activities.
-- New question formats adapted to different educational topics.
+- Additional drag-and-drop activities.
+- More puzzles, matching and sequencing exercises.
+- Practical problem-solving activities.
+- New question formats adapted to different subjects and ages.
+- More accessible interaction alternatives for different devices and abilities.
 
-## 9. Virtual World Building and Customization
+## 9. Expanded city building and customization
 
-Expand the existing virtual world development system.
+Build on the existing virtual city and building upgrade system.
 
-- More buildings and structures.
-- Additional building upgrades and customization options.
-- New decorations and environmental elements.
-- More ways to personalize the player's surroundings.
-- Unlockable locations and world improvements.
-- Greater connection between educational achievements and world development.
+- Additional buildings and structures.
+- More decorations and environmental elements.
+- Additional customization options for the player's surroundings.
+- New locations unlocked through educational progression.
+- More ways to connect learning achievements with positive world development.
 
-## 10. Expanded Avatar and Companion System
+## 10. Avatar and companion expansion
 
-Further develop player customization and companion interactions.
+Offer more ways for players to personalize their characters and companions.
 
-- Additional avatar customization options.
-- More clothing, accessories, and visual styles.
+- Additional avatar appearance options.
+- More clothing, accessories and visual styles.
 - New animal companions.
-- More companion animations and interactions.
-- Companion progression and unlockable features.
+- Additional companion animations and interactions.
+- Optional companion progression and unlockable features.
 
-## 11. Advanced Missions and Daily Challenges
+## 11. Missions, events and challenges
 
-Expand the existing mission and challenge systems.
+Expand the existing mission and daily challenge systems.
 
-- More complex mission chains.
-- Special events and seasonal challenges.
-- Limited-time educational activities.
-- World exploration missions.
-- Achievement-based rewards.
-- Additional rewards and progression systems.
+- Longer mission chains and storylines.
+- Seasonal events and special educational challenges.
+- Exploration missions across different worlds.
+- Additional achievements and rewards.
+- More varied activities while keeping play pressure-free.
 
-## 12. Audio, Music, and Immersive Experience
+## 12. Audio and immersive experience
 
-Further improve the game's sound and atmosphere.
+Further improve the sound and atmosphere of the game.
 
-- Dynamic background music for different worlds.
+- Optional background music for different worlds.
 - Character voices and narration.
-- More environmental sound effects.
-- Interactive audio feedback.
-- Optional voice-assisted educational activities.
+- Additional environmental sound effects.
+- Improved audio controls and accessibility.
+- Optional voice-assisted educational activities, subject to privacy review of the speech provider.
 
-## 13. Performance and Technical Improvements
+## 13. Performance, accessibility and operations
 
-Prepare the application for larger worlds, more users, and additional platforms.
+Prepare the platform for broader use and additional devices.
 
-- 3D rendering and performance optimization.
+- Performance improvements for larger worlds and asset collections.
 - Improved loading and asset management.
 - Backend scalability and reliability.
-- Cross-device progress synchronization.
-- Improved accessibility.
-- Security and privacy improvements.
+- Broader browser, device and accessibility testing.
+- Monitoring, backup and recovery improvements.
+- Ongoing security and privacy reviews.
 
 ---
 
-## Development Vision
+## Development vision
 
-The long-term vision of World of Knowledge is to evolve from an educational game into a fully interactive digital learning universe.
+The long-term vision is to grow World of Knowledge from an educational adventure game into an interactive digital learning universe. Children will be able to explore a living world, interact with characters and environments, complete educational missions, develop their own virtual spaces and learn through engaging activities.
 
-Children will be able to explore a living 3D world, interact with its characters and environments, complete educational missions, develop their own virtual space, and learn through personalized gameplay.
-
-The platform will combine education, exploration, interactive storytelling, and adaptive learning in one connected experience.
-
-**The current version remains the foundation. Future updates will progressively expand its educational capabilities, gameplay, visual experience, and platform availability.**
+The platform should combine education, exploration, storytelling and supportive learning insights while keeping children's safety, privacy, accessibility and enjoyment at the center of future development.

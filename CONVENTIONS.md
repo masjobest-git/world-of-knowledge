@@ -20,6 +20,7 @@
 - Use English for source code and documentation.
 - Keep functions and components focused on a single responsibility.
 - Avoid unnecessary complexity and abstractions.
+- Keep application source code free of comments; explain non-obvious behavior through clear naming and focused structure.
 - Follow KISS, DRY, and YAGNI principles.
 - Do not manually modify generated migration files without a justified reason.
 
@@ -41,6 +42,7 @@
 - Handle loading, success, and error states.
 - Avoid unnecessary component re-rendering.
 - Maintain responsive and accessible user interfaces.
+- Keep API utilities, state management and presentation responsibilities clearly separated.
 
 ## 5. Styling
 
@@ -62,6 +64,7 @@
 - Validate all incoming data on the backend.
 - Return appropriate HTTP status codes.
 - Handle errors consistently.
+- Treat the backend as the authority for registered-player identity, permissions, answers, rewards and progression.
 
 ## 7. Database
 
@@ -87,6 +90,8 @@
 - Calculate points, rewards, and progression on the backend.
 - Prevent duplicate scores and rewards.
 - Minimize the collection of children's personal data.
+- Restrict parent reports to authenticated accounts with an approved guardian-child relationship.
+- Treat learning-support indicators as prompts for supportive review, not diagnoses, grades or punitive labels.
 - Use synthetic data during development and testing.
 
 ## 9. Testing
@@ -98,6 +103,8 @@
 - Run Django system checks.
 - Run ESLint and production builds.
 - Resolve unexpected browser console and server errors.
+- Test both positive and negative authorization paths, including attempts to access an unrelated child's records.
+- Test learning-support thresholds and verify that later correct answers are reflected as progress.
 
 ## 10. Git and GitHub
 
