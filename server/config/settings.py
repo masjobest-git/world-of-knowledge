@@ -62,6 +62,9 @@ DATABASES = {
         "PASSWORD": os.environ["DB_PASSWORD"],
         "HOST": os.environ["DB_HOST"],
         "PORT": os.environ["DB_PORT"],
+        "OPTIONS": {
+            "sslmode": os.environ.get("DB_SSLMODE", "prefer"),
+        },
     }
 }
 
@@ -95,6 +98,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "https://world-of-knowledge.vercel.app",
 ]
 
 SESSION_COOKIE_HTTPONLY = True
@@ -109,4 +113,6 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 CSRF_FAILURE_VIEW = "game.api_security.csrf_rejected"
 
-PARENT_DASHBOARD_ENABLED = os.environ.get("PARENT_DASHBOARD_ENABLED", "false").lower() == "true"
+PARENT_DASHBOARD_ENABLED = (
+    os.environ.get("PARENT_DASHBOARD_ENABLED", "false").lower() == "true"
+)
