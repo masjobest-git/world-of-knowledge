@@ -337,3 +337,31 @@ class FamilyInvitation(models.Model):
             models.UniqueConstraint(fields=["child"], condition=models.Q(guardian__isnull=True), name="unique_open_family_code"),
             models.UniqueConstraint(fields=["guardian", "child"], condition=models.Q(guardian__isnull=False), name="unique_pending_family_pair"),
         ]
+
+
+class ActivityAnswerAttempt(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="activity_answer_attempts",
+    )
+    area = models.SlugField(max_length=40)
+    quest_id = models.SlugField(max_length=80)
+    topic = models.SlugField(max_length=40)
+    prompt = models.TextField()
+    submitted_answer = models.CharField(max_length=200)
+    correct_answer = models.CharField(max_length=200)
+    is_correct = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["user", "area", "quest_id", "created_at"],
+                name="activity_attempt_lookup",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.area}/{self.quest_id}"

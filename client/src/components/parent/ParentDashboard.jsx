@@ -135,6 +135,82 @@ function TopicPerformance({ topics }) {
   )
 }
 
+function LearningSupport({ support }) {
+  const areaLabels = {
+    market: 'Pijaca',
+    library: 'Biblioteka',
+    garden: 'Bašta',
+  }
+  const topicLabels = {
+    counting: 'Brojanje',
+    addition: 'Sabiranje',
+    subtraction: 'Oduzimanje',
+    multiplication: 'Množenje',
+    division: 'Dijeljenje',
+    money: 'Novac',
+    alphabet: 'Abeceda',
+    numbers: 'Brojevi',
+    'colors-shapes': 'Boje i oblici',
+    animals: 'Životinje',
+    'everyday-objects': 'Predmeti iz svakodnevnog života',
+    'simple-sentences': 'Jednostavne rečenice',
+    plants: 'Biljke',
+    water: 'Voda',
+    weather: 'Vrijeme',
+    seasons: 'Godišnja doba',
+    ecology: 'Zaštita prirode',
+  }
+
+  return (
+    <section className="parent-report__section">
+      <h3>Podrška pri učenju</h3>
+      <p className="parent-report__muted">
+        Ovdje se prikazuju ponovljene greške, kao signal da djetetu možda
+        treba dodatna podrška. Greška nije ocjena niti procjena sposobnosti.
+      </p>
+      {support.items.length === 0 ? (
+        <p>Nema zadataka koji trenutno zahtijevaju dodatno ponavljanje.</p>
+      ) : (
+        <div className="parent-report__support-list">
+          {support.items.map((item) => (
+            <article
+              className="parent-report__support-item"
+              key={`${item.area}-${item.questId}`}
+            >
+              <div className="parent-report__area-title">
+                <strong>{areaLabels[item.area]} · {topicLabels[item.topic] || item.topic}</strong>
+                <span>{item.incorrectCount} pogrešnih pokušaja</span>
+              </div>
+              <p>{item.prompt}</p>
+              <p><strong>Tačan odgovor:</strong> {item.correctAnswer}</p>
+              <p className="parent-report__muted">
+                Posljednji pogrešan odgovor: {new Date(item.lastIncorrectAt).toLocaleString('sr-Latn-ME')}
+              </p>
+              <details className="parent-report__details">
+                <summary>Prikaži odgovore djeteta</summary>
+                <ul>
+                  {item.recentAttempts.map((attempt, index) => (
+                    <li key={`${attempt.createdAt}-${index}`}>
+                      {attempt.answer} — {attempt.isCorrect ? 'Tačno' : 'Netačno'} ·{' '}
+                      {new Date(attempt.createdAt).toLocaleString('sr-Latn-ME')}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              {item.recovered && (
+                <p className="parent-report__recovered">
+                  <strong>Napredak:</strong> Dijete je kasnije uspješno riješilo ovaj zadatak.
+                  {item.recoveredAt && ` ${new Date(item.recoveredAt).toLocaleString('sr-Latn-ME')}`}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function LearningReport({ report }) {
   const accuracy =
     report.answers.accuracy === null
@@ -197,6 +273,7 @@ function LearningReport({ report }) {
         })}
       </section>
       <TopicPerformance topics={report.topics} />
+      <LearningSupport support={report.learningSupport} />
       <WeeklyActivity week={report.week} />
       <section className="parent-report__section">
         <h3>Odgovori i obuhvat statistike</h3>
@@ -257,16 +334,23 @@ function ChildReport({ childId }) {
   const [result, setResult] = useState(null)
   useEffect(() => {
     const controller = new AbortController()
-    getParentProgress(childId, controller.signal).then(
-      (report) => {
-        if (!controller.signal.aborted) setResult({ report })
-      },
-      (error) => {
-        if (!controller.signal.aborted)
-          setResult({ error: accessMessage(error) })
-      },
-    )
-    return () => controller.abort()
+    const loadReport = () => {
+      getParentProgress(childId, controller.signal).then(
+        (report) => {
+          if (!controller.signal.aborted) setResult({ report })
+        },
+        (error) => {
+          if (!controller.signal.aborted)
+            setResult({ error: accessMessage(error) })
+        },
+      )
+    }
+    loadReport()
+    const interval = window.setInterval(loadReport, 15000)
+    return () => {
+      window.clearInterval(interval)
+      controller.abort()
+    }
   }, [childId])
   if (!result) return <p role="status">Učitavamo pregled napretka...</p>
   if (result.error)
