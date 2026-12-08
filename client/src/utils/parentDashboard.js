@@ -135,6 +135,38 @@ export function readParentReport(data, childId) {
     PARENT_AREAS.map((id, index) => [id, areas[index]]),
   )
   if (!validTopics(data.topics, areaReports)) invalid()
+  const support = data.learningSupport
+  if (
+    !count(support?.sameQuestionThreshold) ||
+    !count(support?.sameTopicThreshold) ||
+    !Array.isArray(support.items) ||
+    support.items.length > 30 ||
+    !support.items.every((item) =>
+      PARENT_AREAS.includes(item.area) &&
+      typeof item.topic === 'string' &&
+      typeof item.questId === 'string' &&
+      typeof item.prompt === 'string' &&
+      item.prompt.length > 0 &&
+      count(item.incorrectCount) &&
+      item.incorrectCount > 0 &&
+      count(item.topicIncorrectCount) &&
+      typeof item.correctAnswer === 'string' &&
+      typeof item.lastIncorrectAt === 'string' &&
+      Number.isFinite(Date.parse(item.lastIncorrectAt)) &&
+      typeof item.recovered === 'boolean' &&
+      (item.recoveredAt === null ||
+        (typeof item.recoveredAt === 'string' &&
+          Number.isFinite(Date.parse(item.recoveredAt)))) &&
+      Array.isArray(item.recentAttempts) &&
+      item.recentAttempts.length <= 5 &&
+      item.recentAttempts.every((attempt) =>
+        typeof attempt.answer === 'string' &&
+        typeof attempt.isCorrect === 'boolean' &&
+        typeof attempt.createdAt === 'string' &&
+        Number.isFinite(Date.parse(attempt.createdAt))
+      )
+    )
+  ) invalid()
   for (const key of [
     'completed',
     'total',

@@ -11,14 +11,70 @@ from .api_security import decode_json
 from .activity_rules import (
     ACTIVITY_CATALOGS,
     LIBRARY_ENTRIES,
+    GARDEN_ENTRIES,
+    expected_result,
     activity_topic,
     can_attempt,
     is_correct_answer,
     ordered_completed_ids,
 )
-from .models import ActivityCompletion
+from .models import ActivityAnswerAttempt, ActivityCompletion
 from .daily_challenges import record_daily_success
 from .parent_reports import record_learning_answer
+
+
+def activity_entry(area, quest_id):
+    entries = {
+        "library": LIBRARY_ENTRIES,
+        "garden": GARDEN_ENTRIES,
+    }.get(area, [])
+    return next((entry for entry in entries if entry["id"] == quest_id), None)
+
+
+def activity_prompt(area, quest_id, activity):
+    entry = activity_entry(area, quest_id)
+    if entry:
+        return entry.get("prompt", quest_id)
+
+    kind = activity["type"]
+    if kind == "add-items":
+        start = activity["initialCount"]
+        amount = activity["requiredCount"]
+        if start == 0:
+            return f"Stavi tačno {amount} komada u korpu."
+        return f"U korpi je {start} komada. Dodaj još {amount}. Koliko ih ima ukupno?"
+    if kind == "remove-items":
+        return (
+            f"U korpi je {activity['initialCount']} komada. "
+            f"Izdvoji {activity['requiredCount']}. Koliko ih ostaje?"
+        )
+    if kind == "multiply":
+        return (
+            f"Pripremi {activity['groups']} grupe sa po "
+            f"{activity['itemsPerGroup']} komada. Koliko ih ima ukupno?"
+        )
+    if kind == "divide":
+        return (
+            f"Podijeli {activity['totalItems']} komada ravnomjerno "
+            f"u {activity['groups']} grupe."
+        )
+    if kind == "payment":
+        return f"Plaćanje iznosi {activity['price'] / 100:g} eura. Izaberi tačan iznos."
+    if kind == "change":
+        return (
+            f"Račun iznosi {activity['price'] / 100:g} eura, a plaćeno je "
+            f"{activity['paid'] / 100:g} eura. Koliki je kusur?"
+        )
+    return quest_id
+
+
+def answer_label(area, quest_id, activity, answer):
+    entry = activity_entry(area, quest_id)
+    if activity["type"] == "choice" and entry:
+        options = entry.get("options", [])
+        if 0 <= answer < len(options):
+            return str(options[answer])
+    return str(answer)
 
 
 def completed_activity_ids(user, area):
@@ -84,7 +140,25 @@ def complete_activity(request, quest_id, area="market"):
             return JsonResponse({"error": "Activity is locked."}, status=409)
 
         correct = is_correct_answer(activity, answer)
-        record_learning_answer(user, area, activity_topic(area, quest_id), correct)
+        topic = activity_topic(area, quest_id)
+        record_learning_answer(user, area, topic, correct)
+        entry = activity_entry(area, quest_id)
+        expected = expected_result(activity)
+        correct_answer = (
+            str(entry['options'][expected])
+            if activity['type'] == 'choice' and entry
+            else str(expected)
+        )
+        ActivityAnswerAttempt.objects.create(
+            user=user,
+            area=area,
+            quest_id=quest_id,
+            topic=topic,
+            prompt=activity_prompt(area, quest_id, activity),
+            submitted_answer=answer_label(area, quest_id, activity, answer),
+            correct_answer=correct_answer,
+            is_correct=correct,
+        )
         created = False
         if correct:
             _, created = ActivityCompletion.objects.get_or_create(

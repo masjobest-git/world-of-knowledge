@@ -11,6 +11,7 @@ from django.urls import reverse
 from .activity_rules import ACTIVITY_CATALOGS, expected_result
 from .daily_challenges import challenge_day
 from .models import (
+    ActivityAnswerAttempt,
     ActivityCompletion,
     DailyChallenge,
     GuardianLink,
@@ -126,6 +127,33 @@ class ParentDashboardTests(TestCase):
         self.assertEqual(data["week"][-1]["correct"], 2)
         counting = data["topics"]["market"][0]["answers"]
         self.assertEqual((counting["correct"], counting["incorrect"]), (2, 1))
+
+    def test_repeated_wrong_answers_are_visible_to_linked_parent_and_recovery_is_recorded(self):
+        self.client.force_login(self.child)
+        for _ in range(3):
+            response = self.submit(area="garden", answer=0)
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(response.json()["correct"])
+
+        self.assertEqual(ActivityAnswerAttempt.objects.filter(user=self.child).count(), 3)
+
+        self.client.force_login(self.guardian)
+        data = self.report()
+        support = data["learningSupport"]["items"]
+        self.assertEqual(len(support), 1)
+        self.assertEqual(support[0]["area"], "garden")
+        self.assertEqual(support[0]["incorrectCount"], 3)
+        self.assertEqual(support[0]["correctAnswer"], "Grabuljice")
+        self.assertFalse(support[0]["recovered"])
+
+        self.client.force_login(self.child)
+        self.assertTrue(self.submit(area="garden", answer=2).json()["correct"])
+
+        self.client.force_login(self.guardian)
+        support = self.report()["learningSupport"]["items"]
+        self.assertEqual(len(support), 1)
+        self.assertTrue(support[0]["recovered"])
+        self.assertIsNotNone(support[0]["recoveredAt"])
 
     def test_topic_mapping_records_answers_in_all_three_worlds(self):
         self.client.force_login(self.child)

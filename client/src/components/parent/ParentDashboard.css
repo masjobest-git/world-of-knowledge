@@ -272,3 +272,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.parent-report__support-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.parent-report__support-item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dfc99f;
+  border-radius: 12px;
+  background: #fff8e9;
+}
+.parent-report__support-item p {
+  overflow-wrap: anywhere;
+}
+.parent-report__support-item ul {
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.parent-report__recovered {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #e8f0d9;
+  color: #405d2c;
+}

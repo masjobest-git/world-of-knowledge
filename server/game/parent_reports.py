@@ -7,7 +7,10 @@ from django.utils import timezone
 
 from .activity_rules import ACTIVITY_CATALOGS, ACTIVITY_TOPICS, TOPIC_LABELS
 from .daily_challenges import challenge_day, daily_status
-from .models import ActivityCompletion, DailyChallenge, LearningDay, TopicLearningDay
+from .models import (
+    ActivityAnswerAttempt, ActivityCompletion, DailyChallenge,
+    LearningDay, TopicLearningDay,
+)
 from .reward_views import user_reward_summary
 
 
@@ -38,6 +41,65 @@ def answer_summary(correct, incorrect):
     total = correct + incorrect
     return {"correct": correct, "incorrect": incorrect, "total": total,
             "accuracy": round(correct * 100 / total, 1) if total else None}
+
+
+def learning_support_report(user):
+    records = list(
+        ActivityAnswerAttempt.objects.filter(user=user).order_by("created_at")
+    )
+    grouped = {}
+    topic_errors = {}
+
+    for record in records:
+        key = (record.area, record.quest_id)
+        grouped.setdefault(key, []).append(record)
+        if not record.is_correct:
+            topic_key = (record.area, record.topic)
+            topic_errors[topic_key] = topic_errors.get(topic_key, 0) + 1
+
+    items = []
+    for (area, quest_id), attempts in grouped.items():
+        incorrect = [attempt for attempt in attempts if not attempt.is_correct]
+        if not incorrect:
+            continue
+
+        latest_wrong = incorrect[-1]
+        topic_count = topic_errors.get((area, latest_wrong.topic), 0)
+        if len(incorrect) < 3 and topic_count < 5:
+            continue
+
+        later_correct = next(
+            (attempt for attempt in reversed(attempts)
+             if attempt.is_correct and attempt.created_at > latest_wrong.created_at),
+            None,
+        )
+        items.append({
+            "area": area,
+            "topic": latest_wrong.topic,
+            "questId": quest_id,
+            "prompt": latest_wrong.prompt,
+            "incorrectCount": len(incorrect),
+            "topicIncorrectCount": topic_count,
+            "correctAnswer": latest_wrong.correct_answer,
+            "lastIncorrectAt": latest_wrong.created_at.isoformat(),
+            "recovered": later_correct is not None,
+            "recoveredAt": later_correct.created_at.isoformat() if later_correct else None,
+            "recentAttempts": [
+                {
+                    "answer": attempt.submitted_answer,
+                    "isCorrect": attempt.is_correct,
+                    "createdAt": attempt.created_at.isoformat(),
+                }
+                for attempt in attempts[-5:]
+            ],
+        })
+
+    items.sort(key=lambda item: item["lastIncorrectAt"], reverse=True)
+    return {
+        "sameQuestionThreshold": 3,
+        "sameTopicThreshold": 5,
+        "items": items[:30],
+    }
 
 
 def parent_report(user):
@@ -114,6 +176,7 @@ def parent_report(user):
         "date": day.isoformat(),
         "areas": areas,
         "topics": topics,
+        "learningSupport": learning_support_report(user),
         "completed": sum(a["completed"] for a in areas.values()),
         "total": sum(a["total"] for a in areas.values()),
         "workshopsCompleted": sum(a["workshopsCompleted"] for a in areas.values()),
