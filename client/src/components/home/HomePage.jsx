@@ -1,3 +1,4 @@
+
 import GameLayout from '../layout/GameLayout'
 import GameNavigation from '../layout/GameNavigation'
 import GameButton from '../ui/GameButton'
@@ -12,26 +13,10 @@ import landscape from '../../assets/scenes/home-landscape.webp'
 import './HomePage.css'
 
 const adventureSteps = [
-  {
-    icon: 'book',
-    title: 'Uči',
-    description: 'Otkrij nova znanja.',
-  },
-  {
-    icon: 'check',
-    title: 'Rješavaj misije',
-    description: 'Pomozi stanovnicima.',
-  },
-  {
-    icon: 'star',
-    title: 'Osvoji nagrade',
-    description: 'Prikupi zvjezdice.',
-  },
-  {
-    icon: 'hammer',
-    title: 'Gradi i unapređuj',
-    description: 'Stvori svoj svijet.',
-  },
+  { icon: 'book', title: 'Uči', description: 'Otkrij nova znanja.' },
+  { icon: 'check', title: 'Rješavaj misije', description: 'Pomozi stanovnicima.' },
+  { icon: 'star', title: 'Osvoji nagrade', description: 'Prikupi zvjezdice.' },
+  { icon: 'hammer', title: 'Gradi i unapređuj', description: 'Stvori svoj svijet.' },
 ]
 
 export default function HomePage({
@@ -39,6 +24,7 @@ export default function HomePage({
   onGuest,
   isAuthenticated,
   isGuest,
+  loading,
 }) {
   return (
     <GameLayout className="home-layout">
@@ -72,14 +58,17 @@ export default function HomePage({
               alt="Djevojčica istraživačica"
             />
 
-            <img className="home-lynx" src={lynx} alt="Balkanski ris" />
+            <img
+              className="home-lynx"
+              src={lynx}
+              alt="Balkanski ris"
+            />
           </div>
         </div>
 
         <div className="home-message">
           <GamePanel title="Tvoja avantura">
             <h1>Znanje gradi tvoj svijet!</h1>
-
             <p>
               Istražuj čarobnu dolinu, pomozi stanovnicima, rješavaj misije i
               izgradi svoj grad.
@@ -93,13 +82,18 @@ export default function HomePage({
             size="large"
             className="home-play-button"
             onClick={onPlay}
+            disabled={loading}
           >
             <span aria-hidden="true">▶</span>
             IGRAJ
           </GameButton>
 
           {!isAuthenticated && !isGuest && (
-            <GameButton variant="secondary" onClick={onGuest}>
+            <GameButton
+              variant="secondary"
+              onClick={onGuest}
+              disabled={loading}
+            >
               Istraži kao gost
             </GameButton>
           )}
@@ -113,9 +107,7 @@ export default function HomePage({
               <div className="home-step-group" key={step.icon}>
                 <div className="home-step">
                   <GameIcon name={step.icon} size="xlarge" />
-
                   <h3>{step.title}</h3>
-
                   <p>{step.description}</p>
                 </div>
 

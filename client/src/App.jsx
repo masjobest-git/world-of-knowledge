@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import { useAuth } from './context/AuthContext'
 import LoginForm from './components/auth/LoginForm'
 import RegisterForm from './components/auth/RegisterForm'
 import AuthLayout from './components/auth/AuthLayout'
 import HomePage from './components/home/HomePage'
-import GameDashboard from './components/dashboard/GameDashboard'
-import ParentDashboard from './components/parent/ParentDashboard'
 import { createScenePreparation } from './utils/scenePreparation.js'
 import { prepareHomeEntry, prepareWorldEntry } from './utils/entryAssets.js'
 import { accountExperience } from './utils/accountExperience.js'
@@ -14,6 +13,27 @@ import logo from './assets/branding/logo.webp'
 import blackCat from './assets/characters/black-cat.webp'
 
 import './App.css'
+
+const GameDashboard = lazy(() => import('./components/dashboard/GameDashboard'))
+const ParentDashboard = lazy(() => import('./components/parent/ParentDashboard'))
+
+function LoadingScreen() {
+  return (
+    <main className="app">
+      <section className="loading-card" role="status" aria-live="polite">
+        <img className="loading-logo" src={logo} alt="World of Knowledge" />
+        <img className="loading-cat" src={blackCat} alt="Cicko" />
+
+        <h2>Pripremamo tvoj svijet znanja...</h2>
+        <p>Još samo trenutak i avantura počinje!</p>
+
+        <div className="loading-track" aria-hidden="true">
+          <div className="loading-progress" />
+        </div>
+      </section>
+    </main>
+  )
+}
 
 export default function App() {
   const {
@@ -40,22 +60,27 @@ export default function App() {
   const [homePreparation] = useState(createScenePreparation)
   const [worldPreparation] = useState(createScenePreparation)
   const returnRequest = useRef(null)
+
   const experience = accountExperience(user, isGuest)
   const isParent = experience === 'guardian'
   const isStaff = experience === 'staff'
+
   const account =
     experience === 'guest'
       ? 'guest'
       : experience === 'player'
         ? `user-${user.id}`
         : null
+
   const worldKey = !showHome && account ? `${account}:${revision}` : null
   const world = worldKey && worldResult?.key === worldKey ? worldResult : null
   const waitingForWorld = Boolean(worldKey && !world?.data)
 
   useEffect(() => {
     if (isParent || isStaff) return
+
     let active = true
+
     homePreparation.prepare('home', prepareHomeEntry).then(
       (images) => {
         if (active) setHomeResult({ images })
@@ -64,6 +89,7 @@ export default function App() {
         if (active) setHomeResult({ error: true })
       },
     )
+
     return () => {
       active = false
     }
@@ -71,7 +97,9 @@ export default function App() {
 
   useEffect(() => {
     if (!worldKey) return
+
     let active = true
+
     worldPreparation
       .prepare(worldKey, () => prepareWorldEntry(isGuest))
       .then(
@@ -82,6 +110,7 @@ export default function App() {
           if (active) setWorldResult({ key: worldKey, error: true })
         },
       )
+
     return () => {
       active = false
     }
@@ -89,6 +118,7 @@ export default function App() {
 
   async function handleLogout() {
     if (returnRequest.current) return
+
     setError('')
     setLoggingOut(true)
 
@@ -100,6 +130,7 @@ export default function App() {
         await logout()
         setHomeResult({ images })
       }
+
       worldPreparation.clear()
       setWorldResult(null)
       setActiveForm('login')
@@ -113,7 +144,8 @@ export default function App() {
   }
 
   function handlePlay() {
-    if (waitingForWorld || returning) return
+    if (loading || waitingForWorld || returning) return
+
     setGuestEntry(false)
     setFromHome(Boolean(account))
     setRevision((value) => value + 1)
@@ -121,7 +153,8 @@ export default function App() {
   }
 
   function handleGuestPlay() {
-    if (waitingForWorld || returning) return
+    if (loading || waitingForWorld || returning) return
+
     setGuestEntry(true)
     setFromHome(true)
     setRevision((value) => value + 1)
@@ -131,13 +164,17 @@ export default function App() {
 
   async function handleHome() {
     if (returnRequest.current || loggingOut) return
+
     const request = {}
     returnRequest.current = request
     setReturning(true)
     setError('')
+
     try {
       const images = await homePreparation.prepare('home', prepareHomeEntry)
+
       if (returnRequest.current !== request) return
+
       setHomeResult({ images })
       worldPreparation.clear()
       setWorldResult(null)
@@ -157,6 +194,7 @@ export default function App() {
 
   function handleRegister() {
     if (returnRequest.current || loggingOut) return
+
     worldPreparation.clear()
     setWorldResult(null)
     setFromHome(false)
@@ -171,13 +209,15 @@ export default function App() {
 
   if (!loading && isParent) {
     return (
-      <ParentDashboard
-        key={user.id}
-        username={user.username}
-        onLogout={handleLogout}
-        loggingOut={loggingOut}
-        error={error}
-      />
+      <Suspense fallback={<LoadingScreen />}>
+        <ParentDashboard
+          key={user.id}
+          username={user.username}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
+          error={error}
+        />
+      </Suspense>
     )
   }
 
@@ -188,12 +228,15 @@ export default function App() {
           <h2>
             {isStaff ? 'Administratorski nalog' : 'Uloga naloga nije dostupna'}
           </h2>
+
           {isStaff && (
             <p>
               <a href="/admin/">Django administracija</a>
             </p>
           )}
+
           {error && <p role="alert">{error}</p>}
+
           <button disabled={loggingOut} onClick={handleLogout}>
             Odjavi se
           </button>
@@ -209,6 +252,7 @@ export default function App() {
           <p className="app-error" role="alert">
             {authError || 'Početna stranica nije učitana.'}
           </p>
+
           <button onClick={() => window.location.reload()}>
             Pokušaj ponovo
           </button>
@@ -217,23 +261,8 @@ export default function App() {
     )
   }
 
-  if (loading || !homeResult?.images) {
-    return (
-      <main className="app">
-        <section className="loading-card" role="status" aria-live="polite">
-          <img className="loading-logo" src={logo} alt="World of Knowledge" />
-          <img className="loading-cat" src={blackCat} alt="Cicko" />
-          <h2>Pripremamo tvoj svijet znanja...</h2>
-          <p>Još samo trenutak i avantura počinje!</p>
-          <div className="loading-track" aria-hidden="true">
-            <div className="loading-progress" />
-          </div>
-        </section>
-      </main>
-    )
-  }
-
   const keepHome = showHome || (fromHome && waitingForWorld)
+
   const preparationNotice = waitingForWorld ? (
     <aside
       className={`entry-notice${world?.error ? '' : ' entry-notice--pending'}`}
@@ -259,16 +288,23 @@ export default function App() {
           onGuest={handleGuestPlay}
           isAuthenticated={isAuthenticated}
           isGuest={isGuest && !(guestEntry && waitingForWorld)}
+          loading={loading}
         />
+
         {preparationNotice}
       </>
     )
+  }
+
+  if (loading || !homeResult?.images) {
+    return <LoadingScreen />
   }
 
   if (!isAuthenticated && !isGuest) {
     return (
       <AuthLayout onBack={handleHome}>
         {error && <p role="alert">{error}</p>}
+
         {activeForm === 'register' ? (
           <RegisterForm onLogin={() => setActiveForm('login')} />
         ) : (
@@ -283,16 +319,18 @@ export default function App() {
   }
 
   return (
-    <GameDashboard
-      key={worldKey}
-      user={user}
-      isGuest={isGuest}
-      prepared={world.data}
-      onHome={handleHome}
-      onLogout={handleLogout}
-      onRegister={handleRegister}
-      loggingOut={loggingOut}
-      error={error}
-    />
+    <Suspense fallback={<LoadingScreen />}>
+      <GameDashboard
+        key={worldKey}
+        user={user}
+        isGuest={isGuest}
+        prepared={world.data}
+        onHome={handleHome}
+        onLogout={handleLogout}
+        onRegister={handleRegister}
+        loggingOut={loggingOut}
+        error={error}
+      />
+    </Suspense>
   )
 }
