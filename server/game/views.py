@@ -1,8 +1,10 @@
-
+import hmac
 import logging
+import os
 from time import perf_counter
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.hashers import check_password, identify_hasher, make_password
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.db import connection, IntegrityError, transaction
@@ -57,6 +59,38 @@ def health_check(request):
         "status": "ok",
         "application": "World of Knowledge",
         "database": "connected",
+    })
+
+
+@require_GET
+@never_cache
+def password_hash_diagnostic(request):
+    expected_key = os.environ.get("LOGIN_DIAGNOSTIC_KEY", "")
+    supplied_key = request.headers.get("X-Diagnostic-Key", "")
+
+    if not expected_key or not hmac.compare_digest(supplied_key, expected_key):
+        return JsonResponse({"error": "Not found."}, status=404)
+
+    test_password = "temporary-diagnostic-password"
+    encoded_password = make_password(test_password)
+    hasher = identify_hasher(encoded_password)
+
+    check_password(test_password, encoded_password)
+
+    measurements = []
+
+    for _ in range(3):
+        start = perf_counter()
+        check_password(test_password, encoded_password)
+        measurements.append(round((perf_counter() - start) * 1000, 1))
+
+    return JsonResponse({
+        "algorithm": hasher.algorithm,
+        "iterations": hasher.iterations,
+        "measurements_ms": measurements,
+        "average_ms": round(sum(measurements) / len(measurements), 1),
+        "min_ms": min(measurements),
+        "max_ms": max(measurements),
     })
 
 
