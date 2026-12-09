@@ -39,7 +39,7 @@ def read_auth_json(request, fields):
     except RequestDataTooBig:
         return None, JsonResponse({"error": "Request too large."}, status=413)
     except (ValueError, RecursionError):
-        return None, JsonResponse({"error": "Invalid JSON data."}, status=400)
+        return None, JsonResponse({"error": "Invalid authentication data."}, status=400)
     return data, None
 
 
@@ -162,15 +162,29 @@ def login_user(request):
 
     identity_limit_ms = (perf_counter() - identity_limit_start) * 1000
 
+    authenticate_db_ms = 0.0
+
+    def measure_auth_queries(execute, sql, params, many, context):
+        nonlocal authenticate_db_ms
+
+        query_start = perf_counter()
+
+        try:
+            return execute(sql, params, many, context)
+        finally:
+            authenticate_db_ms += (perf_counter() - query_start) * 1000
+
     authenticate_start = perf_counter()
 
-    user = authenticate(
-        request,
-        username=username,
-        password=password,
-    )
+    with connection.execute_wrapper(measure_auth_queries):
+        user = authenticate(
+            request,
+            username=username,
+            password=password,
+        )
 
     authenticate_ms = (perf_counter() - authenticate_start) * 1000
+    authenticate_other_ms = max(0, authenticate_ms - authenticate_db_ms)
 
     if user is None:
         return JsonResponse({
@@ -196,10 +210,13 @@ def login_user(request):
 
     logger.info(
         "LOGIN_TIMING network_limit_ms=%.1f identity_limit_ms=%.1f "
-        "authenticate_ms=%.1f session_login_ms=%.1f total_ms=%.1f",
+        "authenticate_ms=%.1f authenticate_db_ms=%.1f "
+        "authenticate_other_ms=%.1f session_login_ms=%.1f total_ms=%.1f",
         network_limit_ms,
         identity_limit_ms,
         authenticate_ms,
+        authenticate_db_ms,
+        authenticate_other_ms,
         session_login_ms,
         total_ms,
     )
