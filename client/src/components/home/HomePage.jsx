@@ -1,4 +1,3 @@
-
 import GameLayout from '../layout/GameLayout'
 import GameNavigation from '../layout/GameNavigation'
 import GameButton from '../ui/GameButton'
@@ -88,15 +87,23 @@ export default function HomePage({
             IGRAJ
           </GameButton>
 
-          {!isAuthenticated && !isGuest && (
+          {loading ? (
+            <div
+              className="home-guest-button-placeholder"
+              aria-hidden="true"
+            >
+              <GameButton variant="secondary" disabled>
+                Istraži kao gost
+              </GameButton>
+            </div>
+          ) : !isAuthenticated && !isGuest ? (
             <GameButton
               variant="secondary"
               onClick={onGuest}
-              disabled={loading}
             >
               Istraži kao gost
             </GameButton>
-          )}
+          ) : null}
         </div>
       </section>
 
