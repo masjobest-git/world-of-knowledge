@@ -30,11 +30,6 @@ urlpatterns = [
     path("library/progress/", role_required(activity_views.activity_progress, "player"), {"area": "library"}, name="library_progress"),
     path("library/quests/<slug:quest_id>/complete/", role_required(activity_views.complete_activity, "player"), {"area": "library"}, name="complete_library_quest"),
     path("health/", views.health_check, name="health_check"),
-    path(
-        "diagnostics/password-hash/",
-        views.password_hash_diagnostic,
-        name="password_hash_diagnostic",
-    ),
     path("auth/csrf/", views.csrf_token, name="csrf_token"),
     path("auth/register/", views.register_user, name="register_user"),
     path("auth/login/", views.login_user, name="login_user"),

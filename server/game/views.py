@@ -1,10 +1,5 @@
-import hmac
-import logging
-import os
-from time import perf_counter
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
-from django.contrib.auth.hashers import check_password, identify_hasher, make_password
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.db import connection, IntegrityError, transaction
@@ -22,7 +17,6 @@ from .auth_limits import limit_login_identity, limit_network
 from .validators import MAX_PASSWORD_LENGTH, validate_registration
 
 User = get_user_model()
-logger = logging.getLogger(__name__)
 
 
 def read_auth_json(request, fields):
@@ -59,38 +53,6 @@ def health_check(request):
         "status": "ok",
         "application": "World of Knowledge",
         "database": "connected",
-    })
-
-
-@require_GET
-@never_cache
-def password_hash_diagnostic(request):
-    expected_key = os.environ.get("LOGIN_DIAGNOSTIC_KEY", "")
-    supplied_key = request.headers.get("X-Diagnostic-Key", "")
-
-    if not expected_key or not hmac.compare_digest(supplied_key, expected_key):
-        return JsonResponse({"error": "Not found."}, status=404)
-
-    test_password = "temporary-diagnostic-password"
-    encoded_password = make_password(test_password)
-    hasher = identify_hasher(encoded_password)
-
-    check_password(test_password, encoded_password)
-
-    measurements = []
-
-    for _ in range(3):
-        start = perf_counter()
-        check_password(test_password, encoded_password)
-        measurements.append(round((perf_counter() - start) * 1000, 1))
-
-    return JsonResponse({
-        "algorithm": hasher.algorithm,
-        "iterations": hasher.iterations,
-        "measurements_ms": measurements,
-        "average_ms": round(sum(measurements) / len(measurements), 1),
-        "min_ms": min(measurements),
-        "max_ms": max(measurements),
     })
 
 
@@ -151,15 +113,9 @@ def register_user(request):
 @require_POST
 @never_cache
 def login_user(request):
-    total_start = perf_counter()
-
-    rate_limit_start = perf_counter()
-
     limited = limit_network(request, "login")
     if limited is not None:
         return limited
-
-    network_limit_ms = (perf_counter() - rate_limit_start) * 1000
 
     data, error = read_auth_json(request, {"username", "password"})
     if error is not None:
@@ -188,50 +144,24 @@ def login_user(request):
     except ValidationError:
         return JsonResponse({"error": "Invalid username or password."}, status=401)
 
-    identity_limit_start = perf_counter()
-
     limited = limit_login_identity(request, username)
     if limited is not None:
         return limited
 
-    identity_limit_ms = (perf_counter() - identity_limit_start) * 1000
-
-    authenticate_db_ms = 0.0
-
-    def measure_auth_queries(execute, sql, params, many, context):
-        nonlocal authenticate_db_ms
-
-        query_start = perf_counter()
-
-        try:
-            return execute(sql, params, many, context)
-        finally:
-            authenticate_db_ms += (perf_counter() - query_start) * 1000
-
-    authenticate_start = perf_counter()
-
-    with connection.execute_wrapper(measure_auth_queries):
-        user = authenticate(
-            request,
-            username=username,
-            password=password,
-        )
-
-    authenticate_ms = (perf_counter() - authenticate_start) * 1000
-    authenticate_other_ms = max(0, authenticate_ms - authenticate_db_ms)
+    user = authenticate(
+        request,
+        username=username,
+        password=password,
+    )
 
     if user is None:
         return JsonResponse({
             "error": "Invalid username or password.",
         }, status=401)
 
-    session_start = perf_counter()
-
     login(request, user)
 
-    session_login_ms = (perf_counter() - session_start) * 1000
-
-    response = JsonResponse({
+    return JsonResponse({
         "message": "Login successful.",
         "user": {
             "id": user.id,
@@ -239,23 +169,6 @@ def login_user(request):
             "role": account_role(user),
         },
     })
-
-    total_ms = (perf_counter() - total_start) * 1000
-
-    logger.info(
-        "LOGIN_TIMING network_limit_ms=%.1f identity_limit_ms=%.1f "
-        "authenticate_ms=%.1f authenticate_db_ms=%.1f "
-        "authenticate_other_ms=%.1f session_login_ms=%.1f total_ms=%.1f",
-        network_limit_ms,
-        identity_limit_ms,
-        authenticate_ms,
-        authenticate_db_ms,
-        authenticate_other_ms,
-        session_login_ms,
-        total_ms,
-    )
-
-    return response
 
 
 @require_POST
