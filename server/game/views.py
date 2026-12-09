@@ -1,3 +1,7 @@
+
+import logging
+from time import perf_counter
+
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import RequestDataTooBig, ValidationError
@@ -16,6 +20,8 @@ from .auth_limits import limit_login_identity, limit_network
 from .validators import MAX_PASSWORD_LENGTH, validate_registration
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
+
 
 def read_auth_json(request, fields):
     if request.content_type != "application/json":
@@ -53,6 +59,7 @@ def health_check(request):
         "database": "connected",
     })
 
+
 @require_GET
 @never_cache
 @ensure_csrf_cookie
@@ -60,6 +67,7 @@ def csrf_token(request):
     return JsonResponse({
         "status": "ok",
     })
+
 
 @require_POST
 @never_cache
@@ -105,12 +113,19 @@ def register_user(request):
         },
     }, status=201)
 
+
 @require_POST
 @never_cache
 def login_user(request):
+    total_start = perf_counter()
+
+    rate_limit_start = perf_counter()
+
     limited = limit_network(request, "login")
     if limited is not None:
         return limited
+
+    network_limit_ms = (perf_counter() - rate_limit_start) * 1000
 
     data, error = read_auth_json(request, {"username", "password"})
     if error is not None:
@@ -139,9 +154,15 @@ def login_user(request):
     except ValidationError:
         return JsonResponse({"error": "Invalid username or password."}, status=401)
 
+    identity_limit_start = perf_counter()
+
     limited = limit_login_identity(request, username)
     if limited is not None:
         return limited
+
+    identity_limit_ms = (perf_counter() - identity_limit_start) * 1000
+
+    authenticate_start = perf_counter()
 
     user = authenticate(
         request,
@@ -149,14 +170,20 @@ def login_user(request):
         password=password,
     )
 
+    authenticate_ms = (perf_counter() - authenticate_start) * 1000
+
     if user is None:
         return JsonResponse({
             "error": "Invalid username or password.",
         }, status=401)
 
+    session_start = perf_counter()
+
     login(request, user)
 
-    return JsonResponse({
+    session_login_ms = (perf_counter() - session_start) * 1000
+
+    response = JsonResponse({
         "message": "Login successful.",
         "user": {
             "id": user.id,
@@ -164,6 +191,21 @@ def login_user(request):
             "role": account_role(user),
         },
     })
+
+    total_ms = (perf_counter() - total_start) * 1000
+
+    logger.info(
+        "LOGIN_TIMING network_limit_ms=%.1f identity_limit_ms=%.1f "
+        "authenticate_ms=%.1f session_login_ms=%.1f total_ms=%.1f",
+        network_limit_ms,
+        identity_limit_ms,
+        authenticate_ms,
+        session_login_ms,
+        total_ms,
+    )
+
+    return response
+
 
 @require_POST
 @never_cache
@@ -173,6 +215,7 @@ def logout_user(request):
     return JsonResponse({
         "message": "Logout successful.",
     })
+
 
 @require_GET
 @never_cache
@@ -191,6 +234,7 @@ def current_user(request):
             "role": account_role(request.user),
         },
     })
+
 
 @require_GET
 @never_cache
@@ -214,6 +258,7 @@ def player_profile(request):
         "created_at": profile.created_at.isoformat(),
     })
 
+
 @require_GET
 def get_locations(request):
     locations = (
@@ -233,6 +278,7 @@ def get_locations(request):
     return JsonResponse({
         "locations": list(locations),
     }, json_dumps_params={"ensure_ascii": False})
+
 
 @require_GET
 def get_missions(request, location_id):
@@ -263,6 +309,7 @@ def get_missions(request, location_id):
         },
         "missions": list(missions),
     }, json_dumps_params={"ensure_ascii": False})
+
 
 @require_GET
 def get_questions(request, mission_id):
