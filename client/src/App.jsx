@@ -10,6 +10,8 @@ import ParentDashboard from './components/parent/ParentDashboard'
 import { createScenePreparation } from './utils/scenePreparation.js'
 import { prepareHomeEntry, prepareWorldEntry } from './utils/entryAssets.js'
 import { accountExperience } from './utils/accountExperience.js'
+import logo from './assets/branding/logo.webp'
+import blackCat from './assets/characters/black-cat.webp'
 
 import './App.css'
 
@@ -218,7 +220,15 @@ export default function App() {
   if (loading || !homeResult?.images) {
     return (
       <main className="app">
-        <p role="status">Pripremamo tvoju avanturu...</p>
+        <section className="loading-card" role="status" aria-live="polite">
+          <img className="loading-logo" src={logo} alt="World of Knowledge" />
+          <img className="loading-cat" src={blackCat} alt="Cicko" />
+          <h2>Pripremamo tvoj svijet znanja...</h2>
+          <p>Još samo trenutak i avantura počinje!</p>
+          <div className="loading-track" aria-hidden="true">
+            <div className="loading-progress" />
+          </div>
+        </section>
       </main>
     )
   }
