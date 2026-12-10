@@ -156,17 +156,6 @@
     inset 0 0 0 2px #fff;
 }
 
-.activity-scene__speech::before {
-  position: absolute;
-  bottom: 0;
-  left: -2cqw;
-  width: 3cqw;
-  height: 3cqw;
-  background: #ffebc8;
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
-  content: '';
-}
-
 .activity-scene__speech p {
   margin: 0;
   color: #24170e;
